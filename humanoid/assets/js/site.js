@@ -254,8 +254,28 @@
        --------------------------------------------------------------------- */
     function initHashOffset() {
         if (!location.hash) return;
-        var target = document.querySelector(location.hash);
+        var hash = location.hash;
+        var target = document.getElementById(hash.slice(1));
         if (!target) return;
+        // Fonts and translations change the height of reports above the linked event.
+        if (target.classList.contains('activity-block')) {
+            var controller = new AbortController();
+            ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+                window.addEventListener(type, function () { controller.abort(); },
+                    { once: true, passive: true, signal: controller.signal });
+            });
+            function alignReport() {
+                document.fonts.ready.then(function () {
+                    if (!controller.signal.aborted && location.hash === hash && !target.hidden) {
+                        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+                    }
+                    controller.abort();
+                });
+            }
+            if (document.documentElement.dataset.lang) alignReport();
+            else document.addEventListener('i18n:applied', alignReport, { once: true, signal: controller.signal });
+            return;
+        }
         requestAnimationFrame(function () {
             target.scrollIntoView({ behavior: 'auto', block: 'start' });
         });

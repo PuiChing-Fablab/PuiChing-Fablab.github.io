@@ -981,7 +981,6 @@ h1.title-type { background: none; color: #eaf8ff; -webkit-text-fill-color: curre
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3;
     padding: 0.45rem;
     object-fit: cover;
     object-position: center;
@@ -990,7 +989,9 @@ h1.title-type { background: none; color: #eaf8ff; -webkit-text-fill-color: curre
     filter: brightness(0.94) saturate(0.94);
     transition: border-color 0.25s ease, filter 0.35s ease, transform 0.35s ease;
 }
-.gallery-item:first-child:not(:only-child) img { aspect-ratio: 16 / 9; }
+/* Natural galleries reserve space from each image's width and height before lazy loading. */
+:where(.gallery:not(.gallery--natural)) .gallery-item img { aspect-ratio: 4 / 3; }
+:where(.gallery:not(.gallery--natural)) .gallery-item:first-child:not(:only-child) img { aspect-ratio: 16 / 9; }
 .gallery-item.is-team-hero img { object-position: center 85%; }
 .gallery-item.is-wide {
     grid-column: 1 / -1;
@@ -1013,7 +1014,6 @@ h1.title-type { background: none; color: #eaf8ff; -webkit-text-fill-color: curre
     object-fit: contain;
 }
 .gallery--natural .gallery-item img {
-    aspect-ratio: auto;
     object-fit: contain;
 }
 .gallery--video { grid-template-columns: minmax(0, 1fr); max-width: 960px; }
@@ -1513,12 +1513,11 @@ h1.title-type { background: none; color: #eaf8ff; -webkit-text-fill-color: curre
     .activity-showcase__foot { align-items: flex-end; }
     .connect-card { grid-template-columns: 42px minmax(0, 1fr); }
     .gallery { grid-template-columns: 1fr; }
-    .gallery--natural .gallery-item:first-child:not(:only-child) img { aspect-ratio: auto; }
     .gallery-item,
     .gallery-item:first-child:not(:only-child),
     .gallery-item.is-wide,
     .gallery-item.is-feature { grid-column: 1; width: 100%; }
-    .gallery-item:first-child:not(:only-child) img { aspect-ratio: 4 / 3; }
+    :where(.gallery:not(.gallery--natural)) .gallery-item:first-child:not(:only-child) img { aspect-ratio: 4 / 3; }
     .group-photo,
     .group-photo:nth-child(even) {
         display: block;
