@@ -1815,6 +1815,17 @@ button:focus-visible,
 .lightbox-prev  { left: clamp(0.5rem, 2vw, 2rem); top: 50%; transform: translateY(-50%); }
 .lightbox-next  { right: clamp(0.5rem, 2vw, 2rem); top: 50%; transform: translateY(-50%); }
 .lightbox-close { right: clamp(0.5rem, 2vw, 2rem); top: clamp(0.5rem, 2vw, 1.5rem); }
+@media (max-width: 767.98px) and (orientation: portrait) {
+    .lightbox { padding-block: 5rem; }
+    .lightbox-img { max-height: calc(100dvh - 19rem); }
+    .lightbox-prev, .lightbox-next {
+        top: auto;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        transform: none;
+    }
+    .lightbox-prev { left: calc(50% - 4rem); }
+    .lightbox-next { right: calc(50% - 4rem); }
+}
 
 /* ---------- Achievements / honours ---------- */
 .honour-grid {

@@ -204,7 +204,7 @@ img { max-width: 100%; height: auto; display: block; }
     justify-content: space-between;
     gap: 1.25rem 2rem;
     flex-wrap: wrap;
-    padding: 1.15rem 0 0.95rem;
+    padding-block: 1.15rem 0.95rem;
 }
 .masthead-id { display: flex; align-items: center; gap: 0.95rem; min-width: 0; }
 .masthead-logo {
@@ -252,7 +252,7 @@ img { max-width: 100%; height: auto; display: block; }
     display: flex;
     align-items: baseline;
     gap: 0 1.5rem;
-    padding: 0.62rem 0;
+    padding-block: 0.62rem;
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -506,7 +506,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* ---------- Opening block ---------- */
 .opening { border-bottom: 1px solid var(--rule); }
-.opening-inner { padding: clamp(2.75rem, 7vw, 5rem) 0 clamp(2rem, 4vw, 3rem); }
+.opening-inner { padding-block: clamp(2.75rem, 7vw, 5rem) clamp(2rem, 4vw, 3rem); }
 .opening-kicker { display: block; margin-bottom: 1.2rem; }
 .opening-title {
     font-size: clamp(2.6rem, 7.4vw, 5rem);
@@ -526,6 +526,17 @@ img { max-width: 100%; height: auto; display: block; }
     font-size: 1.18rem;
     line-height: 1.62;
     color: var(--ink-soft);
+}
+.latest-reports {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem 1.5rem;
+}
+.latest-reports .note { color: var(--beacon); }
+@media (max-width: 36rem) {
+    .opening-title { font-size: clamp(2rem, 9.65vw, 2.6rem); }
+    .latest-reports { flex-direction: column; }
 }
 
 /* The legend under a chart title: period, area, complement, depth rating. */
@@ -934,11 +945,19 @@ tr.is-podium .res-place { color: var(--beacon); }
     font-size: 0.71rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    margin-right: 1.25rem;
 }
+.station[id], .plates .plate[id] { scroll-margin-top: 4rem; }
 
 /* ---------- Rosters ---------- */
 /* The names are the record. Set them large, in the Han serif, on ruled lines. */
 .roster { margin-top: 1.4rem; }
+.roster-division {
+    color: var(--lamp);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 0.8rem;
+}
 .roster-line {
     display: block;
     font-family: var(--mono);
@@ -1001,6 +1020,11 @@ tr.is-podium .res-place { color: var(--beacon); }
 .plates .plate-frame img { aspect-ratio: 4 / 3; object-fit: cover; }
 .plates .is-tall .plate-frame img { aspect-ratio: 3 / 4; }
 .plates .is-wide .plate-frame img { aspect-ratio: 16 / 10; }
+.plates a.plate-frame { display: block; cursor: zoom-in; }
+.plates a.plate-frame:hover { border-color: var(--lamp); }
+@media (max-width: 36rem) {
+    .plates { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- Crew ---------- */
 .crew {
