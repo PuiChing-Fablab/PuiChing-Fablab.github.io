@@ -133,7 +133,12 @@
                     });
                     node.replaceWith(fragment);
                 });
-                // Highlight one character at a time without hiding the heading.
+                // Keep both lines coloured even when the animation is paused.
+                characters.forEach(function (character,i) {
+                    var t = i / Math.max(1, characters.length-1);
+                    character.style.setProperty('--letter-hue', (178+139*t).toFixed(1));
+                    character.style.setProperty('--letter-lightness', (78+6*Math.cos(9*t)).toFixed(1)+'%');
+                });
                 title.replaceChildren(visual);
                 title.classList.add('title-type');
                 sync();
@@ -266,7 +271,8 @@
         var badge = stage.querySelector('.orbit-emblem');
         var width, height, radius, frame = 0, last = 0, visible = false;
         var yaw = .45, pitch = -.18, vx = 0, vy = 0, drag = null, hover = false;
-        var people = roster.map(function (pair, i) {
+        var coaches = [], people = [];
+        roster.forEach(function (pair) {
             var el = document.createElement('span');
             el.className = 'orbit-name';
             ['en','zh-Hant'].forEach(function (lang,index) {
@@ -276,8 +282,15 @@
                 el.appendChild(label);
             });
             names.appendChild(el);
-            var y = (2*i+1)/roster.length - 1;
-            return {el:el, a:i*2.399963, y:y, r:Math.sqrt(1-y*y)};
+            if (pair[2] === 'coach') {
+                el.classList.add('orbit-coach');
+                coaches.push({el:el, weight:0});
+            } else people.push({el:el});
+        });
+        people.forEach(function (person, i) {
+            person.y = (2*i+1)/people.length - 1;
+            person.a = i*2.399963;
+            person.r = Math.sqrt(1-person.y*person.y);
         });
         function draw() {
             if (!width || !height) return;
@@ -334,16 +347,19 @@
 
             // Project each label to its surface point, then relax intersecting
             // bounds. Near-side names move less and the emblem stays fixed.
-            var labels = [{x:0, cy:0, hw:width*.19, hh:width*.08, weight:0}];
+            var labels = [{x:0, cy:0, hw:width*.19, hh:width*.08, weight:0}].concat(coaches);
+            var fixed = labels.length;
             people.forEach(function (person) {
                 var a = person.a+yaw, z = person.r*Math.cos(a);
                 person.z = z*cs-person.y*sn;
                 person.scale = .87 + person.z*.18;
                 person.weight = 1-person.z*.57;
-                person.hw = person.w*person.scale/2 + (width<360 ? 1.5 : 3);
-                person.hh = person.h*person.scale/2 + (width<360 ? 1 : 2);
-                var targetX = radius*person.r*Math.sin(a);
-                var targetY = radius*(person.y*cs+z*sn);
+                person.hw = person.w*person.scale/2 + (width<360 ? 2 : 3);
+                person.hh = person.h*person.scale/2 + 2;
+                var distance = Math.sqrt(Math.max(.0001,1-person.z*person.z));
+                var orbit = radius*(.65+.35*distance)/distance;
+                var targetX = orbit*person.r*Math.sin(a);
+                var targetY = orbit*(person.y*cs+z*sn);
                 // Keep neighbours on the same side of each other during slow rotation.
                 var ease = person.x===undefined || drag || !motionEnabled() ? 1 : .32;
                 person.x = ease===1 ? targetX : person.x+(targetX-person.x)*ease;
@@ -352,7 +368,7 @@
             });
             for (var pass=0;pass<18;pass++) {
                 var touching = false;
-                for (var u=1;u<labels.length;u++) {
+                for (var u=fixed;u<labels.length;u++) {
                     var item=labels[u];
                     for (var v=0;v<u;v++) {
                         var other=labels[v];
@@ -383,8 +399,8 @@
             // A dense cluster can get pinned between the badge and the rim.
             // Move the last label to the closest open space in that case.
             function fits(p, x, y, index) {
-                if (Math.abs(x)+p.hw>cx || Math.abs(y)+p.hh>cy) return false;
-                for (var j=0;j<=index;j++) {
+                if (Math.abs(x)+p.hw>cx || Math.abs(y)+p.hh>cy || x*x+y*y<radius*radius*.31) return false;
+                for (var j=0;j<fixed+index;j++) {
                     var b=labels[j];
                     if (Math.abs(x-b.x)<p.hw+b.hw-1 && Math.abs(y-b.cy)<p.hh+b.hh-1) return false;
                 }
@@ -393,8 +409,8 @@
             people.forEach(function (p,index) {
                 if (!fits(p,p.x,p.cy,index)) {
                     findSpace: for (var r=2;r<radius*2;r+=3) {
-                        for (var j=0;j<16;j++) {
-                            var x=p.x+Math.cos(j*Math.PI/8)*r, y=p.cy+Math.sin(j*Math.PI/8)*r;
+                        for (var j=0;j<24;j++) {
+                            var x=p.x+Math.cos(j*Math.PI/12)*r, y=p.cy+Math.sin(j*Math.PI/12)*r;
                             if (fits(p,x,y,index)) { p.x=x; p.cy=y; break findSpace; }
                         }
                     }
@@ -432,6 +448,14 @@
             radius = Math.min(width*.404,height*.438);
             canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
             ctx.setTransform(dpr,0,0,dpr,0,0);
+            // Keep the coaches next to the crest even when the sphere is dragged.
+            coaches.forEach(function (coach,i) {
+                coach.hw = coach.el.offsetWidth/2 + 5;
+                coach.hh = coach.el.offsetHeight/2 + 4;
+                coach.x = i===0 ? 0 : (i===1 ? -1 : 1)*width*.136;
+                coach.cy = (i===0 ? -1 : 1)*(width*.08 + coach.hh);
+                coach.el.style.transform = 'translate(-50%,-50%) translate('+coach.x+'px,'+coach.cy+'px)';
+            });
             people.forEach(function (person) {
                 person.x=undefined;
                 person.w = person.el.offsetWidth;
@@ -484,119 +508,140 @@
         resize();
     }
 
-    // Horizontal traces carry the team name. A local spring follows the pointer,
-    // then comes to rest. The footer costs no animation frames while idle.
+    // Eight chamfered letterforms cut from the same moving spectrum.
     function initSignature() {
         var footer = document.querySelector('.site-footer');
         if (!footer) return;
         var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx || !window.Path2D) return;
         canvas.className = 'signature';
         canvas.setAttribute('aria-hidden','true');
         footer.appendChild(canvas);
-        var width, height, pitch, rows, spacing, count, tension, velocity, frame=0;
-        var visible=false, point=null, last=0, ink;
+        var paths = [
+            [76,'M0 100V0H62L76 14V50L62 64H21V100Z M21 19V45H51L55 41V23L51 19Z'],
+            [76,'M76 36H55V24L50 19H26L21 24V76L26 81H50L55 76V64H76V85L61 100H15L0 85V15L15 0H61L76 15Z'],
+            [94,'M0 100V0H21L47 47L73 0H94V100H73V39L50 79H44L21 39V100Z'],
+            [76,'M76 31H55V24L50 19H25L21 23V37L25 41H62L76 55V85L61 100H15L0 85V69H21V76L26 81H51L55 77V63L51 59H14L0 45V15L15 0H61L76 15Z'],
+            [43,'M0 58V42H43V58Z'],
+            [76,'M0 0H21V40H55V0H76V100H55V60H21V100H0Z'],
+            [80,'M0 100V0H62L76 14V49L61 64L80 100H56L38 64H21V100Z M21 19V45H51L55 41V23L51 19Z'],
+            [80,'M80 32H59V24L54 19H26L21 24V76L26 81H54L59 76V61H40V43H80V85L65 100H15L0 85V15L15 0H65L80 15Z']
+        ];
+        var length=0, frame=0, visible=false, previous=0, time=0, pointer=null, width, height;
+        var letters=paths.map(function (entry) {
+            var glyph={x:length,w:entry[0],shape:new Path2D(entry[1]),lift:0};
+            length+=entry[0]+11;
+            return glyph;
+        });
+        length-=11;
         function resize() {
-            var dpr = Math.min(devicePixelRatio || 1,1.5);
             width=canvas.clientWidth; height=canvas.clientHeight;
-            if (!width || !height) return;
+            var dpr=Math.min(devicePixelRatio || 1,1.5,Math.sqrt(950000 / (width*height || 1)));
             canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
             ctx.setTransform(dpr,0,0,dpr,0,0);
-            pitch = Math.max(2.4,Math.min(5.2,width/220));
-            spacing = Math.max(3,width/260);
-            count=Math.ceil(width/spacing)+2;
-            tension=new Float32Array(count);
-            velocity=new Float32Array(count);
-            ink=ctx.createLinearGradient(0,0,width,0);
-            ['#45efff','#779aff','#cb82ff','#ff70b2','#ffcc72'].forEach(function (c,i) { ink.addColorStop(i/4,c); });
-            // Sample the actual display font once per resize to locate the bright portions.
-            var mask=document.createElement('canvas');
-            mask.width=width; mask.height=height;
-            var pen=mask.getContext('2d',{willReadFrequently:true});
-            var name='PCMS-HRG';
-            pen.font='700 100px "Space Grotesk", sans-serif';
-            var size=Math.min(height*.81,100*width*.91/pen.measureText(name).width);
-            pen.font='700 '+size+'px "Space Grotesk", sans-serif';
-            pen.textAlign='center';
-            var metrics=pen.measureText(name);
-            pen.fillText(name,width/2,(height+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2);
-            var alpha=pen.getImageData(0,0,width,height).data;
-            rows=[];
-            for (var y=pitch/2; y<height; y+=pitch) {
-                var ranges=[], from=-1;
-                for (var x=0;x<=width;x++) {
-                    var bright=x<width && alpha[(Math.floor(y)*width+x)*4+3]>100;
-                    if (bright && from<0) from=x;
-                    if (!bright && from>=0) { ranges.push([from,x]); from=-1; }
-                }
-                rows.push({y:y,ranges:ranges});
-            }
             draw();
         }
         function draw() {
-            if (!rows) return;
+            if (!width || !height) return;
             ctx.clearRect(0,0,width,height);
-            function trace(y,a,b) {
-                function at(x) {
-                    var i=Math.floor(x/spacing);
-                    return y+tension[i]+(tension[i+1]-tension[i])*(x/spacing-i);
-                }
-                ctx.moveTo(a,at(a));
-                for (var i=Math.floor(a/spacing)+1;i*spacing<b;i++) ctx.lineTo(i*spacing,y+tension[i]);
-                ctx.lineTo(b,at(b));
+            var scale=Math.min(width*.912/length,height/147);
+            ctx.save();
+            ctx.translate((width-length*scale)/2,height*.5-53*scale);
+            ctx.scale(scale,scale);
+            var stops=[];
+            for (var i=0;i<=12;i++) {
+                var hue=184+time*42+i*24+29*Math.sin(time*1.4+i*.71);
+                var light=67+8*Math.sin(time*2.1+i*1.9);
+                stops.push('hsl('+hue+' 98% '+light+'%)');
             }
-            ctx.strokeStyle=ink;
-            ctx.lineWidth=.8; ctx.globalAlpha=.17;
-            ctx.beginPath();
-            rows.forEach(function (row) { trace(row.y,0,width); });
-            ctx.stroke();
-            ctx.lineWidth=Math.max(1.5,pitch*.58);ctx.globalAlpha=.9;
-            ctx.beginPath();
-            rows.forEach(function (row) {
-                row.ranges.forEach(function (pair) { trace(row.y,pair[0],pair[1]); });
+            var polish=ctx.createLinearGradient(0,0,0,100);
+            polish.addColorStop(0,'#ffffffbc');
+            polish.addColorStop(.27,'#e6ffff16');
+            polish.addColorStop(.55,'#00012422');
+            polish.addColorStop(.87,'#14134665');
+            polish.addColorStop(1,'#d9f8ff4d');
+            var shine=ctx.createLinearGradient(0,0,80,0);
+            shine.addColorStop(0,'#fff0');
+            shine.addColorStop(.48,'#fff7');
+            shine.addColorStop(1,'#fff0');
+            letters.forEach(function (g,i) {
+                var distance=pointer ? (pointer.x-width*.5)/scale+length*.5-g.x-g.w/2 : Infinity;
+                var target=pointer ? (-13+pointer.y*8)*Math.exp(-distance*distance/5500) : 0;
+                g.lift+=(target-g.lift)*.22;
+                ctx.save();
+                ctx.translate(g.x,g.lift);
+                var ink=ctx.createLinearGradient(-g.x,0,length-g.x,130);
+                stops.forEach(function (color,index) { ink.addColorStop(index/12,color); });
+                // Recessed sides, a light-catching bevel and an angled crystalline face.
+                for (var d=7;d>0;d-=2) {
+                    ctx.translate(0,d);
+                    ctx.fillStyle=ink;
+                    ctx.globalAlpha=d===7 ? .52 : .24;
+                    ctx.fill(g.shape,'evenodd');
+                    ctx.translate(0,-d);
+                }
+                ctx.globalAlpha=1;
+                ctx.fillStyle=ink;
+                ctx.fill(g.shape,'evenodd');
+                ctx.save();
+                ctx.clip(g.shape,'evenodd');
+                ctx.fillStyle=polish;
+                ctx.fillRect(0,0,g.w,100);
+                ctx.beginPath();
+                var y=29+13*Math.sin(i+time*.78);
+                ctx.moveTo(0,0);ctx.lineTo(g.w,0);ctx.lineTo(g.w,y);
+                ctx.lineTo(g.w*.35,75);ctx.lineTo(0,51);ctx.closePath();
+                ctx.fillStyle='#fff3'; ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(0,100);ctx.lineTo(g.w,100);ctx.lineTo(g.w,40);ctx.closePath();
+                ctx.fillStyle='#10115a30';ctx.fill();
+                var beam=((time*115)%(length+290))-140-g.x;
+                ctx.transform(1,0,-.54,1,beam,0);
+                ctx.fillStyle=shine;ctx.fillRect(0,0,80,100);
+                ctx.restore();
+                ctx.lineWidth=.8;ctx.strokeStyle='#e7ffff9f';ctx.stroke(g.shape);
+                ctx.restore();
             });
-            ctx.stroke();
+            ctx.restore();
         }
         function tick(now) {
-            frame=0;
-            if (!visible || document.hidden || !motionEnabled() || !rows) return;
-            var dt=last ? Math.min(1.6,(now-last)/16.67) : 1;
-            last=now;
-            var active=false;
-            for (var i=0;i<count;i++) {
-                var d=point ? (i*spacing-point.x)/Math.min(width*.13,125) : 0;
-                var target=point ? (point.y-height*.56)*.37*Math.exp(-d*d*1.5)-height*.045*Math.exp(-d*d*4) : 0;
-                velocity[i]=(velocity[i]+(target-tension[i])*.102*dt)*Math.pow(.77,dt);
-                tension[i]+=velocity[i]*dt;
-                if (Math.abs(velocity[i])>.02 || Math.abs(target-tension[i])>.075) active=true;
-            }
-            if (!active) { last=0; if (!point) tension.fill(0); }
+            frame=requestAnimationFrame(tick);
+            if (previous && now-previous<39) return;
+            if (previous) time+=Math.min(65,now-previous)/1000;
+            previous=now;
             draw();
-            if (active) frame=requestAnimationFrame(tick);
         }
-        function wake() { if (visible && !frame && motionEnabled()) frame=requestAnimationFrame(tick); }
-        function clear() { point=null; wake(); }
-        function ripple(e) {
-            var r=canvas.getBoundingClientRect();
-            point={x:e.clientX-r.left,y:e.clientY-r.top};
-            wake();
-        }
-        canvas.addEventListener('pointerdown',ripple);
-        canvas.addEventListener('pointermove',ripple);
-        canvas.addEventListener('pointerleave',clear);
-        canvas.addEventListener('pointercancel',clear);
-        canvas.addEventListener('pointerup',function(e){ if(e.pointerType!=='mouse') clear(); });
         function sync() {
-            canvas.classList.toggle('is-shifting',visible && !document.hidden && motionEnabled());
-            if (!visible || document.hidden || !motionEnabled()) {
-                cancelAnimationFrame(frame); frame=last=0; point=null;
-                if (rows) { tension.fill(0); velocity.fill(0); draw(); }
+            cancelAnimationFrame(frame); frame=previous=0;
+            if (!visible || document.hidden) {
+                pointer=null;
+                if (canvas.width>1) {
+                    canvas.width=canvas.height=1;
+                    width=height=0;
+                }
+                return;
             }
-            if (visible && !rows) resize();
+            if (!motionEnabled()) {
+                time=0;pointer=null;
+                letters.forEach(function (glyph) { glyph.lift=0; });
+            }
+            if (canvas.clientWidth!==width || canvas.clientHeight!==height) resize();
+            else draw();
+            if (motionEnabled()) frame=requestAnimationFrame(tick);
         }
-        new ResizeObserver(function(){ if (visible) resize(); else rows=null; }).observe(canvas);
-        new IntersectionObserver(function(entries){visible=entries[0].isIntersecting;sync();}).observe(canvas);
-        document.fonts.ready.then(function() {if(visible)resize();});
+        function point(e) {
+            if (!motionEnabled()) return;
+            var r=canvas.getBoundingClientRect();
+            pointer={x:e.clientX-r.left,y:(e.clientY-r.top)/r.height};
+        }
+        function leave() {pointer=null;}
+        canvas.addEventListener('pointerdown',point);
+        canvas.addEventListener('pointermove',point);
+        canvas.addEventListener('pointerleave',leave);
+        canvas.addEventListener('pointercancel',leave);
+        canvas.addEventListener('pointerup',function (e) {if(e.pointerType!=='mouse') leave();});
+        new ResizeObserver(function () { if (visible) resize(); }).observe(canvas);
+        new IntersectionObserver(function (entries) {visible=entries[0].isIntersecting;sync();}).observe(canvas);
         motionListeners.push(sync);
     }
 
@@ -633,6 +678,20 @@
             if (!img.hasAttribute('src')) img.src = img.dataset.src;
             return img;
         }
+        // Release old banner references after each crossfade. Keep only the
+        // current and upcoming photos, including when skipping several slides.
+        function releaseOldSlides() {
+            slides.forEach(function (slide, index) {
+                if (index === current || index === requested || index === (current + 1) % slides.length) return;
+                var img = slide.querySelector('img[src]');
+                if (!img || slide.getAnimations().length) return;
+                if (!img.dataset.src) img.dataset.src = img.getAttribute('src');
+                img.removeAttribute('src');
+            });
+        }
+        media.addEventListener('transitionend', function (event) {
+            if (event.target.classList.contains('hero-slide')) releaseOldSlides();
+        });
         function eligible() {
             // Keyboard users can stay on a control. A tap or mouse click restarts the countdown.
             return visible && !suspended && !document.hidden && motionEnabled() && !nav.querySelector(':focus-visible');
@@ -670,6 +729,7 @@
             describe();
             preload((current + 1) % slides.length);
             schedule();
+            releaseOldSlides();
         }
         nav.querySelector('.hero-slide-prev').addEventListener('click', function () { show(requested - 1); });
         nav.querySelector('.hero-slide-next').addEventListener('click', function () { show(requested + 1); });
@@ -694,11 +754,14 @@
         var ctx = canvas.getContext('2d');
         if (!ctx) return;
         document.body.prepend(canvas);
+        var flash = document.createElement('div');
+        flash.className = 'circuit-flash';
+        flash.setAttribute('aria-hidden','true');
+        document.body.appendChild(flash);
+        var exposure;
         var width = 0, height = 0, frame = 0, previous = 0, timer = 0, suspended = false;
         var burst = null, burstNumber = 0;
         var circuits = [];
-        var backdrop = document.createElement('canvas');
-        var trace = backdrop.getContext('2d');
         function hash(n) { var value = Math.sin(n * 127.1 + 311.7) * 43758.5453; return (value - Math.floor(value)) * 2 - 1; }
         function noise(index, time, seed) {
             var step = Math.floor(time), blend = time - step;
@@ -724,18 +787,22 @@
                 corner: Math.min(along, segment.length - along) };
         }
         function drawTrace(path, branch) {
-            trace.strokeStyle = branch ? 'rgba(111,146,199,.14)' : 'rgba(100,169,204,.21)';
-            trace.lineWidth = .75;
-            trace.beginPath();
-            path.points.forEach(function (p, i) { if (i) trace.lineTo(p[0], p[1]); else trace.moveTo(p[0], p[1]); });
-            trace.stroke();
+            ctx.strokeStyle = branch ? 'rgba(127,151,226,.17)' : 'rgba(108,191,246,.26)';
+            ctx.lineWidth = .9;
+            ctx.beginPath();
+            path.points.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+            ctx.stroke();
             if (branch) {
                 var end = path.points[path.points.length - 1];
-                trace.strokeRect(end[0] - 3, end[1] - 3, 6, 6);
+                ctx.strokeRect(end[0] - 3, end[1] - 3, 6, 6);
             } else {
                 path.branches.forEach(function (spur) {
                     var start = spur.points[0];
-                    trace.strokeRect(start[0] - 2.5, start[1] - 2.5, 5, 5);
+                    ctx.beginPath();
+                    ctx.arc(start[0],start[1],6,0,Math.PI*2);
+                    ctx.stroke();
+                    ctx.fillStyle = '#86def366';
+                    ctx.fillRect(start[0] - 2, start[1] - 2, 4, 4);
                     drawTrace(spur, true);
                 });
             }
@@ -768,7 +835,6 @@
                     spur.junction = path.stops[joint];
                     path.branches.push(spur);
                 });
-                drawTrace(path, false);
             });
         }
         function paintBolt(points, strength, branch) {
@@ -833,7 +899,7 @@
                     var origin = points.find(function (p) { return Math.abs(p.distance - anchor) < .01; });
                     if (!origin) continue;
                     var at = position(path, anchor), key = Math.round(anchor / spacing), side = key % 2 ? 1 : -1;
-                    var reach = Math.min(112, width * .22) * (.55 + Math.abs(hash(seed + key)) * .45);
+                    var reach = Math.min(145, width * .26) * (.55 + Math.abs(hash(seed + key)) * .45);
                     var forward = reach * (.22 + Math.abs(hash(key + 37)) * .35);
                     // Branches leave the moving trunk on both sides, then split again.
                     discharge(origin, { x: origin.x + at.nx * reach * side + at.ny * forward,
@@ -849,13 +915,22 @@
         function render(now) {
             ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.shadowBlur = 0;
             ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(backdrop, 0, 0, width, height);
+            // These short paths cost less to redraw than a second viewport buffer.
+            circuits.forEach(function (path) { drawTrace(path, false); });
             if (!burst || !burst.started) return;
             ctx.globalCompositeOperation = 'lighter';
             var progress = Math.max(0, Math.min(1, (now - burst.started) / burst.duration));
             var strength = Math.min(1, progress / .08, (1 - progress) / .2);
-            var path = circuits[burst.route], tail = Math.min(380, width * .48);
+            var path = circuits[burst.route], tail = Math.min(520, width * .62);
             var head = progress * (path.length + tail), time = now / 1000;
+            // A single broad wash at the first junction, with a longer decay.
+            if (!burst.lit && head>=path.stops[4] && progress<.65 && flash.animate) {
+                burst.lit=true;
+                var joint=path.points[4];
+                flash.style.backgroundPosition=(joint[0]/width*100)+'% '+(joint[1]/height*100)+'%';
+                exposure=flash.animate([{opacity:0},{opacity:1,offset:.14},{opacity:.28,offset:.45},{opacity:0}],
+                    {duration:720,easing:'linear'});
+            }
             filament(path, head, tail, burst.seed, time, strength, false);
             path.branches.forEach(function (spur, branchIndex) {
                 filament(spur, head - spur.junction, tail * .45, burst.seed + branchIndex * 31, time, strength * .55, true);
@@ -879,7 +954,7 @@
             if (!burst.started) burst.started = now;
             if (now - burst.started >= burst.duration) {
                 burst = null; previous = 0; render(now);
-                schedule(4200 + Math.random() * 2400);
+                schedule(6800 + Math.random() * 4800);
                 return;
             }
             if (!previous || now - previous >= 40) { previous = now; render(now); }
@@ -887,26 +962,28 @@
         }
         function sync() {
             canvas.hidden = !motionEnabled();
-            if (canRun()) schedule(1600);
+            if (canRun()) { resize(); schedule(1600); }
             else {
+                if (exposure) exposure.cancel();
                 cancelAnimationFrame(frame); clearTimeout(timer);
-                frame = 0; timer = 0; previous = 0; burst = null; render(performance.now());
+                frame = 0; timer = 0; previous = 0; burst = null;
+                width = height = 0;
+                canvas.width = canvas.height = 1;
             }
         }
         function resize() {
+            if (!canRun()) return;
             if (width === document.documentElement.clientWidth && Math.abs(innerHeight-height) < 100) return;
             width = document.documentElement.clientWidth; height = innerHeight;
-            var ratio = Math.min(devicePixelRatio || 1, 1.15);
+            var ratio = Math.min(devicePixelRatio || 1, 1.15, Math.sqrt(1350000 / (width * height || 1)));
             canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-            backdrop.width = canvas.width; backdrop.height = canvas.height;
-            trace.setTransform(ratio, 0, 0, ratio, 0, 0); buildCircuits();
+            buildCircuits();
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0); render(performance.now());
         }
         window.addEventListener('resize', resize);
-        document.addEventListener('visibilitychange', sync);
         window.addEventListener('pagehide', function () { suspended = true; sync(); });
         window.addEventListener('pageshow', function () { suspended = false; sync(); });
-        motionListeners.push(sync); resize(); sync();
+        motionListeners.push(sync); sync();
     }
 
     function initScrollCharge() {
@@ -917,22 +994,23 @@
         function canRun() { return motionEnabled() && finePointer.matches && !document.hidden && !suspended; }
         function rest() {
             cancelAnimationFrame(frame); frame = 0; previous = 0; until = 0; energy = 0;
-            root.style.setProperty('--scroll-charge-alpha', '0');
             root.style.setProperty('--scroll-charge-energy', '0');
+            root.style.removeProperty('--scroll-wave');
         }
         function tick(now) {
             frame = 0;
             if (!canRun() || now >= until) { rest(); return; }
-            if (!previous || now - previous >= 32) {
+            if (!previous || now - previous >= 40) {
                 var fade = Math.min(1, (until - now) / 1200);
                 var power = energy * fade * fade * (3 - 2 * fade);
                 var delta = previous ? Math.min(now - previous, 80) : 0;
                 // Scrub the branching arc frames faster under stronger charging.
                 phase = (phase + delta * direction * (.007 + power * .02) + 24) % 24;
-                hue = (hue + delta * (.022 + power * .04)) % 360;
+                hue = (hue + delta * (.07 + power * .12)) % 360;
                 root.style.setProperty('--scroll-charge-frame', (Math.floor(phase) / 23 * 100).toFixed(3) + '%');
+                var wave = Math.sin(phase * Math.PI / 24) * power * 49;
+                root.style.setProperty('--scroll-wave', (50 + wave).toFixed(1) + '%');
                 root.style.setProperty('--scroll-rail-pulse', (.7 + Math.sin(phase / 24 * Math.PI * 2) * .3).toFixed(3));
-                root.style.setProperty('--scroll-charge-alpha', power.toFixed(2));
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
                 root.style.setProperty('--scroll-charge-hue', hue.toFixed(1));
                 previous = now;

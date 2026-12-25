@@ -38,8 +38,8 @@ T = {
     "Connect — PCMS-HRG": "Kontakt — PCMS-HRG",
     "PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau — 5th at the RoboCup 2026 Humanoid Soccer League, quarter-finalists at the World Humanoid Robot Games and RCAP Beijing Masters champions.":
         "PCMS-HRG ist das Schülerteam für humanoide Roboter der Pui Ching Middle School in Macau — 5. Platz bei der RoboCup 2026 Humanoid Soccer League, Viertelfinale bei den World Humanoid Robot Games und Sieger der RCAP Beijing Masters.",
-    "The team behind PCMS-HRG: two programme lines built on the Booster T1 and Booster K1 humanoid platforms, seventeen students, three coaches and the software stack they share.":
-        "Das Team hinter PCMS-HRG: zwei Programmlinien auf Basis der humanoiden Plattformen Booster T1 und Booster K1, siebzehn Schüler, drei Betreuer und ein gemeinsamer Software-Stack.",
+    "Meet the seventeen students and three coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
+        "Lerne die siebzehn Schüler und drei Trainer von PCMS-HRG und ihre humanoiden Roboter Booster T1 und K1 kennen.",
     "Competition reports, training camps and outreach events from PCMS-HRG — RoboCup 2026, the World Humanoid Robot Games, RCAP Beijing Masters, the Beijing humanoid half marathon and more.":
         "Wettkampfberichte, Trainingslager und Öffentlichkeitsarbeit von PCMS-HRG — RoboCup 2026, World Humanoid Robot Games, RCAP Beijing Masters, der Pekinger Halbmarathon für humanoide Roboter und mehr.",
     "The competitive record of PCMS-HRG: 5th at the RoboCup 2026 Humanoid Soccer League, 1st at the RCAP Beijing Masters, Booster Champion Night winners and World Humanoid Robot Games quarter-finalists.":
@@ -72,7 +72,7 @@ T = {
 
     # ---------- home: welcome ----------
     "Who we are": "Wer wir sind",
-    "Welcome to PCMS-HRG": "Willkommen bei PCMS-HRG",
+    "Welcome to <strong>PCMS-HRG</strong>": "Willkommen bei <strong>PCMS-HRG</strong>",
     "We are the <strong>Pui Ching Middle School (Macau) Humanoid Robot Group</strong> &mdash; a student team that programmes and competes with autonomous humanoid robots.":
         "Wir sind die <strong>Humanoid Robot Group der Pui Ching Middle School (Macau)</strong> &mdash; ein Schülerteam, das autonome humanoide Roboter programmiert und damit antritt.",
     "Our robots have to do what a human player does: see the ball with their own cameras, work out where they are on the pitch, decide what to do next, and stay on their feet while doing it. No remote control, no external sensors, no adult driving from the sideline &mdash; every decision on the field comes from code the students wrote themselves.":
@@ -264,10 +264,6 @@ T = {
         "Kommt nächstes Jahr &mdash; Entwicklungsplattform",
     "Enough robots for a full squad to work in parallel":
         "Genug Roboter, damit ein ganzer Kader parallel arbeiten kann",
-    "Software Stack": "Software-Stack",
-    "Both lines share one toolchain, so what a student learns on K1 carries straight over to T1. The team runs the full engineering loop &mdash; algorithm design, simulation, then deployment on the real robot.":
-        "Beide Linien nutzen dieselbe Toolchain, sodass sich Gelerntes vom K1 direkt auf den T1 übertragen lässt. Das Team durchläuft den kompletten Entwicklungszyklus &mdash; Algorithmenentwurf, Simulation und schließlich der Einsatz am echten Roboter.",
-
     "People": "Menschen",
     "Coaches": "Trainer",
     "Three teachers guide both lines across robotics, programming and engineering practice.":

@@ -14,7 +14,11 @@ test('globe pairs match all public coach and student portraits', () => {
     const portraits = Array.from(about.matchAll(/class="team-portrait"[^>]*aria-label="([^"]+)"/g), m=>m[1]);
     assert.ok(portraits.length);
     assert.equal(new Set(portraits).size, portraits.length);
-    assert.deepEqual(names.map(p=>p.join(' · ')), portraits);
+    assert.deepEqual(names.map(([en,zh])=>en+' · '+zh), portraits);
+    const coaches = about.match(/<div class="team-coach-portraits">([\s\S]*?)<\/div>/)[1];
+    const teachers = Array.from(coaches.matchAll(/aria-label="([^"]+)"/g), m=>m[1]);
+    assert.equal(teachers.length,3);
+    assert.deepEqual(names.filter(([, ,role])=>role==='coach').map(([en,zh])=>en+' · '+zh), teachers);
     assert.match(home,/assets\/js\/roster.js/);
     for (const [,zh] of names) assert.ok(existsSync(join(root,'assets/img/avatars/thumb',zh+'.webp')),zh);
 });
@@ -35,6 +39,23 @@ test('all published event photos have a preview and an original', () => {
     assert.ok(expected.size);
     assert.deepEqual(photos.map(([path])=>path), [...expected]);
     for (const [,w,h] of photos) assert.ok(w>0 && h>0 && Math.max(w,h)<=960);
+});
+
+test('filmstrips have one tile per photo in the published order', () => {
+    const albums = new Map();
+    for (const [path] of generated('photos','HRGPhotos')) {
+        const folder = path.split('/')[0];
+        albums.set(folder,(albums.get(folder)||0)+1);
+    }
+    for (const [folder, count] of albums) {
+        if (count<2) continue;
+        const sheet = readFileSync(join(root,'assets/img/events',folder,'thumb/strip.webp'));
+        // The generator writes a single lossy VP8 frame without metadata.
+        assert.equal(sheet.toString('ascii',8,16),'WEBPVP8 ',folder);
+        assert.equal(sheet.readUInt16LE(26)&0x3fff,208*count,folder);
+        assert.equal(sheet.readUInt16LE(28)&0x3fff,132,folder);
+    }
+    assert.match(home,/assets\/js\/photos.js/);
 });
 
 test('one banner per slide and valid local image references across pages', () => {

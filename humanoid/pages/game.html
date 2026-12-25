@@ -282,9 +282,14 @@ def pass_ball():
                         <details id="tips"><summary data-i18n="78d76751">Show hint</summary><div id="tip"></div></details>
                     </section>
                 </div>
+                <hr class="section-divider">
                 <section class="kick-notes" aria-labelledby="controls">
-                    <h2 id="controls" class="section-title" data-i18n="4ec00394">How to play</h2>
-                    <p data-i18n="4597dec8">Tap commands or edit the program. Run plays the sequence and Step advances one cell or turn. Use fewer lines to earn more stars.</p>
+                    <div class="section-head">
+                        <div>
+                            <h2 id="controls" class="section-title" data-i18n="4ec00394">How to play</h2>
+                        </div>
+                        <p class="section-intro" data-i18n="4597dec8">Tap commands or edit the program. Run plays the sequence and Step advances one cell or turn. Use fewer lines to earn more stars.</p>
+                    </div>
                     <ol>
                         <li><code data-i18n-skip>move_for(robot, vx, vy, vyaw, seconds)</code>
                             <div data-i18n="20e2cd34">Positive vx moves forward, positive vy moves left and positive vyaw turns left. Each call stops automatically. Use one axis at a time.</div>
@@ -299,10 +304,15 @@ def pass_ball():
                     <small data-i18n="fbb16979">CPython runs locally with a selection of standard modules. K1, the clock and the pitch are simulated. No hardware is connected.</small>
                 </section>
 
+                <hr class="section-divider">
                 <!-- Glossary / Terminology Table -->
-                <div class="mt-5" id="glossary">
-                    <h2 class="section-title" data-i18n="f11fe468">Robotics Glossary</h2>
-                    <p class="section-intro" data-i18n="d5d5b116">Explore the robotics terms behind the game.</p>
+                <div id="glossary">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title" data-i18n="f11fe468">Robotics Glossary</h2>
+                        </div>
+                        <p class="section-intro" data-i18n="d5d5b116">Explore the robotics terms behind the game.</p>
+                    </div>
                     <input type="search" class="glossary-search" aria-label="Search the glossary" placeholder="Search the glossary" hidden data-i18n-aria-label="b242742f" data-i18n-placeholder="b242742f">
                     <p class="glossary-empty" role="status" hidden data-i18n="53eac09a">No matching terms.</p>
                     <div class="row g-3">

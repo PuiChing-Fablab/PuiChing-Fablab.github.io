@@ -131,11 +131,14 @@ slides' `data-src`, dimensions, alt text and vertical crop (`--focus`) in
 
 - After editing a portrait in `pages/about.html`, run `node tools/roster.mjs`.
   The globe uses the English and Traditional Chinese names from the public
-  `.team-portrait__name` elements. No private roster is required.
+  `.team-portrait__name` elements. Portraits linked to `#coaches` appear
+  next to the crest. No private roster is required.
 - After replacing avatar JPGs or updating the galleries in
   `pages/activities.html`, run `node tools/photos.mjs` with ImageMagick and
   cwebp installed. Use `data-full` on an anchor or `data-original` on the
   image for the full-size source. Use its corresponding `thumb/*.webp` file
-  for the inline image. The tool also builds the pool of heading photos.
+  for the inline image. The tool also builds the pool of heading photos and
+  one `thumb/strip.webp` per multi-photo event in gallery order. Rerun it
+  when reordering photos, even when all the original files stay the same.
 - Run `node --test tests/*.test.cjs` from the humanoid directory and commit
   generated scripts and previews alongside the source pages.

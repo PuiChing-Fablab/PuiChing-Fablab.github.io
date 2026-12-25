@@ -19,12 +19,12 @@
 .kick-layout button:disabled { opacity: .54; cursor: default; }
 .kick-layout button:enabled:hover, .kick-levels button:hover { background: #224264; border-color: #78dcea; }
 .kick-layout :focus-visible, .kick-levels :focus-visible { outline: 3px solid #ffdd7e; outline-offset: 2px; }
-.kick-layout { display: grid; grid-template-columns: minmax(0,1.28fr) minmax(0,1fr); gap: 1rem; align-items: stretch; }
+.kick-layout { display: grid; grid-template-columns: minmax(0,1.28fr) minmax(0,1fr); gap: clamp(1rem, 1.75vw, 1.65rem); align-items: stretch; }
 .match-panel, .code-panel {
     background: linear-gradient(120deg,#142940,#101d32 55%,#151c35);
-    border: 1px solid #36516f; border-radius: 18px; padding: clamp(.95rem,1.7vw,1.5rem); min-width: 0;
+    border: 1px solid #36516f; border-top: 2px solid var(--page-tone); border-radius: 7px; padding: clamp(.95rem,1.7vw,1.5rem); min-width: 0;
 }
-.match-panel { display: flex; flex-direction: column; }
+.match-panel { border-top-color: var(--page-ink); display: flex; flex-direction: column; }
 .match-title h2, .program-bar h2 { font: 690 clamp(1.32rem,1.9vw,1.7rem)/1.22 var(--font-display); margin: 0; letter-spacing: -.025em; }
 #stars { color: #ffda84; white-space: nowrap; font-size: .95rem; }
 #objective { margin: .6rem 0 1rem; color: #dfecff; font-size: 1.05rem; }

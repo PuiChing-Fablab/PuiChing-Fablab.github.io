@@ -39,8 +39,8 @@ T = {
     "Connect — PCMS-HRG": "聯絡 — PCMS-HRG",
     "PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau — 5th at the RoboCup 2026 Humanoid Soccer League, quarter-finalists at the World Humanoid Robot Games and RCAP Beijing Masters champions.":
         "PCMS-HRG 是澳門培正中學的學生人形機器人隊伍——2026 年 RoboCup 人形機器人足球聯賽世界第五、世界人形機器人運動會八強，以及 RCAP 北京大師賽冠軍。",
-    "The team behind PCMS-HRG: two programme lines built on the Booster T1 and Booster K1 humanoid platforms, seventeen students, three coaches and the software stack they share.":
-        "PCMS-HRG 背後的團隊：以 Booster T1 及 Booster K1 人形機器人平台建立的兩條發展路線、十七位學生、三位指導老師，以及共用的軟件技術。",
+    "Meet the seventeen students and three coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
+        "認識 PCMS-HRG 的十七位學生和三位指導老師，了解隊伍使用的 Booster T1 和 K1 人形機器人。",
     "Competition reports, training camps and outreach events from PCMS-HRG — RoboCup 2026, the World Humanoid Robot Games, RCAP Beijing Masters, the Beijing humanoid half marathon and more.":
         "PCMS-HRG 的受邀參賽紀錄、集訓與推廣活動——2026 RoboCup、世界人形機器人運動會、RCAP 北京大師賽、北京人形機器人半程馬拉松等。",
     "The competitive record of PCMS-HRG: 5th at the RoboCup 2026 Humanoid Soccer League, 1st at the RCAP Beijing Masters and quarter-finalists at the World Humanoid Robot Games.":
@@ -73,7 +73,7 @@ T = {
 
     # ---------- home: welcome ----------
     "Who we are": "我們是誰",
-    "Welcome to PCMS-HRG": "歡迎來到 PCMS-HRG",
+    "Welcome to <strong>PCMS-HRG</strong>": "歡迎來到 <strong>PCMS-HRG</strong>",
     "We are the <strong>Pui Ching Middle School (Macau) Humanoid Robot Group</strong> &mdash; a student team that programmes and competes with autonomous humanoid robots.":
         "我們是<strong>澳門培正中學人形機器人實驗小組</strong>&mdash;&mdash;一支編程並以自主人形機器人受邀參賽的學生隊伍。",
     "Our robots have to do what a human player does: see the ball with their own cameras, work out where they are on the pitch, decide what to do next, and stay on their feet while doing it. No remote control, no external sensors, no adult driving from the sideline &mdash; every decision on the field comes from code the students wrote themselves.":
@@ -269,10 +269,6 @@ T = {
         "明年抵達&mdash;&mdash;開發平台",
     "Enough robots for a full squad to work in parallel":
         "數量足以讓全隊同時進行",
-    "Software Stack": "軟件架構",
-    "Both lines share one toolchain, so what a student learns on K1 carries straight over to T1. The team runs the full engineering loop &mdash; algorithm design, simulation, then deployment on the real robot.":
-        "兩條路線共用同一套開發工具，因此學生在 K1 上學到的，可直接應用於 T1。隊伍走完整個工程流程&mdash;&mdash;由演算法設計、模擬驗證，到在真機上部署。",
-
     "People": "成員",
     "Coaches": "指導老師",
     "Three teachers guide both lines across robotics, programming and engineering practice.":

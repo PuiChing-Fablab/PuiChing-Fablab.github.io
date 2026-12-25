@@ -1307,12 +1307,6 @@ button:focus-visible,
     color: #fff;
     text-shadow: 0 0 30px rgba(0, 240, 255, 0.35);
 }
-.hero-title span {
-    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
 .hero-sub {
     font-size: clamp(1rem, 1.6vw, 1.2rem);
     color: #cbd5e1;
@@ -2008,28 +2002,6 @@ button:focus-visible,
     margin-bottom: 0.6rem;
 }
 
-/* ---------- Shared software stack ---------- */
-.software-stack {
-    margin-top: 1.5rem;
-    padding: 1.5rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-lg);
-    background:
-        linear-gradient(120deg, rgba(0, 240, 255, 0.045), rgba(139, 92, 246, 0.035)),
-        var(--bg-card);
-}
-.software-stack .subsection-title { margin-bottom: 0.55rem; }
-.software-stack > p {
-    margin-bottom: 1rem;
-    color: var(--text-secondary);
-    text-align: left;
-}
-.stack-pills .pill { padding: 0.42rem 0.78rem; }
-.stack-pills .bi {
-    font-size: 0.88rem;
-    filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.28));
-}
-
 /* ---------- Line tag on member cards ---------- */
 .member-lines {
     display: flex;
@@ -2133,7 +2105,6 @@ button:focus-visible,
     .line-card { padding: 1.35rem 1.1rem; }
     .line-badge { width: 46px; height: 46px; font-size: 0.95rem; }
     .line-robot-thumb { width: 58px; height: 88px; }
-    .software-stack { padding: 1.2rem 1rem; }
     .roster { padding: 1rem 1rem; }
 }
 

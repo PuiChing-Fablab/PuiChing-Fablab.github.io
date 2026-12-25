@@ -55,6 +55,68 @@
     }
 
 
+    // Each report keeps its original links, captions and order for the lightbox.
+    // The narrow contact sheet loads independently of the 960 px display photos.
+    function reportAlbum(gallery, title) {
+        var frames = Array.from(gallery.querySelectorAll('.gallery-item'));
+        var album = document.createElement('div');
+        album.className = 'report-album';
+        var strip = document.createElement('div');
+        strip.className = 'report-strip';
+        strip.setAttribute('role','group');
+        strip.setAttribute('aria-labelledby',title.id);
+        var src = frames[0].querySelector('img').src;
+        var sheet = new URL('strip.webp',src).href;
+        var selected = 0;
+        var buttons = [];
+        function choose(index) {
+            frames[selected].hidden = true;
+            buttons[selected].setAttribute('aria-pressed','false');
+            selected = index;
+            frames[index].hidden = false;
+            buttons[index].setAttribute('aria-pressed','true');
+            var thumb = buttons[index];
+            strip.scrollTo({left:thumb.offsetLeft-(strip.clientWidth-thumb.offsetWidth)/2,
+                behavior:reduceMotion ? 'instant' : 'smooth'});
+        }
+        frames.forEach(function (frame,index) {
+            frame.classList.add('report-photo');
+            frame.hidden = index!==0;
+            var link = frame.querySelector('a');
+            link.dataset.photoCount = (index+1)+' / '+frames.length;
+            album.appendChild(frame);
+            if (frames.length===1) return;
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-pressed',String(index===0));
+            var caption = frame.querySelector('figcaption');
+            caption.id = title.id+'-caption-'+index;
+            button.setAttribute('aria-labelledby',caption.id);
+            var tile = new Image();
+            tile.loading = 'lazy';
+            tile.alt = '';
+            tile.src = sheet;
+            tile.style.width = frames.length*100+'%';
+            tile.style.left = -index*100+'%';
+            button.appendChild(tile);
+            button.addEventListener('click', function () { choose(index); });
+            buttons.push(button);
+            strip.appendChild(button);
+        });
+        if (buttons.length) {
+            strip.addEventListener('keydown',function (event) {
+                if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+                event.preventDefault();
+                choose((buttons.indexOf(event.target)+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length);
+                buttons[selected].focus({preventScroll:true});
+            });
+            album.appendChild(strip);
+        }
+        gallery.remove();
+        return album;
+    }
+
+
     // Progressively enhance the complete reports. Keep one instance of each
     // image and each translated node so changing languages preserves open state.
     function initReports() {
@@ -88,10 +150,7 @@
             content.id = report.id + '-content';
             toggle.setAttribute('aria-controls', content.id);
 
-            first.classList.add('report-photo');
-            first.querySelector('a').dataset.photoCount = gallery.querySelectorAll('.gallery-item').length;
-            preview.append(first, lead);
-            if (!gallery.childElementCount) gallery.remove();
+            preview.append(reportAlbum(gallery,title), lead);
             Array.from(report.children).forEach(function (child) {
                 if (child.matches('.activity-header, .activity-meta, .pill-row, .activity-result')) {
                     lead.appendChild(child);
@@ -346,6 +405,35 @@
         var group = track && track.querySelector('.activity-loop__group');
         var viewport = loop.querySelector('.activity-loop__viewport');
         if (!track || !group || !viewport) return;
+
+        // Pair the lead photograph with two related views from the same event.
+        var sets = new Map();
+        (window.HRGPhotos || []).forEach(function (entry) {
+            var folder = entry[0].split('/')[0];
+            if (!sets.has(folder)) sets.set(folder,[]);
+            sets.get(folder).push(entry[0]);
+        });
+        group.querySelectorAll('.activity-slide__photo').forEach(function (photo) {
+            var src = photo.dataset.src.split('/events/')[1];
+            var folder = src.split('/')[0], set = sets.get(folder);
+            if (!set || set.length<3) return;
+            var montage = document.createElement('span');
+            montage.className = 'reel-montage';
+            montage.setAttribute('aria-hidden','true');
+            photo.before(montage);
+            montage.appendChild(photo);
+            set.filter(function (name) { return name!==src; }).slice(0,2).forEach(function (name) {
+                var tile = document.createElement('span');
+                var img = new Image();
+                img.alt = '';
+                img.loading = 'lazy';
+                img.dataset.src = '../assets/img/events/'+folder+'/thumb/strip.webp';
+                img.style.width = set.length*100+'%';
+                img.style.left = -set.indexOf(name)*100+'%';
+                tile.appendChild(img);
+                montage.appendChild(tile);
+            });
+        });
 
         if (!track.querySelector('.activity-loop__group--clone')) {
             var clone = group.cloneNode(true);

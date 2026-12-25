@@ -26,11 +26,21 @@ function encode(src,out,limit,quality) {
     return size;
 }
 const list = [];
+const strips = new Map();
 for (const name of files) {
     const path = resolve(events,name);
     const preview = resolve(dirname(path),'thumb',name.split('/').pop().replace(/\.\w+$/,'.webp'));
     const [w,h] = encode(path,preview,960,81);
     list.push([relative(events,preview),w,h]);
+    const dir = dirname(preview);
+    if (!strips.has(dir)) strips.set(dir,[]);
+    strips.get(dir).push(preview);
+}
+// One small contact sheet per gallery, shared by its filmstrip and homepage preview.
+for (const [dir,frames] of strips) {
+    if (frames.length < 2) continue;
+    execFileSync('magick',[...frames,'-thumbnail','208x132^','-gravity','center','-extent','208x132',
+        '+append','-strip','-quality','76',resolve(dir,'strip.webp')]);
 }
 for (const name of readdirSync(resolve(images,'avatars')).filter(n=>n.endsWith('.jpg'))) {
     encode(resolve(images,'avatars',name), resolve(images,'avatars/thumb',name.replace(/\.jpg$/,'.webp')),384,85);
