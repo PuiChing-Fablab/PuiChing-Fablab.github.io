@@ -270,6 +270,7 @@
         var names = stage.querySelector('.orbit-names');
         var badge = stage.querySelector('.orbit-emblem');
         var width, height, radius, frame = 0, last = 0, visible = false;
+        var crest = {x:0, cy:0, weight:0};
         var yaw = .45, pitch = -.18, vx = 0, vy = 0, drag = null, hover = false;
         var coaches = [], people = [];
         roster.forEach(function (pair) {
@@ -347,7 +348,7 @@
 
             // Project each label to its surface point, then relax intersecting
             // bounds. Near-side names move less and the emblem stays fixed.
-            var labels = [{x:0, cy:0, hw:width*.19, hh:width*.08, weight:0}].concat(coaches);
+            var labels = [crest].concat(coaches);
             var fixed = labels.length;
             people.forEach(function (person) {
                 var a = person.a+yaw, z = person.r*Math.cos(a);
@@ -419,7 +420,7 @@
                 p.el.style.transform = 'translate3d('+p.x.toFixed(1)+'px,'+p.cy.toFixed(1)+'px,0) translate(-50%,-50%) scale('+p.scale.toFixed(3)+')';
             });
             badge.style.transform = 'perspective(740px) rotateX('+ (-pitch*12) +'deg) rotateY('+
-                (11*Math.sin(yaw*2)) +'deg) rotateZ(-3deg)';
+                (11*Math.sin(yaw*2)) +'deg)';
         }
         function tick(now) {
             frame=0;
@@ -449,11 +450,12 @@
             canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
             ctx.setTransform(dpr,0,0,dpr,0,0);
             // Keep the coaches next to the crest even when the sphere is dragged.
+            crest.hw = crest.hh = badge.offsetWidth/2 + 5;
             coaches.forEach(function (coach,i) {
                 coach.hw = coach.el.offsetWidth/2 + 5;
                 coach.hh = coach.el.offsetHeight/2 + 4;
                 coach.x = i===0 ? 0 : (i===1 ? -1 : 1)*width*.136;
-                coach.cy = (i===0 ? -1 : 1)*(width*.08 + coach.hh);
+                coach.cy = (i===0 ? -1 : 1)*(crest.hh + coach.hh);
                 coach.el.style.transform = 'translate(-50%,-50%) translate('+coach.x+'px,'+coach.cy+'px)';
             });
             people.forEach(function (person) {

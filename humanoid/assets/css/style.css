@@ -408,8 +408,6 @@ main, .top-bar, .tab-nav, .site-footer { position: relative; z-index: 1; }
     line-height: 0;
 }
 .brand-logo {
-    height: 38px;
-    width: auto;
     flex-shrink: 0;
     object-fit: contain;
     filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.28));
@@ -502,12 +500,6 @@ main, .top-bar, .tab-nav, .site-footer { position: relative; z-index: 1; }
     color: #ff2d6e;
     -webkit-text-fill-color: #ff2d6e;
     animation: brandSliceMagenta 5s steps(1, end) infinite;
-}
-.footer-logo {
-    height: 46px;
-    width: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.2));
 }
 .social-link-named {
     display: inline-flex;
@@ -1593,10 +1585,6 @@ a.line-card:hover { color: inherit; }
 }
 
 /* ---------- Brand logo — responsive sizing ---------- */
-@media (max-width: 767.98px) {
-    .brand-logo  { height: 32px; }
-    .footer-logo { height: 40px; }
-}
 @media (min-width: 768px) and (max-width: 1199.98px) {
     .brand-name { max-width: 19rem; font-size: 0.95rem; }
 }
@@ -1620,10 +1608,6 @@ a.line-card:hover { color: inherit; }
         clip-path: inset(50%);
         white-space: nowrap;
     }
-}
-@media (max-width: 575.98px) {
-    .brand-logo  { height: 28px; }
-    .footer-logo { height: 36px; }
 }
 
 /* ---------- Robot line-up: T1 and K1 on a shared ground line ---------- */

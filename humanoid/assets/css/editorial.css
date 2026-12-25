@@ -58,7 +58,14 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
     backdrop-filter: none;
 }
 .top-bar { padding: .75rem 0; }
-.brand-logo { height: 39px; filter: none; }
+/* Keep the navy lettering legible on every dark surface. */
+.brand-logo, .site-footer .footer-logo, .orbit-emblem img {
+    display: block;
+    width: var(--crest-size); height: auto; aspect-ratio: 1;
+    padding: calc(var(--crest-size) * .055);
+    background: #f8fbff; border-radius: 50%; filter: none;
+}
+.brand-logo { --crest-size: 52px; }
 .brand-name { font: 625 clamp(1rem,1.3vw,1.19rem)/1.22 var(--font-reading); letter-spacing: -.014em; animation: none; }
 .brand-line, .brand-line::before, .brand-line::after { animation: none; }
 .brand-line { color: #f5f9ff; background: none; -webkit-text-fill-color: currentColor; }
@@ -146,7 +153,7 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
 }
 @media (max-width: 767.98px) {
     .brand-name { display: none; }
-    .brand-logo { height: 32px; }
+    .brand-logo { --crest-size: 46px; }
     .top-bar { padding: .6rem 0; }
     .lang-toggle { padding-inline: .55rem; }
     .tab-list { grid-template-columns: 1fr; }
@@ -155,7 +162,7 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
 }
 @media (max-width: 399.98px) {
     .top-bar .container > div { gap: .25rem !important; }
-    .brand-logo { height: 29px; }
+    .brand-logo { --crest-size: 42px; }
     .social-link-named { padding-inline: .18rem; }
     .lang-toggle > i { display: none; }
 }
@@ -1887,7 +1894,10 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 .site-footer .footer-nav li { display: inline-block; padding-inline: clamp(.22rem,.38vw,.45rem); }
 .site-footer .footer-nav a { color: #cadaef; }
 .site-footer .footer-nav a:hover, .footer-social a:hover { color: var(--page-ink); }
-.site-footer .footer-logo { filter: none; width: 134px; height: auto; }
+.site-footer .footer-logo { --crest-size: 80px; }
+@media (max-width: 767.98px) {
+    .site-footer .footer-logo { --crest-size: 70px; margin-inline: auto; }
+}
 .site-footer .footer-social a { display: inline-grid; place-items: center; min-width: 38px; min-height: 38px; font-size: 1.25rem; }
 @media (min-width: 992px) {
     .site-footer .row > div:first-child { width: 22%; }
@@ -2194,16 +2204,10 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 .orbit-caption { text-align: center; color: #b1c6dd; font: 500 .88rem var(--font-body); }
 .orbit-caption i { margin-inline-end: .25em; color: var(--interface-cyan); }
 .orbit-emblem {
-    position: relative; width: 35%; transform: perspective(740px) rotateX(10deg) rotateZ(-3deg);
-    filter: drop-shadow(0 4px 0 #152538) drop-shadow(0 10px 14px #082749cc);
+    --crest-size: 100%;
+    position: relative; width: 20%; transform: perspective(740px) rotateX(10deg);
+    border-radius: 50%; box-shadow: 0 0 0 2px #9ce9ff, 0 4px 0 #42619a, 0 0 22px #2e84be80;
 }
-.orbit-emblem::before, .orbit-emblem::after {
-    position: absolute; content: ''; pointer-events: none;
-    clip-path: polygon(5% 0,95% 0,100% 14%,100% 69%,50% 100%,0 69%,0 14%);
-}
-.orbit-emblem::before { inset: -2px; background: linear-gradient(135deg,#a4fbff,#455469 37%,#1d3345 50%,#b4a0ff 94%); }
-.orbit-emblem img { display: block; width: 100%; height: auto; position: relative; }
-.orbit-emblem::after { inset: 0; background: linear-gradient(106deg,#3ae7ff3b,transparent 34% 60%, #a996ff47); }
 .page-home .line-card {
     display: grid; grid-template-columns: minmax(0,1fr) 29%; gap: 0 1.35rem;
     grid-template-rows: auto 1fr auto;
