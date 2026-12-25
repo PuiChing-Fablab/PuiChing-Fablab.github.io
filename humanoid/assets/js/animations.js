@@ -210,7 +210,7 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
-        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .coach-card, .contact-coach-card, .journey-item, .honour-card, .connect-card, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
+        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .mentor, .journey-item, .honour-card, .connect-card, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
             if (el.tagName !== 'H1') observer.observe(el);
         });
 
@@ -508,140 +508,155 @@
         resize();
     }
 
-    // Eight chamfered letterforms cut from the same moving spectrum.
+    // Horizontal strands carry both the faint field and the brighter team name.
     function initSignature() {
         var footer = document.querySelector('.site-footer');
         if (!footer) return;
         var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-        if (!ctx || !window.Path2D) return;
+        if (!ctx) return;
         canvas.className = 'signature';
         canvas.setAttribute('aria-hidden','true');
         footer.appendChild(canvas);
-        var paths = [
-            [76,'M0 100V0H62L76 14V50L62 64H21V100Z M21 19V45H51L55 41V23L51 19Z'],
-            [76,'M76 36H55V24L50 19H26L21 24V76L26 81H50L55 76V64H76V85L61 100H15L0 85V15L15 0H61L76 15Z'],
-            [94,'M0 100V0H21L47 47L73 0H94V100H73V39L50 79H44L21 39V100Z'],
-            [76,'M76 31H55V24L50 19H25L21 23V37L25 41H62L76 55V85L61 100H15L0 85V69H21V76L26 81H51L55 77V63L51 59H14L0 45V15L15 0H61L76 15Z'],
-            [43,'M0 58V42H43V58Z'],
-            [76,'M0 0H21V40H55V0H76V100H55V60H21V100H0Z'],
-            [80,'M0 100V0H62L76 14V49L61 64L80 100H56L38 64H21V100Z M21 19V45H51L55 41V23L51 19Z'],
-            [80,'M80 32H59V24L54 19H26L21 24V76L26 81H54L59 76V61H40V43H80V85L65 100H15L0 85V15L15 0H65L80 15Z']
-        ];
-        var length=0, frame=0, visible=false, previous=0, time=0, pointer=null, width, height;
-        var letters=paths.map(function (entry) {
-            var glyph={x:length,w:entry[0],shape:new Path2D(entry[1]),lift:0};
-            length+=entry[0]+11;
-            return glyph;
-        });
-        length-=11;
+
+        var visible = false, frame = 0, last = 0, time = 0;
+        var width, height, pitch, rows, scale, pointer, x, y, spread = 0, velocity = 0;
         function resize() {
-            width=canvas.clientWidth; height=canvas.clientHeight;
-            var dpr=Math.min(devicePixelRatio || 1,1.5,Math.sqrt(950000 / (width*height || 1)));
-            canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
-            ctx.setTransform(dpr,0,0,dpr,0,0);
+            if (!visible || document.hidden) return;
+            var sameSize = width === canvas.clientWidth && height === canvas.clientHeight;
+            width = canvas.clientWidth; height = canvas.clientHeight;
+            if (!width || !height) return;
+            var ratio = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(950000 / (width * height)));
+            var w = Math.round(width * ratio), h = Math.round(height * ratio);
+            var cached = rows && scale === ratio && sameSize;
+            canvas.width = w;
+            canvas.height = h;
+            if (!cached) sample(w, h, ratio);
+            ctx.setTransform(ratio,0,0,ratio,0,0);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
             draw();
         }
-        function draw() {
-            if (!width || !height) return;
-            ctx.clearRect(0,0,width,height);
-            var scale=Math.min(width*.912/length,height/147);
-            ctx.save();
-            ctx.translate((width-length*scale)/2,height*.5-53*scale);
-            ctx.scale(scale,scale);
-            var stops=[];
-            for (var i=0;i<=12;i++) {
-                var hue=184+time*42+i*24+29*Math.sin(time*1.4+i*.71);
-                var light=67+8*Math.sin(time*2.1+i*1.9);
-                stops.push('hsl('+hue+' 98% '+light+'%)');
-            }
-            var polish=ctx.createLinearGradient(0,0,0,100);
-            polish.addColorStop(0,'#ffffffbc');
-            polish.addColorStop(.27,'#e6ffff16');
-            polish.addColorStop(.55,'#00012422');
-            polish.addColorStop(.87,'#14134665');
-            polish.addColorStop(1,'#d9f8ff4d');
-            var shine=ctx.createLinearGradient(0,0,80,0);
-            shine.addColorStop(0,'#fff0');
-            shine.addColorStop(.48,'#fff7');
-            shine.addColorStop(1,'#fff0');
-            letters.forEach(function (g,i) {
-                var distance=pointer ? (pointer.x-width*.5)/scale+length*.5-g.x-g.w/2 : Infinity;
-                var target=pointer ? (-13+pointer.y*8)*Math.exp(-distance*distance/5500) : 0;
-                g.lift+=(target-g.lift)*.22;
-                ctx.save();
-                ctx.translate(g.x,g.lift);
-                var ink=ctx.createLinearGradient(-g.x,0,length-g.x,130);
-                stops.forEach(function (color,index) { ink.addColorStop(index/12,color); });
-                // Recessed sides, a light-catching bevel and an angled crystalline face.
-                for (var d=7;d>0;d-=2) {
-                    ctx.translate(0,d);
-                    ctx.fillStyle=ink;
-                    ctx.globalAlpha=d===7 ? .52 : .24;
-                    ctx.fill(g.shape,'evenodd');
-                    ctx.translate(0,-d);
+        // Keep only short numeric ranges when the canvas is released off screen.
+        function sample(w, h, ratio) {
+            scale = ratio;
+            var name = 'PCMS-HRG';
+            ctx.font = '700 100px "Space Grotesk", sans-serif';
+            var size = Math.min(h * .86, 100 * w * .914 / ctx.measureText(name).width);
+            ctx.font = '700 ' + size + 'px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            var metrics = ctx.measureText(name);
+            ctx.fillText(name, w/2, (h + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent)/2);
+            var pixels = ctx.getImageData(0,0,w,h).data;
+            var step = Math.max(2, Math.round(Math.max(2.55,width/255) * ratio));
+            pitch = step / ratio;
+            rows = [];
+            for (var py = Math.floor(step/2); py < h; py += step) {
+                var ranges = [], start = -1;
+                for (var px = 0; px <= w; px++) {
+                    var bright = px < w && pixels[(py*w+px)*4+3] > 105;
+                    if (bright && start < 0) start = px;
+                    if (!bright && start >= 0) { ranges.push(start/ratio, px/ratio); start = -1; }
                 }
-                ctx.globalAlpha=1;
-                ctx.fillStyle=ink;
-                ctx.fill(g.shape,'evenodd');
-                ctx.save();
-                ctx.clip(g.shape,'evenodd');
-                ctx.fillStyle=polish;
-                ctx.fillRect(0,0,g.w,100);
-                ctx.beginPath();
-                var y=29+13*Math.sin(i+time*.78);
-                ctx.moveTo(0,0);ctx.lineTo(g.w,0);ctx.lineTo(g.w,y);
-                ctx.lineTo(g.w*.35,75);ctx.lineTo(0,51);ctx.closePath();
-                ctx.fillStyle='#fff3'; ctx.fill();
-                ctx.beginPath();
-                ctx.moveTo(0,100);ctx.lineTo(g.w,100);ctx.lineTo(g.w,40);ctx.closePath();
-                ctx.fillStyle='#10115a30';ctx.fill();
-                var beam=((time*115)%(length+290))-140-g.x;
-                ctx.transform(1,0,-.54,1,beam,0);
-                ctx.fillStyle=shine;ctx.fillRect(0,0,80,100);
-                ctx.restore();
-                ctx.lineWidth=.8;ctx.strokeStyle='#e7ffff9f';ctx.stroke(g.shape);
-                ctx.restore();
+                rows.push({y:py/ratio, ranges:ranges});
+            }
+        }
+        function draw() {
+            if (!rows) return;
+            ctx.clearRect(0,0,width,height);
+            var ink = ctx.createLinearGradient(0,0,width,height*.42);
+            for (var i=0; i<=12; i++) {
+                var hue = 179 + time*32 + i*24 + 25*Math.sin(i*.69+time*1.35);
+                var light = 67 + 7*Math.sin(time*1.9-i*.97);
+                ink.addColorStop(i/12,'hsl('+hue+' 96% '+light+'%)');
+            }
+            var reach = Math.min(width*.185,185);
+            var radius = Math.min(height*.32,96);
+            function offset(px) {
+                var t = (px-x)/reach;
+                return t*t >= 1 ? 0 : (1-t*t)**3;
+            }
+            function trace(row, a, b) {
+                var dy = row.y-y, distance = Math.abs(dy)/radius;
+                if (!spread || distance >= 1 || b <= x-reach || a >= x+reach) {
+                    ctx.moveTo(a,row.y); ctx.lineTo(b,row.y);
+                    return;
+                }
+                // Push each side away from the pointer, with a soft falloff at the boundary.
+                var bend = (dy<0 ? -1 : 1)*spread*radius*.43*(1-distance)**2;
+                ctx.moveTo(a,row.y+bend*offset(a));
+                for (var px=Math.max(a,x-reach);px<b && px<=x+reach;px+=reach/27) {
+                    ctx.lineTo(px,row.y+bend*offset(px));
+                }
+                ctx.lineTo(b,row.y+bend*offset(b));
+            }
+            ctx.strokeStyle = ink;
+            ctx.globalAlpha = .2;
+            ctx.lineWidth = Math.min(1,pitch*.29);
+            ctx.beginPath();
+            rows.forEach(function (row) { trace(row,0,width); });
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.lineWidth = pitch*.64;
+            ctx.beginPath();
+            rows.forEach(function (row) {
+                for (var i=0; i<row.ranges.length; i+=2) trace(row,row.ranges[i],row.ranges[i+1]);
             });
-            ctx.restore();
+            ctx.stroke();
         }
         function tick(now) {
-            frame=requestAnimationFrame(tick);
-            if (previous && now-previous<39) return;
-            if (previous) time+=Math.min(65,now-previous)/1000;
-            previous=now;
+            frame = requestAnimationFrame(tick);
+            var dt = last ? Math.min(64,now-last) : 40;
+            if (dt < (pointer || spread ? 16 : 40)) return;
+            last = now;
+            time += dt/1000;
+            if (pointer) {
+                var follow = 1-Math.exp(-dt/40);
+                x += (pointer.x-x)*follow;
+                y += (pointer.y-y)*follow;
+            }
+            // A damped spring closes the gap after a sweep or a touch.
+            for (var left=dt; left>0; left-=12) {
+                var step = Math.min(left,12)/16;
+                velocity = (velocity + ((pointer ? 1 : 0)-spread)*.115*step)*Math.pow(.69,step);
+                spread += velocity*step;
+            }
+            if (!pointer && Math.abs(spread)+Math.abs(velocity)<.002) spread=velocity=0;
             draw();
         }
         function sync() {
-            cancelAnimationFrame(frame); frame=previous=0;
-            if (!visible || document.hidden) {
-                pointer=null;
-                if (canvas.width>1) {
-                    canvas.width=canvas.height=1;
-                    width=height=0;
+            cancelAnimationFrame(frame); frame=last=0;
+            if (!visible || document.hidden || !motionEnabled()) {
+                pointer=null; spread=velocity=0;
+                if (!visible || document.hidden) {
+                    if (canvas.width>1) canvas.width=canvas.height=1;
+                    return;
                 }
-                return;
+                time=0;
             }
-            if (!motionEnabled()) {
-                time=0;pointer=null;
-                letters.forEach(function (glyph) { glyph.lift=0; });
-            }
-            if (canvas.clientWidth!==width || canvas.clientHeight!==height) resize();
+            if (!rows || canvas.width===1 || width!==canvas.clientWidth || height!==canvas.clientHeight) resize();
             else draw();
             if (motionEnabled()) frame=requestAnimationFrame(tick);
         }
         function point(e) {
-            if (!motionEnabled()) return;
-            var r=canvas.getBoundingClientRect();
-            pointer={x:e.clientX-r.left,y:(e.clientY-r.top)/r.height};
+            if (!motionEnabled() || !e.isPrimary) return;
+            if (!pointer) { x=e.offsetX; y=e.offsetY; }
+            pointer={x:e.offsetX,y:e.offsetY};
         }
-        function leave() {pointer=null;}
+        function leave() { pointer=null; }
         canvas.addEventListener('pointerdown',point);
         canvas.addEventListener('pointermove',point);
         canvas.addEventListener('pointerleave',leave);
         canvas.addEventListener('pointercancel',leave);
         canvas.addEventListener('pointerup',function (e) {if(e.pointerType!=='mouse') leave();});
-        new ResizeObserver(function () { if (visible) resize(); }).observe(canvas);
+        new ResizeObserver(function () {
+            if (width!==canvas.clientWidth || height!==canvas.clientHeight) resize();
+        }).observe(canvas);
         new IntersectionObserver(function (entries) {visible=entries[0].isIntersecting;sync();}).observe(canvas);
+        document.fonts.ready.then(function () {
+            if (!rows) return;
+            rows = null;
+            resize();
+        });
         motionListeners.push(sync);
     }
 
@@ -754,11 +769,6 @@
         var ctx = canvas.getContext('2d');
         if (!ctx) return;
         document.body.prepend(canvas);
-        var flash = document.createElement('div');
-        flash.className = 'circuit-flash';
-        flash.setAttribute('aria-hidden','true');
-        document.body.appendChild(flash);
-        var exposure;
         var width = 0, height = 0, frame = 0, previous = 0, timer = 0, suspended = false;
         var burst = null, burstNumber = 0;
         var circuits = [];
@@ -923,14 +933,6 @@
             var strength = Math.min(1, progress / .08, (1 - progress) / .2);
             var path = circuits[burst.route], tail = Math.min(520, width * .62);
             var head = progress * (path.length + tail), time = now / 1000;
-            // A single broad wash at the first junction, with a longer decay.
-            if (!burst.lit && head>=path.stops[4] && progress<.65 && flash.animate) {
-                burst.lit=true;
-                var joint=path.points[4];
-                flash.style.backgroundPosition=(joint[0]/width*100)+'% '+(joint[1]/height*100)+'%';
-                exposure=flash.animate([{opacity:0},{opacity:1,offset:.14},{opacity:.28,offset:.45},{opacity:0}],
-                    {duration:720,easing:'linear'});
-            }
             filament(path, head, tail, burst.seed, time, strength, false);
             path.branches.forEach(function (spur, branchIndex) {
                 filament(spur, head - spur.junction, tail * .45, burst.seed + branchIndex * 31, time, strength * .55, true);
@@ -964,7 +966,6 @@
             canvas.hidden = !motionEnabled();
             if (canRun()) { resize(); schedule(1600); }
             else {
-                if (exposure) exposure.cancel();
                 cancelAnimationFrame(frame); clearTimeout(timer);
                 frame = 0; timer = 0; previous = 0; burst = null;
                 width = height = 0;
@@ -987,9 +988,8 @@
     }
 
     function initScrollCharge() {
-        // The native thumb and rail share one charging clock; no extra control.
         var root = document.documentElement;
-        var frame = 0, previous = 0, phase = 0, hue = 185, energy = 0, direction = 1;
+        var frame = 0, previous = 0, phase = 0, energy = 0, direction = 1;
         var lastY = scrollY, lastInput = performance.now(), until = 0, suspended = false;
         function canRun() { return motionEnabled() && finePointer.matches && !document.hidden && !suspended; }
         function rest() {
@@ -1004,15 +1004,10 @@
                 var fade = Math.min(1, (until - now) / 1200);
                 var power = energy * fade * fade * (3 - 2 * fade);
                 var delta = previous ? Math.min(now - previous, 80) : 0;
-                // Scrub the branching arc frames faster under stronger charging.
-                phase = (phase + delta * direction * (.007 + power * .02) + 24) % 24;
-                hue = (hue + delta * (.07 + power * .12)) % 360;
-                root.style.setProperty('--scroll-charge-frame', (Math.floor(phase) / 23 * 100).toFixed(3) + '%');
-                var wave = Math.sin(phase * Math.PI / 24) * power * 49;
-                root.style.setProperty('--scroll-wave', (50 + wave).toFixed(1) + '%');
-                root.style.setProperty('--scroll-rail-pulse', (.7 + Math.sin(phase / 24 * Math.PI * 2) * .3).toFixed(3));
+                phase = (phase + delta * (.0006 + power*.00045)) % 1;
+                var wave = direction > 0 ? phase : 1 - phase;
+                root.style.setProperty('--scroll-wave', (wave*160-30).toFixed(1) + '%');
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
-                root.style.setProperty('--scroll-charge-hue', hue.toFixed(1));
                 previous = now;
             }
             frame = requestAnimationFrame(tick);
@@ -1025,7 +1020,7 @@
             energy = Math.min(1, Math.max(energy, .38 + speed * .32));
             direction = delta < 0 ? -1 : 1; lastInput = now;
             until = now + 1800;
-            if (!frame) { previous = 0; frame = requestAnimationFrame(tick); }
+            if (!frame) { phase = .22; previous = 0; frame = requestAnimationFrame(tick); }
         }
         function sync() { if (!canRun()) rest(); lastY = scrollY; }
         window.addEventListener('scroll', charge, { passive: true });

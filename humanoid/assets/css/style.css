@@ -135,12 +135,6 @@ a {
 }
 a:hover { color: #67e8f9; text-decoration: none; }
 
-/* ---------- Scrollbar ---------- */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--bg-primary); }
-::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.2); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0, 240, 255, 0.4); }
-
 /* ============================================================
    ANIMATIONS
    ============================================================ */
@@ -518,26 +512,12 @@ main, .top-bar, .tab-nav, .site-footer { position: relative; z-index: 1; }
 .social-link-named {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    background: rgba(0, 240, 255, 0.06);
-    color: var(--neon-cyan);
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    border-radius: 20px;
-    padding: 0.35rem 1rem;
-    font-size: 0.92rem;
-    font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
-    transition: all 0.3s;
+    transition: color .2s ease;
 }
 .social-link-named i { font-size: 1rem; }
-.social-link-named:hover {
-    background: rgba(0, 240, 255, 0.15);
-    color: #ffffff;
-    border-color: var(--neon-cyan);
-    box-shadow: var(--glow-cyan);
-    text-decoration: none;
-}
+.social-link-named:hover { text-decoration: none; }
 
 /* ---------- Tab Navigation ---------- */
 .tab-nav {
@@ -563,52 +543,13 @@ main, .top-bar, .tab-nav, .site-footer { position: relative; z-index: 1; }
     display: inline-flex;
     align-items: center;
     position: relative;
-    padding: 0.9rem 1.3rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-    font-family: var(--font-body);
-    color: var(--text-secondary);
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.3s;
-    text-decoration: none;
-    line-height: 1;
-    letter-spacing: 0.3px;
-}
-.tab-btn:hover {
-    color: var(--neon-cyan);
-    background: rgba(0, 240, 255, 0.05);
+    transition: color .2s ease;
     text-decoration: none;
 }
-.tab-btn.active {
-    color: var(--neon-cyan);
-    border-bottom-color: var(--neon-cyan);
-    background: rgba(0, 240, 255, 0.08);
-    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
-}
-.tab-btn-back {
-    color: #fda4af;
-    background: linear-gradient(90deg, rgba(225, 29, 72, 0.09), transparent);
-    border-left: 1px solid rgba(244, 63, 94, 0.3);
-    font-family: var(--font-tech);
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.055em;
-    padding-top: calc(0.9rem + 2px);
-    padding-bottom: calc(0.9rem - 2px);
-}
+.tab-btn:hover { text-decoration: none; }
 .tab-btn-back i { color: #60a5fa; }
-.tab-btn-back:hover {
-    color: #ffffff;
-    background: linear-gradient(90deg, rgba(225, 29, 72, 0.18), rgba(37, 99, 235, 0.1));
-    border-bottom-color: #fb7185;
-    text-shadow: 0 0 10px rgba(251, 113, 133, 0.35);
-}
-
-/* ---------- Hero Banner ---------- */
 
 /* ---------- Page Content ---------- */
 .page-content {
@@ -755,181 +696,6 @@ h1.section-title::before { width: min(100%, 8rem); }
     background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
 }
 
-
-/* Coaches */
-.coach-card {
-    background: var(--bg-card);
-    border-radius: var(--r-lg);
-    padding: 2rem 1.5rem;
-    text-align: center;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--border-color);
-    height: 100%;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-.coach-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
-}
-.coach-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-2), 0 0 24px rgba(0, 240, 255, 0.16);
-    border-color: rgba(0, 240, 255, 0.4);
-}
-.coach-icon,
-.coach-avatar-fallback {
-    font-size: 2.6rem;
-    color: var(--neon-blue);
-    filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4));
-}
-.coach-name {
-    font-family: var(--font-tech);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #d6ecff;
-    margin: 0.6rem 0 0.2rem;
-    letter-spacing: 0.8px;
-    transition: filter 0.3s ease;
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .coach-name {
-        background: linear-gradient(100deg, #7ff5ff 0%, #dbeaff 50%, #cfa8ff 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-    }
-}
-.coach-card:hover .coach-name {
-    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.45));
-}
-.coach-role {
-    font-size: 0.9rem;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: var(--neon-cyan);
-    margin-bottom: 0.4rem;
-}
-/* The address is a copy button: one click puts it on the clipboard, and the
-   chip answers with a tick (see initCopyEmail in site.js). The gradient edge
-   is painted as a border-box layer under a padding-box fill, which is how a
-   single element gets a gradient border. */
-.coach-email {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-    font-family: var(--font-tech);
-    font-size: 0.82rem;
-    letter-spacing: 0.4px;
-    color: var(--neon-cyan);
-    background:
-        linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
-        linear-gradient(120deg, var(--neon-cyan), var(--neon-purple)) border-box;
-    border: 1px solid transparent;
-    border-radius: var(--r-pill);
-    padding: 0.42rem 1rem;
-    cursor: pointer;
-    transition: color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
-    word-break: break-all;
-}
-/* Light sweeping across the chip on hover. */
-.coach-email::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -60%;
-    width: 45%;
-    height: 100%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-    transform: skewX(-18deg);
-    opacity: 0;
-    pointer-events: none;
-}
-.coach-email:hover {
-    color: #ffffff;
-    text-decoration: none;
-    transform: translateY(-1px);
-    box-shadow: 0 0 18px rgba(0, 240, 255, 0.28), 0 0 26px rgba(168, 85, 247, 0.16);
-}
-.coach-email:hover::after {
-    opacity: 1;
-    animation: coach-email-sweep 0.75s ease-out;
-}
-@keyframes coach-email-sweep {
-    from { left: -60%; }
-    to   { left: 115%; }
-}
-/* Copied — held for a moment by site.js, which also swaps the envelope for a tick. */
-.coach-email.is-copied {
-    color: #4ade80;
-    box-shadow: 0 0 18px rgba(74, 222, 128, 0.32);
-    background:
-        linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
-        linear-gradient(120deg, #4ade80, #22d3ee) border-box;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .coach-email,
-    .coach-name { transition: none; }
-    .coach-email:hover { transform: none; }
-    .coach-email:hover::after { animation: none; opacity: 0; }
-}
-
-/* Team Members */
-.member-card {
-    background: var(--bg-card);
-    border-radius: var(--r-md);
-    padding: 1.25rem 0.85rem;
-    text-align: center;
-    box-shadow: var(--shadow-1);
-    border: 1px solid var(--border-color);
-    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.3rem;
-}
-.member-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-2), 0 0 20px rgba(0, 240, 255, 0.14);
-    border-color: rgba(0, 240, 255, 0.4);
-}
-.member-icon,
-.member-avatar-fallback {
-    font-size: 1.9rem;
-    color: var(--neon-blue);
-    filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4));
-}
-.member-name {
-    font-size: clamp(1.05rem, 2.6vw, 1.2rem);
-    font-weight: 700;
-    color: #cfe6ff;
-    line-height: 1.35;
-    letter-spacing: 0.2px;
-    transition: filter 0.28s ease;
-}
-/* Cyan-to-violet lettering. Only where paint can be clipped to the glyphs —
-   elsewhere the flat colour above stands, which is why it is set first. */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .member-name {
-        background: linear-gradient(100deg, #7ff5ff 0%, #d5e7ff 48%, #cfa8ff 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-    }
-}
-.member-card:hover .member-name {
-    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.45));
-}
 
 /* ---------- Activities Page ---------- */
 
@@ -1091,128 +857,12 @@ h1.section-title::before { width: min(100%, 8rem); }
     body { font-size: 1rem; }
     .section-title { font-size: 1.6rem; }
     .activity-img { height: 180px; }
-    .tab-btn { padding: 0.75rem 0.9rem; font-size: 0.88rem; }
-    .tab-btn-back { padding-top: calc(0.75rem + 1px); padding-bottom: calc(0.75rem - 1px); }
     .top-bar { padding: 0.5rem 0; }
     .tab-nav { top: 52px; }
 }
 @media (max-width: 575.98px) {
     .activity-img { height: 160px; }
-    .tab-btn { padding: 0.65rem 0.75rem; font-size: 0.82rem; }
-    .tab-btn-back { padding-top: calc(0.65rem + 1px); padding-bottom: calc(0.65rem - 1px); }
 }
-
-/* ---------- Connect Page — Coach Contact Cards ---------- */
-/* Same chrome as the coach cards on the about page: a flat card surface, a
-   hairline border and the cyan-to-violet bar across the top edge. */
-.contact-coach-card {
-    position: relative;
-    background: var(--bg-card);
-    border-radius: var(--r-lg);
-    border: 1px solid var(--border-color);
-    padding: 0;
-    height: 100%;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.contact-coach-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
-    z-index: 3;
-}
-.contact-coach-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-2), 0 0 24px rgba(0, 240, 255, 0.16);
-    border-color: rgba(0, 240, 255, 0.4);
-}
-
-.contact-coach-inner {
-    position: relative;
-    z-index: 2;
-    padding: 2rem 1.5rem;
-    text-align: center;
-}
-
-.contact-coach-avatar {
-    width: 116px;
-    height: 116px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(0,240,255,0.12), rgba(168,85,247,0.12));
-    border: 2px solid rgba(0,240,255,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 0.35rem;
-    font-size: 2.2rem;
-    color: var(--neon-cyan);
-    overflow: hidden;
-    animation: avatarPulse 3s ease-in-out infinite;
-    transition: transform 0.3s, border-color 0.3s;
-    filter: drop-shadow(0 0 10px rgba(0,240,255,0.3));
-}
-.contact-coach-card:hover .contact-coach-avatar {
-    transform: scale(1.12);
-    border-color: var(--neon-cyan);
-}
-
-.contact-coach-name {
-    font-family: var(--font-tech);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #d6ecff;
-    margin: 0.6rem 0 0.2rem;
-    letter-spacing: 0.8px;
-    transition: filter 0.3s ease;
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .contact-coach-name {
-        background: linear-gradient(100deg, #7ff5ff 0%, #dbeaff 50%, #cfa8ff 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-    }
-}
-.contact-coach-card:hover .contact-coach-name {
-    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.45));
-}
-.contact-coach-role {
-    font-size: 0.9rem;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: var(--neon-cyan);
-    margin-bottom: 0.4rem;
-}
-/* The address itself is a .coach-email chip, styled with the about page's. */
-.contact-coach-info {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    text-align: center;
-}
-
-/* ---------- Game Page — Glossary ---------- */
-.glossary-table-wrap {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 1rem;
-}
-.glossary-table { font-size: 0.95rem; }
-.glossary-th {
-    color: var(--neon-cyan);
-    font-family: var(--font-tech);
-    font-size: 0.75rem;
-    letter-spacing: 1.5px;
-}
-.glossary-tbody { color: var(--text-secondary); }
-.glossary-term { color: var(--text-primary); }
 
 /* ---------- Prefers Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -1555,152 +1205,6 @@ button:focus-visible,
     .lightbox-next { right: calc(50% - 4rem); }
 }
 
-/* ---------- Achievements / honours ---------- */
-.honour-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: 1.1rem;
-}
-.honour-card {
-    position: relative;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--r-lg);
-    padding: 1.5rem 1.35rem;
-    overflow: hidden;
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-.honour-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0;
-    width: 3px; height: 100%;
-    background: linear-gradient(180deg, var(--neon-cyan), transparent);
-}
-.honour-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(0, 240, 255, 0.42);
-    box-shadow: 0 14px 36px rgba(0,0,0,0.45), var(--glow-cyan);
-}
-.honour-card.is-gold::before { background: linear-gradient(180deg, #fbbf24, transparent); }
-.honour-card.is-gold { border-color: rgba(250, 204, 21, 0.28); }
-.honour-card.is-gold:hover { border-color: rgba(250, 204, 21, 0.55); box-shadow: 0 14px 36px rgba(0,0,0,0.45), 0 0 22px rgba(250,204,21,0.22); }
-/* The two world-stage results lead the grid, so they have to read as
-   highlighted next to the gold win without becoming a second gold: the accent
-   bar runs the card's full height in cyan-to-violet instead of fading out, and
-   the border stays lit at rest rather than only on hover. */
-.honour-card.is-world::before { background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple)); }
-.honour-card.is-world { border-color: rgba(0, 240, 255, 0.34); box-shadow: 0 0 20px rgba(0, 240, 255, 0.08); }
-/* Give the RoboCup result its own aurora palette while keeping it in the same
-   grid flow and at the same size as every other honour. */
-.honour-card.is-robocup {
-    border-color: rgba(192, 132, 252, 0.48);
-    background:
-        radial-gradient(circle at 0 0, rgba(0, 240, 255, 0.14), transparent 44%),
-        radial-gradient(circle at 100% 100%, rgba(255, 45, 110, 0.14), transparent 48%),
-        linear-gradient(145deg, rgba(59, 130, 246, 0.05), rgba(168, 85, 247, 0.07) 55%, rgba(255, 45, 110, 0.04)),
-        var(--bg-card);
-    box-shadow: 0 0 24px rgba(168, 85, 247, 0.13);
-}
-.honour-card.is-robocup::before {
-    width: 3px;
-    background: linear-gradient(180deg, #2dd4bf 0%, #00f0ff 24%, #818cf8 49%, #d946ef 74%, #fb7185 100%);
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.34);
-}
-.honour-card.is-robocup:hover {
-    border-color: rgba(244, 114, 182, 0.7);
-    box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.45),
-        0 0 26px rgba(236, 72, 153, 0.18),
-        0 0 34px rgba(34, 211, 238, 0.14);
-}
-.honour-rank {
-    font-family: var(--font-tech);
-    font-size: 1.9rem;
-    font-weight: 900;
-    line-height: 1;
-    color: var(--neon-cyan);
-    margin-bottom: 0.5rem;
-}
-.honour-card.is-gold .honour-rank { color: #fde047; text-shadow: none; }
-.honour-card.is-world .honour-rank { text-shadow: none; }
-.honour-card.is-robocup .honour-rank {
-    width: fit-content;
-    max-width: 100%;
-    color: #f0abfc;
-    text-shadow: none;
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .honour-card.is-robocup .honour-rank {
-        background: linear-gradient(100deg, #2dd4bf 0%, #00f0ff 24%, #818cf8 49%, #d946ef 74%, #fb7185 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-    }
-}
-.honour-event {
-    font-size: 1.02rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.45;
-    margin-bottom: 0.35rem;
-}
-.honour-detail { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem; text-align: left; }
-.honour-foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-}
-.honour-foot span { display: inline-flex; align-items: center; gap: 0.35rem; }
-
-/* ---------- Results table ---------- */
-.result-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--bg-card);
-}
-.result-table {
-    width: 100%;
-    min-width: 640px;
-    border-collapse: collapse;
-    font-size: 0.94rem;
-}
-.result-table th,
-.result-table td {
-    padding: 0.85rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    vertical-align: top;
-}
-.result-table thead th {
-    font-family: var(--font-tech);
-    font-size: 0.72rem;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--neon-cyan);
-    background: rgba(0, 240, 255, 0.05);
-    white-space: nowrap;
-}
-.result-table tbody tr:last-child td { border-bottom: none; }
-.result-table tbody tr:hover { background: rgba(0, 240, 255, 0.035); }
-/* The date is one token — "7–12 Apr 2026" must not break across two lines.
-   width:1% plus nowrap is the shrink-to-content idiom for a table column: the
-   browser gives the column exactly what its longest date needs and hands the
-   remaining width to Event and Result. The wrapper already scrolls, so the
-   extra width costs nothing on a narrow screen. Opt-in, because the other
-   result tables lead with a long event name that must stay wrappable. */
-.result-table.has-dates th:first-child,
-.result-table.has-dates td:first-child {
-    white-space: nowrap;
-    width: 1%;
-}
-.result-table td:first-child { color: var(--text-primary); font-weight: 500; }
-.result-table .res-highlight { color: #fde047; font-weight: 600; }
-
 /* ---------- Vertical journey timeline ---------- */
 .journey { position: relative; padding-left: 2rem; }
 .journey::before {
@@ -1833,19 +1337,11 @@ button:focus-visible,
 /* ---------- Footer navigation ---------- */
 .footer-nav {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.35rem 1.1rem;
     padding: 0;
-    margin: 0 0 0.85rem;
+    margin: 0;
+    text-align: center;
 }
-.footer-nav a {
-    font-size: 0.86rem;
-    color: var(--text-secondary);
-    transition: color 0.2s ease;
-}
-.footer-nav a:hover { color: var(--neon-cyan); }
+.footer-nav a { transition: color .2s ease; }
 
 /* ============================================================
    PCMS-HRG v3 — Programme lines, fleet and competition rosters
@@ -1988,20 +1484,6 @@ button:focus-visible,
 .line-facts li:last-child { border-bottom: none; }
 .line-facts .fact-key { color: var(--text-muted); }
 .line-facts .fact-val { color: var(--text-primary); font-weight: 500; text-align: right; }
-.line-roster {
-    margin-top: 1.15rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--hairline);
-}
-.line-roster-title {
-    font-family: var(--font-tech);
-    font-size: 0.7rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 0.6rem;
-}
-
 /* ---------- Line tag on member cards ---------- */
 .member-lines {
     display: flex;
@@ -2025,33 +1507,6 @@ button:focus-visible,
     border-color: var(--accent-k1-dim);
     background: rgba(251, 191, 36, 0.09);
     color: var(--accent-k1);
-}
-
-/* ---------- Joined-year stamp on member cards ----------
-   Deliberately small: it is a footnote to the name, not a second label. The
-   violet keeps it clear of the cyan/amber that carry programme-line meaning. */
-.member-joined {
-    font-family: var(--font-tech);
-    font-size: 0.52rem;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    line-height: 1.5;
-    margin-top: 0.3rem;
-    padding: 0.12rem 0.5rem;
-    border-radius: var(--r-pill);
-    border: 1px solid rgba(168, 85, 247, 0.28);
-    background: linear-gradient(120deg, rgba(168, 85, 247, 0.16), rgba(59, 130, 246, 0.1));
-    color: #c4a2ff;
-    text-shadow: 0 0 8px rgba(168, 85, 247, 0.45);
-    transition: color 0.28s ease, border-color 0.28s ease,
-                box-shadow 0.28s ease, text-shadow 0.28s ease;
-}
-.member-card:hover .member-joined {
-    color: #e9d5ff;
-    border-color: rgba(168, 85, 247, 0.6);
-    box-shadow: none;
-    text-shadow: none;
 }
 
 /* ---------- Competition roster ---------- */
@@ -2234,9 +1689,6 @@ a.line-card:hover { color: inherit; }
 }
 
 /* Pointer-driven tilt must not be transitioned, or the card lags the cursor. */
-.coach-card.is-tilting,
-.contact-coach-card.is-tilting,
-.member-card.is-tilting,
 .connect-card.is-tilting { transition: none; }
 
 /* ---------- Feature photo: full-width, click to enlarge ---------- */
@@ -2345,62 +1797,13 @@ a.line-card:hover { color: inherit; }
 }
 .group-photo figcaption p:last-of-type { margin-bottom: 0; }
 
-/* ---------- Illustrated portraits ----------
-   The source art is a head-and-shoulders portrait on white. A circular mask
-   plus an accent ring keeps it reading as an avatar against the dark card. */
-.coach-avatar,
 .member-avatar {
     display: block;
     border-radius: 50%;
     object-fit: cover;
+    object-position: center top;
     background: #fff;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-/* The breathing ring, shared with .contact-coach-avatar on the connect page.
-   It animates box-shadow, which is why the hover state below moves the scale
-   and the border only: a hover declaration cannot outrank a running
-   animation on the same property. */
-@keyframes avatarPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.4), 0 0 20px rgba(0, 240, 255, 0.2); }
-    50%      { box-shadow: 0 0 0 8px rgba(0, 240, 255, 0), 0 0 35px rgba(0, 240, 255, 0.4); }
-}
-.coach-avatar {
-    width: 116px;
-    height: 116px;
-    margin: 0 auto 0.35rem;
-    border: 2px solid rgba(0, 240, 255, 0.5);
-    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
-    animation: avatarPulse 3s ease-in-out infinite;
-}
-.coach-card:hover .coach-avatar {
-    transform: scale(1.12);
-    border-color: var(--neon-cyan);
-}
-.member-avatar {
-    width: 78px;
-    height: 78px;
-    margin: 0 auto 0.15rem;
-    border: 2px solid rgba(0, 240, 255, 0.35);
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.14);
-}
-.member-card:hover .member-avatar {
-    transform: scale(1.06);
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
-}
-.contact-coach-portrait {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-    background: #fff;
-    display: block;
-}
-
-@media (max-width: 575.98px) {
-    .coach-avatar,
-    .contact-coach-avatar { width: 96px; height: 96px; }
-    .member-avatar { width: 66px; height: 66px; }
+    transition: transform 0.3s ease;
 }
 
 /* ---------- Language switcher ---------- */

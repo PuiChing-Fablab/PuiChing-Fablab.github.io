@@ -187,6 +187,51 @@
         });
     }
 
+    // The profile tags are the single source of line membership, including overlaps.
+    function initSquad() {
+        var filter = document.querySelector('.squad-filter');
+        if (!filter) return;
+        var buttons = filter.querySelectorAll('button');
+        var members = Array.from(document.querySelectorAll('#members .member-card'), function (card) {
+            return {
+                card: card,
+                lines: Array.from(card.querySelectorAll('.line-tag'), function (tag) {
+                    return tag.textContent.trim();
+                })
+            };
+        });
+        function matches(member, line) {
+            return line === 'all' || member.lines.includes(line);
+        }
+        function select(line) {
+            buttons.forEach(function (button) {
+                button.setAttribute('aria-pressed', String(button.dataset.squad === line));
+            });
+            members.forEach(function (member) { member.card.hidden = !matches(member, line); });
+        }
+        buttons.forEach(function (button) {
+            var line = button.dataset.squad;
+            button.querySelector('.squad-count').textContent = members.filter(function (member) {
+                return matches(member, line);
+            }).length;
+            button.addEventListener('click', function () { select(line); });
+        });
+        filter.hidden = false;
+
+        // A portrait link and browser history must also reach a filtered-out student.
+        function reveal(hash) {
+            var card = document.getElementById(hash.slice(1));
+            if (card && card.hidden && card.matches('#members .member-card')) {
+                select('all');
+                card.scrollIntoView({ block: 'center' });
+            }
+        }
+        document.querySelectorAll('a[href^="#member-"]').forEach(function (link) {
+            link.addEventListener('click', function () { reveal(link.hash); });
+        });
+        window.addEventListener('hashchange', function () { reveal(location.hash); });
+    }
+
     function initReferenceTables() {
         var tables = document.querySelectorAll('.result-table');
         function updateLabels() {
@@ -607,6 +652,7 @@
     function init() {
         initHeaderPhoto();
         initReports();
+        initSquad();
         initReferenceTables();
         initLightbox();
         initFilters();

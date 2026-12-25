@@ -1,37 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="18" height="100%" fill="none">
-  <title>PCMS-HRG actuator</title>
-  <defs>
-    <linearGradient id="steel" x2="1" y2=".4">
-      <stop stop-color="#caecff"/><stop offset=".28" stop-color="#345893"/>
-      <stop offset=".52" stop-color="#1e2946"/><stop offset=".78" stop-color="#524580"/>
-      <stop offset="1" stop-color="#cda7ff"/>
-    </linearGradient>
-    <linearGradient id="prism" x2=".9" y2="1">
-      <stop stop-color="#edffff"/><stop offset=".47" stop-color="#47d9fb"/>
-      <stop offset="1" stop-color="#9671ff"/>
-    </linearGradient>
-    <g id="cap">
-      <path fill="#040918" d="M0 0h18v20H0z"/>
-      <path d="M9 .8 17 7v6l-3 5v2l-5-4-5 4v-2l-3-5V7Z" fill="url(#steel)" stroke="url(#prism)" stroke-width=".9"/>
-      <path d="M9 3 15 8v5l-6-4-6 4V8Z" fill="#04132f"/>
-      <path d="m9 4 4 4-4-1-4 1Z" fill="#c3fdff"/>
-      <path d="m4 14 5-3 5 3-5-1Z" fill="url(#prism)"/>
-    </g>
-  </defs>
-  <rect width="3" height="100%" fill="#050b18"/>
-  <rect x="15" width="3" height="100%" fill="#050b18"/>
-  <rect x="3" width="1" height="100%" fill="#83fdff" opacity=".48"/>
-  <rect x="14" width="1" height="100%" fill="#b99bff" opacity=".6"/>
-  <use href="#cap"/>
-  <svg y="100%" width="18" height="20" overflow="visible"><use href="#cap" transform="translate(18 0) rotate(180)"/></svg>
-  <!-- The diamond's transparent facets pick up the live colour underneath. -->
-  <svg y="50%" width="18" height="28" overflow="visible">
-    <g transform="translate(0 -14)">
-      <path d="M9 0 18 10v8L9 28 0 18v-8Z M9 4 3 14l6 10 6-10Z" fill="#070e25" fill-rule="evenodd"/>
-      <path d="M9 1 17 10v8L9 27 1 18v-8Z M9 4 3 14l6 10 6-10Z" fill="url(#steel)" fill-rule="evenodd" stroke="url(#prism)" stroke-width=".8"/>
-      <path d="M9 4 15 14 9 24 3 14Z" fill="url(#prism)" fill-opacity=".14" stroke="#acebff"/>
-      <path d="m3 14 6-10v10l6 0-6 10V14Z" fill="#eefcff" opacity=".46"/>
-      <path d="m9 9 3 5-3 5-3-5Z" fill="white"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" fill="none">
+  <title>PCMS-HRG scroll grip</title>
+  <path d="M0 0h5L0 6Z" fill="#060d19"/>
+  <svg x="100%" y="100%" overflow="visible"><path d="M0 0h-5L0-6Z" fill="#060d19"/></svg>
+  <svg y="50%" overflow="visible">
+    <path d="M0-4h100M0 0h100M0 4h100" stroke="#0a1b3a" stroke-width="1.6"/>
   </svg>
 </svg>
