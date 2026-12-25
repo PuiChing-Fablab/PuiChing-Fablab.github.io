@@ -24,12 +24,11 @@
         <link rel="icon" href="../assets/img/brand/PCMS-HRG_隊徽.png" type="image/png">
         <link rel="apple-touch-icon" href="../assets/img/brand/PCMS-HRG_隊徽.png">
 
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+        <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+        <link href="../assets/vendor/bootstrap/bootstrap-icons.min.css" rel="stylesheet">
         <link href="../assets/css/style.css" rel="stylesheet">
         <link href="../assets/css/editorial.css" rel="stylesheet">
         <script>
@@ -52,7 +51,7 @@
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-SSS0BVTYRK"></script>
         <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SSS0BVTYRK');</script>
     </head>
-    <body>
+    <body class="page-activities">
         <a class="skip-link" href="#page-main" data-i18n="be504f61">Skip to main content</a>
 
         <!-- Top Bar -->
@@ -80,14 +79,14 @@
         <!-- Primary Navigation -->
         <nav class="tab-nav" aria-label="Primary" data-i18n-aria-label="a9a96ec0">
             <div class="container">
-                <ul class="tab-list">
+                <ul class="tab-list" id="site-links">
                     <li><a href="home.html" class="tab-btn" data-i18n="cd56f8e3"><i class="bi bi-house-fill me-1"></i>Home</a></li>
                     <li><a href="about.html" class="tab-btn" data-i18n="c6ad7d1d"><i class="bi bi-info-circle-fill me-1"></i>About</a></li>
                     <li><a href="activities.html" class="tab-btn active" aria-current="page" data-i18n="0bff6f79"><i class="bi bi-calendar-event-fill me-1"></i>Activities</a></li>
                     <li><a href="achievements.html" class="tab-btn" data-i18n="6fe0150e"><i class="bi bi-trophy-fill me-1"></i>Achievements</a></li>
                     <li><a href="connect.html" class="tab-btn" data-i18n="b6f46901"><i class="bi bi-link-45deg me-1"></i>Connect</a></li>
                     <li><a href="https://puiching-fablab.github.io/index.html" class="tab-btn tab-btn-back" data-i18n="1aed3e28"><i class="bi bi-arrow-left me-1"></i>puiching-fablab</a></li>
-                    <li class="ms-auto"><a href="game.html" class="tab-btn" data-i18n="d368b28a"><i class="bi bi-robot me-1"></i>Robot Decode</a></li>
+                    <li class="ms-auto"><a href="game.html" class="tab-btn" data-i18n="c176a968"><i class="bi bi-robot me-1"></i>Code Kick</a></li>
                 </ul>
             </div>
         </nav>
@@ -95,14 +94,19 @@
         <main id="page-main">
             <div class="container page-content">
 
-                <span class="section-eyebrow" data-i18n="cce84423">Activity log</span>
-                <h1 class="section-title" data-i18n="e58f7f88">Activities</h1>
-                <p class="section-intro" data-i18n="2a7ab892">Competitions, training, partnerships and outreach, newest first. Filter by activity or programme line.</p>
+                <header class="page-heading">
+                    <div class="page-heading__copy">
+                        <span class="section-eyebrow" data-i18n="cce84423">Activity log</span>
+                        <h1 class="section-title" data-i18n="e58f7f88">Activities</h1>
+                        <p class="section-intro" data-i18n="2a7ab892">Competitions, training, partnerships and outreach, newest first. Filter by activity or programme line.</p>
+                    </div>
+                    <img src="../assets/img/events/2026-12-aie/thumb/duel.webp" alt="" class="page-heading__image" fetchpriority="high">
+                </header>
 
-                <div class="activity-view-links">
+                <nav class="activity-view-links" aria-label="On this page" data-i18n-aria-label="7e439c35">
                     <a href="#activity-records" class="btn btn-tab-link" data-i18n="b14111a0">Activity stories</a>
                     <a href="#videos" class="btn btn-tab-link" data-i18n="cde52e3c"><i class="bi bi-play-circle me-1" aria-hidden="true"></i>Video library</a>
-                </div>
+                </nav>
                 <div id="activity-records" class="filter-bar" role="group" aria-label="Filter activities by type" data-i18n-aria-label="4d9196df">
                     <button type="button" class="filter-chip" data-filter="all" aria-pressed="true" data-i18n="6a720856">All</button>
                     <button type="button" class="filter-chip" data-filter="competition" aria-pressed="false" data-i18n="db98a68a">Competitions</button>
@@ -120,9 +124,12 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="262a3d80"><i class="bi bi-geo-alt"></i>Cotai Expo, The Venetian Macao</span>
-                        <a class="meta-item" href="https://fablab.puiching.edu.mo/?p=4124" target="_blank" rel="noopener" data-i18n="ad4c4b59"><i class="bi bi-box-arrow-up-right"></i>FabLab report</a>
+                        <div class="source-links">
+                            <a href="https://www.macaodaily.com/content/202612/15/c633788.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="a66387f9">Macao Daily News</span></a>
+                            <a href="https://fablab.puiching.edu.mo/?p=4124" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill">Competition</span> <span class="pill">Soccer 3v3</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill" data-i18n="1917f4f0">Competition</span> <span class="pill" data-i18n="e9754328">Soccer 3v3</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="b6dc96fd"><strong>PCMS-HRG-Beta</strong> won the title and <strong>PCMS-HRG-Alpha</strong> finished second in an all-Pui Ching final.</p>
@@ -197,9 +204,11 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="262a3d80"><i class="bi bi-geo-alt"></i>Cotai Expo, The Venetian Macao</span>
-                        <a class="meta-item" href="https://fablab.puiching.edu.mo/?p=4101" target="_blank" rel="noopener" data-i18n="ad4c4b59"><i class="bi bi-box-arrow-up-right"></i>FabLab report</a>
+                        <div class="source-links">
+                            <a href="https://fablab.puiching.edu.mo/?p=4101" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill">Training</span> <span class="pill pill-purple">Outreach</span></div>
+                    <div class="pill-row mb-3"><span class="pill" data-i18n="b6fe7f5e">Training</span> <span class="pill pill-purple" data-i18n="56491776">Outreach</span></div>
                     <p data-i18n="6b94df7f">Pui Ching and Booster Robotics signed a cooperation agreement and unveiled the plaque for the Humanoid Robotics Education Partnership Base at AIE Macau. The school runs the base independently, managing the facilities, curriculum and teaching.</p>
                     <p data-i18n="f550b0ac">The 3v3 invitational was the first activity. One problem from the pitch will become a classroom exercise. Students will test how well a robot spots the ball under different lighting conditions and refine their code. The partners also plan teacher workshops and joint training with other schools in the Greater Bay Area.</p>
                     <div class="gallery gallery--natural">
@@ -243,9 +252,13 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="e4f0a68b"><i class="bi bi-geo-alt"></i>Pui Ching Middle School, Macau</span>
-                        <a class="meta-item" href="https://moi2026.robocupap.org/results-2/" target="_blank" rel="noopener" data-i18n="a8904c1c"><i class="bi bi-box-arrow-up-right"></i>Official results</a>
+                        <div class="source-links">
+                            <a href="https://moi2026.robocupap.org/wp-content/results/7.%20RCAP-MOI%202026_Award_Humanoid_Major.pdf" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span data-i18n="85d2590d">Major results</span></a>
+                            <a href="https://moi2026.robocupap.org/wp-content/results/6.%20RCAP-MOI%202026_Award_Humanoid_U19.pdf" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span data-i18n="b69edeac">U19 results</span></a>
+                            <a href="https://moi2026.robocupap.org/wp-content/results/3.%20RCAP-MOI2026_Award_Junior_OnStage.pdf#page=2" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span data-i18n="5581bddb">OnStage U19 results</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill">HSL Major</span> <span class="pill">HSL U19</span> <span class="pill pill-purple">OnStage U19</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill" data-i18n="838ee9a8">HSL Major</span> <span class="pill" data-i18n="5344e3f5">HSL U19</span> <span class="pill pill-purple" data-i18n="e2642a34">OnStage U19</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="1dcb2d31"><strong>Eight awards</strong> across Major soccer, U19 soccer and Humanoid OnStage U19, including the <strong>U19 soccer title</strong>.</p>
@@ -255,6 +268,10 @@
                     <p data-i18n="6a47b2b8"><strong>U19 Soccer · Middle Division</strong> — Gamma won the title, Beta took second place and Delta won Best Team Description Paper.</p>
                     <p data-i18n="a5027687">In their learning journals, Gamma examined how three robots share roles, Beta tested how to tell whether the ball was still in view, and Delta traced communication failures in the robot logs.</p>
                     <p data-i18n="c6ef7bcb"><strong>Humanoid OnStage U19</strong> — Epsilon took second place and also received the RCAP Influencer Award.</p>
+                    <div class="source-links">
+                        <a href="https://hsl.robocup.org/rcap-macao-invitational-2026/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="c93ec29a">Major match scores</span></a>
+                        <a href="https://moi2026.robocupap.org/wp-content/results/9.%20RCAP-MOI%202026_Award_Influencer.pdf" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span data-i18n="faa8de33">Influencer Award</span></a>
+                    </div>
                     <div class="roster">
                         <p class="roster-title" data-i18n="5121d2ff">PCMS-HRG invited teams — RCAP-MOI 2026</p>
                         <div class="roster-group">
@@ -347,8 +364,12 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="7df1ee51"><i class="bi bi-geo-alt"></i>Hangzhou Grand Convention and Exhibition Center</span>
+                        <div class="source-links">
+                            <a href="https://fablab.puiching.edu.mo/?p=3856" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                            <a href="https://news.sina.com.cn/zx/gj/2026-09-23/doc-inisvcpz8606133.shtml" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="82754d6f">Sina News</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill">Competition</span> <span class="pill">Soccer 3v3</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill" data-i18n="1917f4f0">Competition</span> <span class="pill" data-i18n="e9754328">Soccer 3v3</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="14543a04"><strong>2nd Place — PCMS-HRG-1</strong> and <strong>3rd Place — PCMS-HRG-2</strong> in autonomous humanoid robot soccer 3v3.</p>
@@ -419,8 +440,12 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="48e39db8"><i class="bi bi-geo-alt"></i>National Speed Skating Oval (“Ice Ribbon”), Beijing</span>
+                        <div class="source-links">
+                            <a href="https://fablab.puiching.edu.mo/?p=3692" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                            <a href="https://www.macaodaily.com/content/202609/05/c502018.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="a66387f9">Macao Daily News</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill">Competition</span> <span class="pill pill-purple">International</span> <span class="pill pill">Soccer 3v3 U19</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill" data-i18n="1917f4f0">Competition</span> <span class="pill pill-purple" data-i18n="bc440f64">International</span> <span class="pill pill" data-i18n="4627cd78">Soccer 3v3 U19</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="94770165"><strong>Quarter-finals (Top 8)</strong> in Soccer 3v3 U19 at the World Humanoid Robot Games.</p>
@@ -473,8 +498,13 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="93c693bc"><i class="bi bi-geo-alt"></i>Beijing</span>
+                        <div class="source-links">
+                            <a href="https://bjm2026.robocupap.org/wp-content/2026/1A.%20RCAP-BJM_Award_Junior.pdf#page=2" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span data-i18n="e60a200e">U12 results</span></a>
+                            <a href="https://www.macaodaily.com/content/202609/07/c502364.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="a66387f9">Macao Daily News</span></a>
+                            <a href="https://fablab.puiching.edu.mo/?p=3695" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill">Competition</span> <span class="pill pill-purple">International</span> <span class="pill pill-gold">1st Place</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill" data-i18n="1917f4f0">Competition</span> <span class="pill pill-purple" data-i18n="bc440f64">International</span> <span class="pill pill-gold" data-i18n="e1b8f472">1st Place</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="6594bba7"><strong>1st Place</strong> &mdash; RCAP CoSpace Humanoid OnStage U12.</p>
@@ -519,8 +549,11 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="ff84350a"><i class="bi bi-geo-alt"></i>Online</span>
+                        <div class="source-links">
+                            <a href="https://m.sohu.com/a/1048452229_116132" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="1d6e89b3">Event announcement</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill">Competition</span> <span class="pill pill-muted">Online</span> <span class="pill pill">Qualified</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill" data-i18n="1917f4f0">Competition</span> <span class="pill pill-muted" data-i18n="c3e839df">Online</span> <span class="pill pill" data-i18n="4f12dc10">Qualified</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="d3f9ae0d"><strong>Cleared the qualifying round</strong> &mdash; PCMS-HRG beat the AI benchmark team to pass qualification for Season 1 of the 3v3 championship.</p>
@@ -541,15 +574,20 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="f7e8fc3d"><i class="bi bi-geo-alt"></i>Songdo Convensia, Incheon, South Korea</span>
+                        <div class="source-links">
+                            <a href="https://hsl.robocup.org/robocup-2026/results/#Large" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="6d19ec87">HSL standings</span></a>
+                            <a href="https://www.macaodaily.com/content/202607/11/c491915.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="a66387f9">Macao Daily News</span></a>
+                            <a href="https://fablab.puiching.edu.mo/?p=3592" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill">T1 Line</span> <span class="pill pill">Competition</span> <span class="pill pill-purple">International</span> <span class="pill pill-gold">5th in the world</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill" data-i18n="6a65bfc2">T1 Line</span> <span class="pill pill" data-i18n="1917f4f0">Competition</span> <span class="pill pill-purple" data-i18n="bc440f64">International</span> <span class="pill pill-gold" data-i18n="d02977fb">5th in the world</span></div>
                     <div class="activity-result">
                         <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                         <p class="activity-result-text mb-0" data-i18n="91c8ad42"><strong>5th in the world</strong> &mdash; RoboCup Humanoid Soccer League, Large Division (Major bracket).</p>
                     </div>
                     <p data-i18n="897b7af6">PCMS-HRG was invited to compete in the <strong>RoboCup Humanoid Soccer League (HSL), Large Division</strong>, in the Major bracket alongside university and research teams. The event gave students experience with humanoid robotics at a high international level.</p>
                     <p data-i18n="cecfc773">The competition brings together robot hardware, gait control, visual recognition, real-time decisions and teamwork. Over five intensive days, students adjusted software and hardware, tested strategies and responded to changing match conditions.</p>
-                    <p data-i18n="69b5c643">PCMS-HRG reached the quarter-finals before being eliminated, finishing <strong>5th in the world</strong> in its first appearance at this level.</p>
+                    <p data-i18n="a9298c55">On its Large Division debut, PCMS-HRG qualified directly for the quarter-finals, where it narrowly lost 2–3 to Water.</p>
                     <div class="roster">
                         <p class="roster-title" data-i18n="72ab2398">PCMS-HRG invited team — Humanoid Soccer League, Large Division</p>
                         <div class="roster-group">
@@ -628,8 +666,12 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="15b8de45"><i class="bi bi-geo-alt"></i>Yizhuang, Beijing</span>
+                        <div class="source-links">
+                            <a href="https://www.macaodaily.com/content/202604/27/c477655.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="a66387f9">Macao Daily News</span></a>
+                            <a href="https://fablab.puiching.edu.mo/?p=3265" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill">Competition</span> <span class="pill pill-purple">International</span> <span class="pill pill-muted">Joint teams</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill" data-i18n="1917f4f0">Competition</span> <span class="pill pill-purple" data-i18n="bc440f64">International</span> <span class="pill pill-muted" data-i18n="8bc8fc54">Joint teams</span></div>
                     <p data-i18n="350dbd45">The 2026 Beijing Yizhuang Half Marathon and Humanoid Robot Half Marathon put robots and human runners on the same 21.0975&nbsp;km course &mdash; over a hundred teams, 105 humanoid robots, five international entries and some 12,000 human runners. Organisers announced they would submit the event for a Guinness World Record for the most autonomous humanoid robots in a half marathon.</p>
                     <p data-i18n="070d936b">Pui Ching was the <strong>only secondary school in the world</strong> invited to compete, through two joint teams built with Macau University of Science and Technology and international partners:</p>
                     <ul class="about-list">
@@ -671,8 +713,13 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="15b8de45"><i class="bi bi-geo-alt"></i>Yizhuang, Beijing</span>
+                        <div class="source-links">
+                            <a href="https://www.macaodaily.com/content/202604/16/c475622.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="a66387f9">Macao Daily News</span></a>
+                            <a href="https://www.must.edu.mo/id-13630/article/view/id-40586.html?locale=zh_MO" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="de3993a6">MUST News</span></a>
+                            <a href="https://fablab.puiching.edu.mo/?p=3240" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill-muted">Test event</span> <span class="pill pill">Preparation</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill-muted" data-i18n="c2c0c436">Test event</span> <span class="pill pill" data-i18n="a8bc3820">Preparation</span></div>
                     <p data-i18n="ad535f1a">A week before the race, both joint teams gathered in Yizhuang for the official full-process, full-element test &mdash; run overnight from the evening of 11 April into the early hours of 12 April, to competition standard. Course transit, scheduling, equipment coordination and emergency response were all rehearsed exactly as they would run on race day.</p>
                     <p data-i18n="84e95a7f">More than seventy teams attended, including several international entries. For the students, watching a robot cover real distance on real asphalt at night made the gap between laboratory testing and open-road operation immediate and concrete.</p>
                         <div class="gallery">
@@ -705,8 +752,11 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="aa8ea3fe"><i class="bi bi-geo-alt"></i>Capital Normal University Affiliated Science City School, Haidian, Beijing</span>
+                        <div class="source-links">
+                            <a href="https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202604/t20260409_4577997.html" target="_blank" rel="noopener"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-i18n="d2e03db8">Beijing Daily</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill">Competition</span> <span class="pill pill-muted">Invited team</span> <span class="pill pill">5-a-side</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill" data-i18n="1917f4f0">Competition</span> <span class="pill pill-muted" data-i18n="9fcda6a5">Invited team</span> <span class="pill pill" data-i18n="830774ca">5-a-side</span></div>
                     <p data-i18n="4145586a">The first Beijing (Haidian) Middle School Humanoid Robot Soccer League was an embodied-AI proving ground built specifically for secondary school students. No remote control and no outside intervention are permitted &mdash; results come purely from student-written code and how the robots behave on the day.</p>
                     <p data-i18n="213148ca">The competition included eligibility checks, qualifiers, a group stage and finals. <strong>Each team fields five humanoid robots at once</strong>, following referee commands for kick-off, attack-defence transitions, substitutions and penalties.</p>
                     <p data-i18n="76b7b5d8">Before each match, students checked software versions, configuration, network connections, cameras and logs, then tested localisation and changed batteries. During play, they diagnosed falls, localisation errors and module faults under the competition procedures. Each match put programming, system debugging, practical engineering and teamwork to the test.</p>
@@ -748,7 +798,7 @@
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="e4f0a68b"><i class="bi bi-geo-alt"></i>Pui Ching Middle School, Macau</span>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-purple">Outreach</span> <span class="pill pill">Performance</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-purple" data-i18n="56491776">Outreach</span> <span class="pill pill" data-i18n="63c90455">Performance</span></div>
                     <p data-i18n="be97593a">To mark the Lunar New Year, PCMS-HRG staged a special humanoid robot performance for the school &mdash; a festive showcase, and a genuine test of the team's progress in motion programming and choreography.</p>
                         <div class="gallery">
                             <figure class="gallery-item">
@@ -764,8 +814,11 @@
                     </div>
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="93c693bc"><i class="bi bi-geo-alt"></i>Beijing</span>
+                        <div class="source-links">
+                            <a href="https://fablab.puiching.edu.mo/?p=2953" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span data-i18n="97889111">FabLab report</span></a>
+                        </div>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-gold">K1 Line</span> <span class="pill pill">Training</span> <span class="pill pill-muted">Invited by Booster Robotics</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span> <span class="pill pill" data-i18n="b6fe7f5e">Training</span> <span class="pill pill-muted" data-i18n="94e4e0bb">Invited by Booster Robotics</span></div>
                     <p data-i18n="e6f5e3fd">Booster Robotics invited PCMS-HRG to Beijing for the training and invitational matches attached to the first Middle School Humanoid Robot Soccer League &mdash; recognition of the school's work in humanoid robot development and robotics education, and a rare chance for students to learn, build and demonstrate at this level.</p>
                     <p data-i18n="cffd51ab">Booster K1 robots were provided for the duration. Training ran systematically through the full competition stack: hardware structure and safe handling, development environment and ROS&nbsp;2 deployment, YOLO inference and visualisation, behaviour-tree decision-making with striker and goalkeeper strategies, then multi-robot communication and cooperative match play &mdash; building step by step toward the ability to <em>run a complete humanoid soccer match independently</em>.</p>
                     <p data-i18n="3e310efd">The camp gathered leading secondary school teams including the high schools affiliated to Tsinghua University, Peking University and Renmin University, and Beijing No.&nbsp;101 Middle School, giving students the chance to measure themselves against strong opposition and learn from them directly.</p>
@@ -835,7 +888,7 @@
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="e4f0a68b"><i class="bi bi-geo-alt"></i>Pui Ching Middle School, Macau</span>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill">Training</span> <span class="pill pill-muted">Weekly</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill" data-i18n="b6fe7f5e">Training</span> <span class="pill pill-muted" data-i18n="158f3da5">Weekly</span></div>
                     <p data-i18n="61d0c6fa">Weekly lab sessions are the backbone of everything else on this page. Members work through robot programming, motion tuning, soccer strategy and hardware maintenance &mdash; the unglamorous, repeated work that makes a competition weekend possible.</p>
                         <div class="gallery">
                             <figure class="gallery-item">
@@ -852,7 +905,7 @@
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="27ff176c"><i class="bi bi-geo-alt"></i>Pui Ching affiliated primary school, Macau</span>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill-purple">Outreach</span> <span class="pill pill">Demonstration</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill-purple" data-i18n="56491776">Outreach</span> <span class="pill pill" data-i18n="722360c4">Demonstration</span></div>
                     <p data-i18n="783f2dda">The team visited the affiliated primary school to introduce humanoid robots to younger students. During morning assembly they presented the robots, demonstrated dance routines and ran interactive activities.</p>
                     <p data-i18n="7f071d5e">The aim was simple: give students who will spend their whole lives in an AI-shaped world an early, hands-on look at what these machines actually do &mdash; and at the fact that the people building them are only a few years older than they are.</p>
                         <div class="gallery">
@@ -890,7 +943,7 @@
                     <div class="activity-meta">
                         <span class="meta-item" data-i18n="e4f0a68b"><i class="bi bi-geo-alt"></i>Pui Ching Middle School, Macau</span>
                     </div>
-                    <div class="pill-row mb-3"><span class="pill pill">T1 Line</span> <span class="pill pill-muted">Milestone</span> <span class="pill pill">Hardware</span></div>
+                    <div class="pill-row mb-3"><span class="pill pill" data-i18n="6a65bfc2">T1 Line</span> <span class="pill pill-muted" data-i18n="ee37d762">Milestone</span> <span class="pill pill" data-i18n="b76ab659">Hardware</span></div>
                     <p data-i18n="47e81f6b">Three Booster T1 full-size humanoid robots arrived and were powered on for the first time. Everything documented on this page follows from this afternoon.</p>
                         <div class="gallery">
                             <figure class="gallery-item is-feature">

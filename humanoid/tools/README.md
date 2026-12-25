@@ -63,3 +63,61 @@ with a service such as DeepL, feed it that list and paste the results into the
 matching `tools/translations/<lang>.py` — the file is a plain dict, so the
 output can be pasted in directly. Always read the result before shipping:
 machine output tends to mangle the inline HTML and the robotics terminology.
+
+## Reading fonts
+
+The site serves the variable fonts and their licences from `assets/fonts/`.
+The Latin WOFF2 files come from the following Fontsource packages.
+
+| Package | File in the package's `files/` directory |
+| --- | --- |
+| `@fontsource-variable/source-serif-4@5.3.2` | `source-serif-4-latin-standard-normal.woff2` |
+| `@fontsource-variable/source-serif-4@5.3.2` | `source-serif-4-latin-standard-italic.woff2` |
+| `@fontsource-variable/inter@5.3.2` | `inter-latin-wght-normal.woff2` |
+| `@fontsource-variable/space-grotesk@5.3.1` | `space-grotesk-latin-wght-normal.woff2` |
+
+After updating Traditional Chinese text, rebuild the dictionaries first.
+Run these commands from `humanoid/` in a Python 3.12 virtual environment.
+The subsetter checks the source SHA-256 and reports missing characters.
+Keep the original TTF outside the site. Commit the updated WOFF2 together
+with the dictionaries. Existing deployments need no Python dependencies.
+
+```sh
+python3 -m pip install fonttools==4.69.1 brotli==1.2.0
+curl -fsSL 'https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf' -o "$VIRTUAL_ENV/NotoSerifTC.ttf"
+python3 tools/subset_serif.py "$VIRTUAL_ENV/NotoSerifTC.ttf"
+```
+
+## Code Kick
+
+Serve the site over HTTP or HTTPS. The module worker and runtime assets need a
+same-origin web server. Running a program starts a fresh CPython interpreter in
+a worker with a 3 second execution budget and 96 MiB of WebAssembly memory.
+The pitch plays back up to 64 simulated steps. Only best scores persist on the
+device. The Python definitions visible under the program heading are also the
+source used by the worker and by the tests.
+
+The movement helper follows lesson 05 and advances a virtual clock in ticks of
+up to 0.1 seconds. It stops the robot in a finally block. Pitch movement uses
+one axis at a time, whole 0.1 m cells or quarter turns, a maximum linear speed
+of 0.5 m/s, a maximum angular speed of pi rad/s and durations up to 10 seconds.
+The simulation records the course SDK call robot.Shoot(). The extra pass_ball()
+function passes to the first teammate in the direction of play. No real robot
+or SDK connection is involved.
+
+Run the same CPython binary and helpers as the browser with Node 22.12+.
+
+```sh
+node --test tests/game.test.cjs
+```
+
+To recreate the runtime assets, use the [CPython 3.14.11 WASI build](https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.14.11).
+The packer verifies the ZIP digest, strips WebAssembly debug sections, limits
+memory and bundles a selection of standard modules. Both .bin files use gzip.
+The MIT-licensed WASI interface under assets/vendor/wasi contains debug.js,
+fd.js, fs_mem.js, wasi.js and wasi_defs.js from the dist directory of
+@bjorn3/browser_wasi_shim 0.4.2.
+
+```sh
+python3 tools/pack_python.py /path/to/python-3.14.11-wasi_sdk-24.zip
+```

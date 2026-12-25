@@ -68,7 +68,7 @@
             function stop() {
                 clearTimeout(timer);
                 timer = 0;
-                title.classList.remove('is-title-running', 'is-title-resetting');
+                title.classList.remove('is-title-running');
                 if (cursor) cursor.classList.remove('is-cursor');
                 cursor = null;
             }
@@ -78,12 +78,11 @@
                 cursor = characters[position++];
                 cursor.classList.add('is-revealed', 'is-cursor');
                 if (position < characters.length) {
-                    timer = setTimeout(typeNext, Math.min(180, Math.max(38, 1800 / characters.length)));
+                    timer = setTimeout(typeNext, Math.min(110, Math.max(28, 1350 / characters.length)));
                 } else {
-                    timer = setTimeout(function () {
-                        title.classList.add('is-title-resetting');
-                        timer = setTimeout(start, 240);
-                    }, 4200);
+                    cursor.classList.remove('is-cursor');
+                    cursor = null;
+                    timer = setTimeout(start, 7200);
                 }
             }
 
@@ -137,8 +136,7 @@
                 characters.forEach(function (character, index) {
                     character.style.setProperty('--ink-delay', (-index / characters.length * 4).toFixed(3) + 's');
                 });
-                // Inline characters keep normal word wrapping and reserve the
-                // entire title's space, including while only a few are visible.
+                // Highlight one character at a time without hiding the heading.
                 title.replaceChildren(visual);
                 title.classList.add('title-type');
                 sync();
@@ -181,10 +179,11 @@
                 observer.unobserve(el);
                 if (revealed.has(el) || !motionEnabled()) return;
                 revealed.add(el);
+                if (el.matches('.journey-item')) el.classList.add('in-view');
                 play(el, [
-                    { opacity: 0, transform: 'translateY(18px)' },
+                    { opacity: 0.85, transform: 'translateY(12px)' },
                     { opacity: 1, transform: 'translateY(0)' }
-                ], { duration: 560, delay: (index % 4) * 55, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+                ], { duration: 420, delay: (index % 4) * 38, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
                 if (el.matches('.team-console')) {
                     var scan = document.createElement('span');
                     scan.className = 'team-scan';
@@ -201,7 +200,7 @@
                     ], { duration: 2000, delay: 180, easing: 'linear' });
                     el.querySelectorAll('.team-portrait').forEach(function (portrait, i) {
                         play(portrait, [
-                            { opacity: 0.25, transform: 'translateY(10px) scale(.94)' },
+                            { opacity: 0.9, transform: 'translateY(7px) scale(.96)' },
                             { opacity: 1, transform: 'translateY(0) scale(1)' }
                         ], { duration: 480, delay: 180 + i * 38, easing: 'ease-out', fill: 'backwards' });
                     });
@@ -209,11 +208,9 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
-        document.querySelectorAll('.hero-kicker, .hero-title, .hero-sub, .hero-actions, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .coach-card, .activity-header, .honour-card, .connect-card, .gallery-item').forEach(function (el) {
+        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .coach-card, .contact-coach-card, .journey-item, .honour-card, .connect-card, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
             if (el.tagName !== 'H1') observer.observe(el);
         });
-        var hero = document.querySelector('.hero-bg');
-        if (hero) play(hero, [{ transform: 'scale(1.045)' }, { transform: 'scale(1)' }], { duration: 1800, easing: 'ease-out' });
 
         motionListeners.push(function () {
             if (motionEnabled()) return;
@@ -394,17 +391,33 @@
         var nav = hero.querySelector('.hero-slideshow-nav');
         var counter = nav.querySelector('.hero-slide-count');
         var current = 0, timer = 0, visible = true, suspended = false;
+        var caption = media.querySelector('.hero-caption');
+        media.style.setProperty('--photo-count', slides.length);
+        function describe() {
+            caption.textContent = slides[current].querySelector('img').alt;
+            media.style.setProperty('--photo-index', current);
+        }
+        document.addEventListener('i18n:applied', describe);
+        describe();
         function preload(index) {
             var img = slides[index].querySelector('img');
             img.loading = 'eager';
         }
         function eligible() {
-            return visible && !suspended && !document.hidden && motionEnabled() && !nav.contains(document.activeElement);
+            // Keyboard users can stay on a control. A tap or mouse click restarts the countdown.
+            return visible && !suspended && !document.hidden && motionEnabled() && !nav.querySelector(':focus-visible');
         }
+        var interval = 5000;
         function schedule() {
             clearTimeout(timer);
             timer = 0;
-            if (eligible()) timer = setTimeout(function () { show(current + 1); }, 5000);
+            media.classList.remove('is-counting');
+            if (eligible()) {
+                media.style.setProperty('--slide-time', interval + 'ms');
+                void media.offsetWidth;
+                media.classList.add('is-counting');
+                timer = setTimeout(function () { show(current + 1); }, interval);
+            }
         }
         function show(index) {
             current = (index + slides.length) % slides.length;
@@ -414,6 +427,7 @@
                 slide.setAttribute('aria-hidden', String(i !== current));
             });
             counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+            describe();
             preload((current + 1) % slides.length);
             schedule();
         }

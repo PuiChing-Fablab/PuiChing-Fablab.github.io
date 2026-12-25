@@ -24,12 +24,11 @@
         <link rel="icon" href="../assets/img/brand/PCMS-HRG_隊徽.png" type="image/png">
         <link rel="apple-touch-icon" href="../assets/img/brand/PCMS-HRG_隊徽.png">
 
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+        <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+        <link href="../assets/vendor/bootstrap/bootstrap-icons.min.css" rel="stylesheet">
         <link href="../assets/css/style.css" rel="stylesheet">
         <link href="../assets/css/editorial.css" rel="stylesheet">
         <script>
@@ -52,7 +51,7 @@
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-SSS0BVTYRK"></script>
         <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SSS0BVTYRK');</script>
     </head>
-    <body>
+    <body class="page-about">
         <a class="skip-link" href="#page-main" data-i18n="be504f61">Skip to main content</a>
 
         <!-- Top Bar -->
@@ -80,14 +79,14 @@
         <!-- Primary Navigation -->
         <nav class="tab-nav" aria-label="Primary" data-i18n-aria-label="a9a96ec0">
             <div class="container">
-                <ul class="tab-list">
+                <ul class="tab-list" id="site-links">
                     <li><a href="home.html" class="tab-btn" data-i18n="cd56f8e3"><i class="bi bi-house-fill me-1"></i>Home</a></li>
                     <li><a href="about.html" class="tab-btn active" aria-current="page" data-i18n="c6ad7d1d"><i class="bi bi-info-circle-fill me-1"></i>About</a></li>
                     <li><a href="activities.html" class="tab-btn" data-i18n="0bff6f79"><i class="bi bi-calendar-event-fill me-1"></i>Activities</a></li>
                     <li><a href="achievements.html" class="tab-btn" data-i18n="6fe0150e"><i class="bi bi-trophy-fill me-1"></i>Achievements</a></li>
                     <li><a href="connect.html" class="tab-btn" data-i18n="b6f46901"><i class="bi bi-link-45deg me-1"></i>Connect</a></li>
                     <li><a href="https://puiching-fablab.github.io/index.html" class="tab-btn tab-btn-back" data-i18n="1aed3e28"><i class="bi bi-arrow-left me-1"></i>puiching-fablab</a></li>
-                    <li class="ms-auto"><a href="game.html" class="tab-btn" data-i18n="d368b28a"><i class="bi bi-robot me-1"></i>Robot Decode</a></li>
+                    <li class="ms-auto"><a href="game.html" class="tab-btn" data-i18n="c176a968"><i class="bi bi-robot me-1"></i>Code Kick</a></li>
                 </ul>
             </div>
         </nav>
@@ -95,9 +94,19 @@
         <main id="page-main">
             <div class="container page-content">
 
-                <span class="section-eyebrow" data-i18n="6b21fb79">About</span>
-                <h1 class="section-title" data-i18n="9509a3b4">About PCMS-HRG</h1>
-                <p class="section-intro" data-i18n="27bb4362">A student humanoid robot team from Macau &mdash; the people, the platforms and the problems we are working on.</p>
+                <header class="page-heading">
+                    <div class="page-heading__copy">
+                        <span class="section-eyebrow" data-i18n="6b21fb79">About</span>
+                        <h1 class="section-title" data-i18n="9509a3b4">About PCMS-HRG</h1>
+                        <p class="section-intro" data-i18n="27bb4362">A student humanoid robot team from Macau &mdash; the people, the platforms and the problems we are working on.</p>
+                        <nav class="section-jumps" aria-label="On this page" data-i18n-aria-label="7e439c35">
+                            <a href="#members" data-i18n="a12f4a2e">Team Members</a>
+                            <a href="#milestones" data-i18n="6c1dc0f0">Team Milestones</a>
+                            <a href="#group-photos" data-i18n="ee1b64f9">Group Photos</a>
+                        </nav>
+                    </div>
+                    <img src="../assets/img/events/2026-12-aie/thumb/preparation.webp" alt="" class="page-heading__image" fetchpriority="high">
+                </header>
 
                 <!-- ============ WHO WE ARE ============ -->
                 <section class="section" id="who-we-are">
@@ -227,7 +236,7 @@
                                 <li><span class="fact-key" data-i18n="67c451a5">Squad</span><span class="fact-val" data-i18n="7404d1a7">8 students</span></li>
                             </ul>
                             <div class="line-roster">
-                                <p class="line-roster-title">T1 squad</p>
+                                <p class="line-roster-title" data-i18n="b4b7e38f">T1 squad</p>
                                 <ul class="roster-names"><li>Wu Iat Cheng<span class="rn-cn">胡溢晴</span></li><li>Lam Si Ioi<span class="rn-cn">林思睿</span></li><li>Hoi Wai Kio<span class="rn-cn">許惠喬</span></li><li>Yao Yi Chen<span class="rn-cn">姚怡辰</span></li><li>Lei Pui Weng<span class="rn-cn">李沛穎</span></li><li>Lei Ut Ieng<span class="rn-cn">李悅瑩</span></li><li>Mui Lek Hou<span class="rn-cn">梅力昊</span></li><li>Kwan Chi Cheng<span class="rn-cn">關芷晴</span></li></ul>
                             </div>
                         </div>
@@ -251,7 +260,7 @@
                                 <li><span class="fact-key" data-i18n="67c451a5">Squad</span><span class="fact-val" data-i18n="0cb24082">17 students</span></li>
                             </ul>
                             <div class="line-roster">
-                                <p class="line-roster-title">K1 squad</p>
+                                <p class="line-roster-title" data-i18n="03e345ce">K1 squad</p>
                                 <ul class="roster-names"><li>Wu Iat Cheng<span class="rn-cn">胡溢晴</span></li><li>Lam Si Ioi<span class="rn-cn">林思睿</span></li><li>Hoi Wai Kio<span class="rn-cn">許惠喬</span></li><li>Yao Yi Chen<span class="rn-cn">姚怡辰</span></li><li>Lei Pui Weng<span class="rn-cn">李沛穎</span></li><li>Lei Ut Ieng<span class="rn-cn">李悅瑩</span></li><li>Mui Lek Hou<span class="rn-cn">梅力昊</span></li><li>Kwan Chi Cheng<span class="rn-cn">關芷晴</span></li><li>Kong Ngai Lam<span class="rn-cn">江艾霖</span></li><li>U Hong Nei<span class="rn-cn">余康妮</span></li><li>Li Cheng Da<span class="rn-cn">李承達</span></li><li>Deng Son Ian<span class="rn-cn">鄧淳甄</span></li><li>Un Hao Him<span class="rn-cn">阮孝謙</span></li><li>Ieong Wan Long<span class="rn-cn">楊允瀧</span></li><li>Shi Yuluo<span class="rn-cn">施予洛</span></li><li>Mak Chun Ngai<span class="rn-cn">麥俊毅</span></li><li>Wang Chi Hang<span class="rn-cn">王梓行</span></li></ul>
                             </div>
                         </div>
@@ -261,16 +270,16 @@
                         <h3 class="subsection-title" data-i18n="cfb20731">Software Stack</h3>
                         <p data-i18n="97730018">Both lines share one toolchain, so what a student learns on K1 carries straight over to T1. The team runs the full engineering loop &mdash; algorithm design, simulation, then deployment on the real robot.</p>
                         <div class="pill-row stack-pills">
-                            <span class="pill"><i class="bi bi-code-slash" aria-hidden="true"></i>C++</span>
-                            <span class="pill"><i class="bi bi-filetype-py" aria-hidden="true"></i>Python</span>
-                            <span class="pill"><i class="bi bi-diagram-3" aria-hidden="true"></i>ROS&nbsp;2</span>
-                            <span class="pill"><i class="bi bi-eye" aria-hidden="true"></i>OpenCV</span>
-                            <span class="pill"><i class="bi bi-bounding-box" aria-hidden="true"></i>YOLO</span>
-                            <span class="pill"><i class="bi bi-bezier2" aria-hidden="true"></i>Behaviour Trees</span>
-                            <span class="pill"><i class="bi bi-person-arms-up" aria-hidden="true"></i>Gait &amp; Motion Control</span>
-                            <span class="pill"><i class="bi bi-crosshair" aria-hidden="true"></i>Self-Localisation</span>
-                            <span class="pill"><i class="bi bi-broadcast" aria-hidden="true"></i>Multi-Robot Comms</span>
-                            <span class="pill"><i class="bi bi-cpu" aria-hidden="true"></i>Simulation</span>
+                            <span class="pill" data-i18n-skip><i class="bi bi-code-slash" aria-hidden="true"></i>C++</span>
+                            <span class="pill" data-i18n-skip><i class="bi bi-filetype-py" aria-hidden="true"></i>Python</span>
+                            <span class="pill" data-i18n-skip><i class="bi bi-diagram-3" aria-hidden="true"></i>ROS&nbsp;2</span>
+                            <span class="pill" data-i18n-skip><i class="bi bi-eye" aria-hidden="true"></i>OpenCV</span>
+                            <span class="pill" data-i18n-skip><i class="bi bi-bounding-box" aria-hidden="true"></i>YOLO</span>
+                            <span class="pill" data-i18n="6d660a9a"><i class="bi bi-bezier2" aria-hidden="true"></i>Behaviour Trees</span>
+                            <span class="pill" data-i18n="b2d03590"><i class="bi bi-person-arms-up" aria-hidden="true"></i>Gait &amp; Motion Control</span>
+                            <span class="pill" data-i18n="7e8c89c6"><i class="bi bi-crosshair" aria-hidden="true"></i>Self-Localisation</span>
+                            <span class="pill" data-i18n="7035c3bd"><i class="bi bi-broadcast" aria-hidden="true"></i>Multi-Robot Comms</span>
+                            <span class="pill" data-i18n="bf7884b8"><i class="bi bi-cpu" aria-hidden="true"></i>Simulation</span>
                         </div>
                     </div>
                 </section>
@@ -488,52 +497,52 @@
                     <div class="journey">
                         <div class="journey-item">
                             <div class="journey-date" data-i18n="07c9a056">November 2025</div>
-                            <p class="journey-title" data-i18n="d485d1e8">Group founded &mdash; three Booster T1 robots delivered</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-unboxing"><img src="../assets/img/events/2025-11-unboxing/202511_開箱.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="d485d1e8">Group founded &mdash; three Booster T1 robots delivered</span></a></p>
                             <p class="journey-note" data-i18n="4661a670">First power-on, first walk, first fall.</p>
                         </div>
                         <div class="journey-item">
                             <div class="journey-date" data-i18n="cfd4a9bc">December 2025 &ndash; January 2026</div>
-                            <p class="journey-title" data-i18n="1fa801c6">Weekly lab sessions begin</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-training"><img src="../assets/img/events/2026-01-training/202601_課堂記錄.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="1fa801c6">Weekly lab sessions begin</span></a></p>
                             <p class="journey-note" data-i18n="e2cc8685">Motion tuning, vision pipeline and the first public demonstration at the affiliated primary school.</p>
                         </div>
                         <div class="journey-item">
                             <div class="journey-date" data-i18n="c2ebaba7">February 2026</div>
-                            <p class="journey-title" data-i18n="4a4e1eec">Invited to Beijing by Booster Robotics</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-beijing-camp"><img src="../assets/img/events/2026-02-beijing-camp/202602_北京培訓_上課_1.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="4a4e1eec">Invited to Beijing by Booster Robotics</span></a></p>
                             <p class="journey-note" data-i18n="c02a40f4">Systematic training on ROS&nbsp;2 deployment, YOLO inference, behaviour-tree strategy and multi-robot play &mdash; the team's first work on K1 hardware.</p>
                         </div>
                         <div class="journey-item">
                             <div class="journey-date" data-i18n="b3ca6199">April 2026</div>
-                            <p class="journey-title" data-i18n="95e8d7c0">First official competitions</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-beijing-soccer"><img src="../assets/img/events/2026-04-beijing-soccer/202604_中學生足球賽_比賽現場.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="95e8d7c0">First official competitions</span></a></p>
                             <p class="journey-note" data-i18n="26fb08ca">The Beijing Middle School Humanoid Soccer League, then the Beijing Yizhuang Humanoid Robot Half Marathon as the only middle school in the field.</p>
                         </div>
                         <div class="journey-item is-gold">
                             <div class="journey-date" data-i18n="431dacac">July 2026</div>
-                            <p class="journey-title" data-i18n="5f6d7292">RoboCup 2026, Incheon &mdash; 5th in the world</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-robocup"><img src="../assets/img/events/2026-07-robocup/202607_RoboCup_場邊賽前調試.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="5f6d7292">RoboCup 2026, Incheon &mdash; 5th in the world</span></a></p>
                             <p class="journey-note" data-i18n="05ce628a">The T1 line's debut in the Major bracket of the Humanoid Soccer League, Large Division.</p>
                         </div>
                         <div class="journey-item is-gold">
                             <div class="journey-date" data-i18n="bd8aae60">August 2026</div>
-                            <p class="journey-title" data-i18n="05b49075">RCAP champions and WHRG quarter-finalists</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-rcap"><img src="../assets/img/events/2026-08-rcap/202608_RCAP北京大師賽_頒獎典禮.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="05b49075">RCAP champions and WHRG quarter-finalists</span></a></p>
                             <p class="journey-note" data-i18n="d8ccdb25">The K1 line won the RCAP CoSpace Humanoid OnStage U12 individual title and reached the WHRG Soccer 3v3 U19 quarter-finals.</p>
                         </div>
                         <div class="journey-item is-gold">
                             <div class="journey-date" data-i18n="f17bbad3">September 2026</div>
-                            <p class="journey-title" data-i18n="a6d7091b">GDTE, Hangzhou — second and third places</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-gdte"><img src="../assets/img/events/2026-09-gdte/gdte-highlights-poster.jpg" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="a6d7091b">GDTE, Hangzhou — second and third places</span></a></p>
                             <p class="journey-note" data-i18n="bab2befc">PCMS-HRG-1 and PCMS-HRG-2 both reached the podium in humanoid robot soccer 3v3. Seven new students joined the K1 line in 2026.</p>
                         </div>
                         <div class="journey-item">
                             <div class="journey-date" data-i18n="88d90de1">2026–27 school year</div>
-                            <p class="journey-title" data-i18n="cd5935ad">Eight K1 robots for team training</p>
+                            <p class="journey-title"><a class="journey-story" href="#lines"><img src="../assets/img/brand/Booster-K1.png" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="cd5935ad">Eight K1 robots for team training</span></a></p>
                             <p class="journey-note" data-i18n="6c511e83">Seven Education Edition units plus one Geek Edition &mdash; enough robots for the whole squad to train in parallel.</p>
                         </div>
                         <div class="journey-item is-gold">
                             <div class="journey-date" data-i18n="7ceef8e6">November 2026</div>
-                            <p class="journey-title" data-i18n="e1232640">Eight awards at RCAP-MOI 2026</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-rcap-moi"><img src="../assets/img/events/2026-11-rcap-moi/thumb/soccer.webp" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="e1232640">Eight awards at RCAP-MOI 2026</span></a></p>
                             <p class="journey-note" data-i18n="ed3d2ecc">Gamma and Beta finished first and second in U19 soccer. Alpha took second place in Major soccer, and Epsilon was runner-up in Humanoid OnStage U19.</p>
                         </div>
                         <div class="journey-item is-gold">
                             <div class="journey-date" data-i18n="df4f424a">December 2026</div>
-                            <p class="journey-title" data-i18n="0e49f52a">An all-Pui Ching final at AIE Macau</p>
+                            <p class="journey-title"><a class="journey-story" href="activities.html#act-aie"><img src="../assets/img/events/2026-12-aie/thumb/kick-off.webp" width="200" height="125" alt="" loading="lazy" decoding="async"><span data-i18n="0e49f52a">An all-Pui Ching final at AIE Macau</span></a></p>
                             <p class="journey-note" data-i18n="c6f0c9dc">Pui Ching opened a humanoid robotics education base with Booster Robotics. At its first event, the K1 teams Beta and Alpha won first and second place.</p>
                         </div>
                     </div>

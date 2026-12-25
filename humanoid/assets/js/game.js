@@ -1,247 +1,289 @@
+/* Browser controls for the deterministic Code Kick pitch. */
 (function () {
     'use strict';
-
-    var words = [
-        // Level 1 — Easy (4-5 letters)
-        { word: 'ROBOT', category: 'Robotics' },
-        { word: 'SERVO', category: 'Hardware' },
-        { word: 'MOTOR', category: 'Hardware' },
-        { word: 'LIDAR', category: 'Sensor' },
-        { word: 'JOINT', category: 'Mechanics' },
-        { word: 'GYRO', category: 'Sensor' },
-        { word: 'KICK', category: 'Soccer' },
-        { word: 'WALK', category: 'Motion' },
-        { word: 'BALL', category: 'Soccer' },
-        { word: 'GOAL', category: 'Soccer' },
-        // Level 2 — Medium (5-7 letters)
-        { word: 'SENSOR', category: 'Hardware' },
-        { word: 'VISION', category: 'AI' },
-        { word: 'NEURAL', category: 'AI' },
-        { word: 'TORQUE', category: 'Physics' },
-        { word: 'STRIDE', category: 'Motion' },
-        { word: 'CAMERA', category: 'Sensor' },
-        { word: 'PYTHON', category: 'Code' },
-        { word: 'MATRIX', category: 'Math' },
-        { word: 'DECODE', category: 'Hacking' },
-        { word: 'BINARY', category: 'Code' },
-        // Level 3 — Hard (7-10 letters)
-        { word: 'HUMANOID', category: 'Robotics' },
-        { word: 'ROBOCUP', category: 'Competition' },
-        { word: 'BALANCE', category: 'Motion' },
-        { word: 'INVERSE', category: 'Math' },
-        { word: 'ACTUATOR', category: 'Hardware' },
-        { word: 'DYNAMICS', category: 'Physics' },
-        { word: 'FIRMWARE', category: 'Code' },
-        { word: 'PROTOCOL', category: 'Network' },
-        { word: 'ALGORITHM', category: 'Code' },
-        { word: 'KINEMATIC', category: 'Robotics' }
-    ];
-
-    var levelNames = ['Initiate', 'Operative', 'Elite', 'Master', 'Legendary'];
-    var score = 0, combo = 0, level = 1, highScore = 0;
-    try { highScore = Math.max(0, parseInt(localStorage.getItem('pcmshrg_highscore'), 10) || 0); } catch (e) { /* storage unavailable */ }
-    var currentWord = null, timer = null, timeLeft = 0, maxTime = 0;
-    var isPlaying = false, roundResolved = false;
-    var revealInterval = null, nextTimer = null, endTimer = null, deadline = 0;
-    var screen = document.querySelector('.game-screen');
-    var text = window.PCMSI18n.text;
-
-    function clearTimers() {
-        clearInterval(timer);
-        clearInterval(revealInterval);
-        clearTimeout(nextTimer);
-        clearTimeout(endTimer);
-    }
-
-    var scoreEl = document.getElementById('scoreDisplay');
-    var comboEl = document.getElementById('comboDisplay');
-    var levelEl = document.getElementById('levelDisplay');
-    var levelBadge = document.getElementById('levelBadge');
-    var timerBar = document.getElementById('timerBar');
-    var scrambleEl = document.getElementById('scrambleDisplay');
-    var inputEl = document.getElementById('gameInput');
-    var startBtn = document.getElementById('startBtn');
-    var restartBtn = document.getElementById('restartBtn');
-    var gameOver = document.getElementById('gameOver');
-    var finalScoreEl = document.getElementById('finalScore');
-    var highScoreEl = document.getElementById('highScoreDisplay');
-
-    // Matrix rain
-    var matrixRain = document.getElementById('matrixRain');
-    function initMatrix() {
-        var chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        for (var i = 0; i < 8; i++) {
-            var col = document.createElement('div');
-            col.className = 'matrix-col';
-            col.style.left = (Math.random() * 100) + '%';
-            col.style.animationDuration = (3 + Math.random() * 5) + 's';
-            col.style.animationDelay = (Math.random() * 3) + 's';
-            var text = '';
-            for (var j = 0; j < 30; j++) text += chars.charAt(Math.floor(Math.random() * chars.length)) + '\n';
-            col.textContent = text;
-            matrixRain.appendChild(col);
-        }
-    }
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) initMatrix();
-
-    function scrambleWord(word) {
-        var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&';
-        var result = '';
-        for (var i = 0; i < word.length; i++) {
-            if (Math.random() < 0.4) {
-                result += word[i];
-            } else {
-                result += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-        }
-        return result;
-    }
-
-    function getTimeForLevel() {
-        return Math.max(3000, 8000 - (level - 1) * 800);
-    }
-
-    function getWordsForLevel() {
-        if (level <= 2) return words.filter(function (w) { return w.word.length <= 5; });
-        if (level <= 4) return words.filter(function (w) { return w.word.length <= 7; });
-        return words;
-    }
-
-    function updateDisplay() {
-        scoreEl.textContent = score;
-        comboEl.textContent = combo + 'x';
-        levelEl.textContent = level;
-        var lvlName = levelNames[Math.min(level - 1, levelNames.length - 1)];
-        levelBadge.textContent = text('LEVEL {level} — {name}', { level: level, name: text(lvlName) });
-        highScoreEl.textContent = text('HIGH SCORE: {score}', { score: highScore });
-        if (!currentWord) scrambleEl.textContent = text('PRESS START');
-    }
-
-    function nextWord() {
-        if (!isPlaying) return;
-        clearTimers();
-        roundResolved = false;
-        inputEl.disabled = false;
-        var pool = getWordsForLevel();
-        currentWord = pool[Math.floor(Math.random() * pool.length)];
-        maxTime = getTimeForLevel();
-        timeLeft = maxTime;
-        deadline = performance.now() + maxTime;
-        timerBar.style.width = '100%';
-        timerBar.className = 'timer-bar';
-
-        // Animate scramble reveal
-        var revealCount = 0;
-        revealInterval = setInterval(function () {
-            scrambleEl.textContent = scrambleWord(currentWord.word);
-            scrambleEl.className = 'scramble-display';
-            revealCount++;
-            if (revealCount > 8) {
-                clearInterval(revealInterval);
-                scrambleEl.textContent = scrambleWord(currentWord.word);
-            }
-        }, 60);
-
-        inputEl.value = '';
-        inputEl.focus();
-
-        // Start timer
-        clearInterval(timer);
-        timer = setInterval(function () {
-            timeLeft = Math.max(0, deadline - performance.now());
-            var pct = (timeLeft / maxTime) * 100;
-            timerBar.style.width = pct + '%';
-            timerBar.className = pct < 25 ? 'timer-bar danger' : 'timer-bar';
-
-            // Keep scrambling
-            if (Math.random() < 0.3) {
-                scrambleEl.textContent = scrambleWord(currentWord.word);
-            }
-
-            if (timeLeft <= 0) {
-                endGame();
-            }
-        }, 50);
-    }
-
-    function checkAnswer() {
-        if (!currentWord || !isPlaying || roundResolved) return;
-        timeLeft = Math.max(0, deadline - performance.now());
-        if (timeLeft <= 0) { endGame(); return; }
-        var answer = inputEl.value.trim().toUpperCase();
-        if (answer === currentWord.word) {
-            // Resolve this round before updating the score or scheduling another.
-            roundResolved = true;
-            clearTimers();
-            inputEl.disabled = true;
-            combo++;
-            var points = 100 + (combo * 20) + Math.floor(timeLeft / 100);
-            score += points;
-
-            // Level up every 3 correct
-            if (combo % 3 === 0) level++;
-
-            scrambleEl.textContent = currentWord.word;
-            scrambleEl.className = 'scramble-display correct';
-
-            updateDisplay();
-
-            nextTimer = setTimeout(nextWord, 400);
-        }
-    }
-
-    function startGame() {
-        clearTimers();
-        currentWord = null;
-        screen.classList.add('is-playing');
-        gameOver.setAttribute('aria-hidden', 'true');
-        gameOver.inert = true;
-        score = 0;
-        combo = 0;
-        level = 1;
-        isPlaying = true;
-        gameOver.classList.remove('show');
-        startBtn.style.display = 'none';
-        inputEl.disabled = false;
-        updateDisplay();
-        nextWord();
-    }
-
-    function endGame() {
-        if (!isPlaying) return;
-        isPlaying = false;
-        roundResolved = true;
-        clearTimers();
-        screen.classList.remove('is-playing');
-        inputEl.disabled = true;
-
-        scrambleEl.textContent = currentWord.word;
-        scrambleEl.className = 'scramble-display wrong';
-
-        if (score > highScore) {
-            highScore = score;
-            try { localStorage.setItem('pcmshrg_highscore', highScore.toString()); } catch (e) { /* keep the session score */ }
-        }
-
-        finalScoreEl.textContent = score;
-        updateDisplay();
-
-        endTimer = setTimeout(function () {
-            gameOver.classList.add('show');
-            gameOver.setAttribute('aria-hidden', 'false');
-            gameOver.inert = false;
-            restartBtn.focus({ preventScroll: true });
-        }, 600);
-    }
-
-    // Event listeners
-    startBtn.addEventListener('click', startGame);
-    restartBtn.addEventListener('click', startGame);
-    inputEl.addEventListener('input', checkAnswer);
-    inputEl.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') checkAnswer();
+    const {stages, commands, directions, start, planMoves, advance, stars} = window.CodeKick;
+    const t = window.PCMSI18n.text;
+    const get = id => document.getElementById(id);
+    const program = get('program'), editor = program.parentElement;
+    const store = 'pcms-hrg-kick-v1';
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(store)); } catch { /* Optional storage. */ }
+    const best = stages.map((_,i) => [1,2,3].includes(saved?.[i]) ? saved[i] : 0);
+    const drafts = stages.map(stage => stage.draft);
+    const history = stages.map(() => []);
+    let level = 0, state, plan, cursor, timer, running, won, line, message, tone;
+    const button = (container,action) => {
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.addEventListener('click',action);
+        get(container).append(node);
+        return node;
+    };
+    const levels = stages.map((_,i) => button('levels', () => select(i)));
+    const pads = commands.map(([code,,icon]) => {
+        const node = button('commands', () => {
+            const value = [program.value.trimEnd(),code].filter(Boolean).join('\n');
+            if (value.length > program.maxLength) return;
+            edit(value);
+            program.scrollTop = program.scrollHeight;
+        });
+        node.title = code;
+        node.innerHTML = '<i aria-hidden="true" class="bi bi-' + icon + '"></i><span></span>';
+        return node;
     });
-
-    document.addEventListener('i18n:applied', updateDisplay);
-    updateDisplay();
+    for (let i=0; i<24; i++) {
+        const chip = document.createElement('i');
+        chip.style.left = (i * 37 % 100) + '%';
+        chip.style.background = ['#bcffaf','#ffcf6a','#86faff','#e3a3ff'][i%4];
+        chip.style.animationDelay = (i%7)*.08 + 's';
+        get('goalFx').append(chip);
+    }
+    const point = ([x,y]) => [360+68*x,270-68*y];
+    const coords = ([x,y]) => '(' + x + ', ' + y + ')';
+    const place = (id,[x,y]) => { get(id).style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
+    function draw(moving) {
+        const [x,y] = point(state.bot);
+        const pitch = get('pitch');
+        pitch.classList.toggle('live',moving);
+        pitch.classList.toggle('passing',!!state.flight && !state.goal);
+        place('player',[x,y]);
+        for (const key of ['bot','mate','extra']) {
+            const id = key==='bot' ? 'player' : key;
+            get(id).style.display = state[key] ? '' : 'none';
+            if (!state[key]) continue;
+            if (key!=='bot') {
+                place(id,point(state[key]));
+                get(id).querySelector('.facing').setAttribute('transform','rotate(' + (-state[key][2]*90) + ')');
+            }
+            const number = get(id).querySelector('.shirt');
+            number.setAttribute('y',11);
+            number.textContent = state.numbers[key];
+        }
+        // Rotate a quarter turn across the 0/3 boundary as well.
+        const angle = -state.bot[2]*90;
+        const arrow = get('direction');
+        const previous = parseFloat(arrow.dataset.angle) || 0;
+        const next = moving ? angle + 360*Math.round((previous-angle)/360) : angle;
+        arrow.dataset.angle = next;
+        arrow.style.transform = 'rotate(' + next + 'deg)';
+        get('trail').setAttribute('d','M' + state.path.map(point).join(' L'));
+        get('ball').classList.toggle('flying',!!state.flight);
+        get('ball').querySelector('circle').style.display = state.held || state.goal ? 'none' : '';
+        place('ball',state.goal ? [688,270] : state.held ? [x+19,y+16] : point(state.ball));
+        get('position').textContent = '#' + state.numbers.bot + ' ' + coords(state.bot) + ' ' + '→↑←↓'[state.bot[2]];
+    }
+    function syncScroll() {
+        get('numbers').scrollTop = program.scrollTop;
+        editor.style.setProperty('--top','calc(.6rem + ' + (line-1) + ' * var(--line) - ' + program.scrollTop + 'px)');
+    }
+    function trace(n) {
+        line = n;
+        editor.classList.toggle('tracing',!!line);
+        if (line) {
+            const height = parseFloat(getComputedStyle(program).lineHeight);
+            const y = (line-1)*height;
+            if (y < program.scrollTop || y + 1.7*height > program.scrollTop + program.clientHeight) {
+                program.scrollTop = Math.max(0,y-height);
+            }
+        }
+        syncScroll();
+    }
+    function labels() {
+        levels.forEach((node,i) => {
+            const score = document.createElement('small');
+            score.className = best[i] ? 'earned' : '';
+            score.textContent = '★'.repeat(best[i]) + '☆'.repeat(3-best[i]);
+            node.replaceChildren(String(i+1),score);
+            node.setAttribute('aria-pressed',String(level===i));
+            node.setAttribute('aria-label',(i+1) + ' · ' + t(stages[i].name) + ' · ' + best[i] + '/3');
+        });
+        pads.forEach((node,i) => {
+            node.lastChild.textContent = t(commands[i][1]);
+            node.setAttribute('aria-label',node.lastChild.textContent);
+        });
+        get('challenge').textContent = (level+1) + ' · ' + t(stages[level].name);
+        get('objective').textContent = t(stages[level].task);
+        get('tip').textContent = t(stages[level].hint);
+        get('target').textContent = t('★★★ ≤ {n} lines',{n:stages[level].par});
+        get('stars').textContent = '★ ' + best.reduce((a,b)=>a+b,0) + ' / ' + 3*stages.length;
+        get('goalFx').dataset.win = t('Goal!');
+        get('next').textContent = t(level===stages.length-1 ? 'Play again' : 'Next challenge');
+        status();
+    }
+    function status() {
+        const pending = loading || (state.goal && !won);
+        get('goalFx').hidden = !won;
+        get('next').hidden = !won;
+        get('run').disabled = !!pending;
+        get('run').lastElementChild.textContent = t(running ? 'Pause' : plan && !state.goal ? 'Resume' : 'Run');
+        get('run').firstElementChild.className = running ? 'bi bi-pause-fill' : 'bi bi-play-fill';
+        get('step').disabled = running || !!pending;
+        get('undo').disabled = !history[level].length;
+        get('clear').disabled = !program.value;
+        editor.classList.toggle('problem',tone==='error');
+        get('feedback').dataset.tone = tone;
+        const prefix = won ? '★'.repeat(stars(plan.count,stages[level].par)) + ' ' : line ? t('Line {n}',{n:line}) + ' · ' : '';
+        get('feedback').textContent = prefix + t(message,{n:cursor});
+        get('playDescription').textContent = t('K1 {robot} facing {dir}. Ball {ball}. Goal (5, 0). Defenders {red}.', {
+            robot:coords(state.bot), dir:t(directions[state.bot[2]]), ball:coords(state.ball || state.bot), red:state.rivals.map(coords).join(' ')
+        }) + [state.mate,state.extra].filter(Boolean).map(pos=>' ' + t('Teammate {mate}.',{mate:coords(pos)})).join('');
+    }
+    function reset() {
+        clearTimeout(timer);
+        stopPython();
+        get('output').hidden = true;
+        get('output').textContent = '';
+        state = start(stages[level]);
+        cursor = 0;
+        running = won = false;
+        plan = null;
+        message = 'Ready. Run or try a single step.';
+        tone = '';
+        trace(0);
+        draw(false);
+        status();
+    }
+    function edit(value,record=true) {
+        if (record && drafts[level]!==value) {
+            history[level].push(drafts[level]);
+            if (history[level].length>60) history[level].shift();
+        }
+        drafts[level] = value;
+        if (program.value!==value) program.value = value;
+        get('numbers').textContent = value.split('\n').map((_,i)=>i+1).join('\n');
+        reset();
+    }
+    function select(i) {
+        level = i;
+        get('tips').open = false;
+        get('defence').innerHTML = stages[i].rivals.map(pos =>
+            '<use href="#android" color="#ff737a" transform="translate(' + point(pos).join(' ') + ')"/>').join('');
+        edit(drafts[i],false);
+        labels();
+    }
+    function finish() {
+        running = false;
+        won = true;
+        best[level] = Math.max(best[level],stars(plan.count,stages[level].par));
+        try { localStorage.setItem(store,JSON.stringify(best)); } catch { /* Play continues in memory. */ }
+        tone = 'goal';
+        message = 'Goal!';
+        labels();
+    }
+    function tick() {
+        const cmd = plan.steps[cursor++];
+        trace(cmd.line);
+        state = advance(state,cmd);
+        draw(true);
+        message = 'Step {n}';
+        if (state.error) {
+            tone = 'error';
+            message = state.error;
+            running = false;
+            plan = null;
+        } else if (state.goal) {
+            running = false;
+            timer = setTimeout(finish,480);
+        } else if (cursor===plan.steps.length) {
+            message = 'Program ended. Add a shot or adjust your moves.';
+            running = false;
+            plan = null;
+        } else if (running) timer = setTimeout(tick,state.flight ? 680 : 520);
+        status();
+    }
+    let worker, session = 0, loading = false, runtime;
+    const workerURL = new URL('python-worker.mjs',document.currentScript.src);
+    async function unpack(name) {
+        const url = new URL('../vendor/python/' + name + '.bin',workerURL);
+        const response = await fetch(url,{signal:AbortSignal.timeout(30000)});
+        if (!response.ok) throw Error('Runtime unavailable');
+        const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer();
+    }
+    function ready() {
+        if (!runtime) runtime = Promise.all([
+            unpack('cpython').then(data=>WebAssembly.compile(data)), unpack('stdlib')
+        ]).catch(error=>{ runtime = null; throw error; });
+        return runtime;
+    }
+    function stopPython() {
+        session++;
+        worker?.terminate();
+        worker = null;
+        loading = false;
+    }
+    async function execute(single) {
+        reset();
+        const id = session;
+        loading = true;
+        message = 'Starting Python…';
+        status();
+        const complete = result => {
+            if (id!==session) return;
+            clearTimeout(timer);
+            stopPython();
+            get('output').textContent = result.output || '';
+            get('output').hidden = !result.output;
+            const compiled = result.error ? result : planMoves(program.value,result.actions);
+            if (compiled.error) {
+                trace(compiled.line);
+                message = compiled.error;
+                tone = 'error';
+                status();
+                return;
+            }
+            plan = compiled;
+            play(single);
+        };
+        try {
+            const [module,library] = await ready();
+            if (id!==session) return;
+            worker = new Worker(workerURL,{type:'module'});
+            worker.onmessage = event => complete(event.data);
+            worker.onerror = () => complete({error:'Could not load Python. Try again.',line:0});
+            timer = setTimeout(()=>complete({error:'Time limit reached. Check your loops.',line:0}),3000);
+            worker.postMessage({module,library,code:program.value,helpers:get('helpers').textContent});
+        } catch {
+            complete({error:'Could not load Python. Try again.',line:0});
+        }
+    }
+    function run(single=false) {
+        if (loading || (state.goal && !won)) return;
+        if (running) {
+            clearTimeout(timer);
+            running = false;
+            status();
+            return;
+        }
+        if (!plan || won) execute(single);
+        else play(single);
+    }
+    function play(single) {
+        if (!single && get('pitch').getBoundingClientRect().top < 0) {
+            get('pitch').scrollIntoView({block:'start',behavior:'instant'});
+        }
+        running = !single;
+        tick();
+    }
+    get('run').onclick = () => run();
+    get('step').onclick = () => run(true);
+    get('reset').onclick = reset;
+    get('resetCode').onclick = () => edit(stages[level].draft);
+    get('undo').onclick = () => edit(history[level].pop(),false);
+    get('clear').onclick = () => edit('');
+    get('next').onclick = () => {
+        select((level+1)%stages.length);
+        get('challenge').scrollIntoView({block:'nearest'});
+    };
+    program.addEventListener('input',()=>edit(program.value));
+    program.addEventListener('scroll',syncScroll);
+    program.addEventListener('keydown',event=>{
+        if (event.key==='Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            run();
+        }
+    });
+    select(0);
+    program.addEventListener('focus',()=>ready().catch(()=>{}),{once:true});
+    document.addEventListener('i18n:applied',labels);
 })();

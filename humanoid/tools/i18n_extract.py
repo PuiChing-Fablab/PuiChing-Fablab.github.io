@@ -42,13 +42,11 @@ ATTRS = {
 # technical tokens. Descending into these produced keys like "C++" and "劉冠華".
 SKIP_SUBTREE_CLASS = {
     "stat-value",      # live counters + ordinal suffixes
-    "pill-row",        # technology names: C++, ROS 2, YOLO …
     "roster-names",    # people's names
     "member-cn",       # Chinese names
     "member-lines",    # T1 / K1 tags
     "line-badge",      # T1 / K1
     "footer-social",   # icon-only links
-    "line-roster",     # squad name lists
 }
 SKIP_EXACT_TEXT = re.compile(r"^[\s\d.,:/&|+\-–—×]*$")   # pure numbers/punctuation
 
@@ -93,7 +91,8 @@ class Tokenizer(HTMLParser):
         self.tokens.append(("startend", tag, attrs, self.get_starttag_text()))
 
     def handle_endtag(self, tag):
-        self.tokens.append(("end", tag, None, f"</{tag}>"))
+        name = "linearGradient" if tag == "lineargradient" else tag
+        self.tokens.append(("end", tag, None, f"</{name}>"))
 
     def handle_data(self, data):
         self.tokens.append(("data", None, None, data))

@@ -3,8 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title data-i18n="8c8db541">Robot Decode — PCMS-HRG</title>
-        <meta name="description" content="Robot Decode — a robotics decoding mini-game from PCMS-HRG, the humanoid robot group of Pui Ching Middle School, Macau." data-i18n-content="b59c1efe">
+        <title data-i18n="af9d2717">Code Kick — PCMS-HRG</title>
+        <meta name="description" content="Program a K1 robot to score in five football challenges." data-i18n-content="e1bdeba5">
         <meta name="author" content="PCMS-HRG — Pui Ching Middle School (Macau) Humanoid Robot Group">
         <meta name="theme-color" content="#0a0e17">
         <link rel="canonical" href="https://puiching-fablab.github.io/humanoid/pages/game.html">
@@ -12,24 +12,23 @@
         <!-- Open Graph / social -->
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="PCMS-HRG">
-        <meta property="og:title" content="Robot Decode — PCMS-HRG" data-i18n-content="8c8db541">
-        <meta property="og:description" content="Robot Decode — a robotics decoding mini-game from PCMS-HRG, the humanoid robot group of Pui Ching Middle School, Macau." data-i18n-content="b59c1efe">
+        <meta property="og:title" content="Code Kick — PCMS-HRG" data-i18n-content="af9d2717">
+        <meta property="og:description" content="Program a K1 robot to score in five football challenges." data-i18n-content="e1bdeba5">
         <meta property="og:url" content="https://puiching-fablab.github.io/humanoid/pages/game.html">
         <meta property="og:image" content="https://puiching-fablab.github.io/humanoid/assets/img/brand/網站橫幅.png">
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Robot Decode — PCMS-HRG">
-        <meta name="twitter:description" content="Robot Decode — a robotics decoding mini-game from PCMS-HRG, the humanoid robot group of Pui Ching Middle School, Macau.">
+        <meta name="twitter:title" content="Code Kick — PCMS-HRG">
+        <meta name="twitter:description" content="Program a K1 robot to score in five football challenges.">
         <meta name="twitter:image" content="https://puiching-fablab.github.io/humanoid/assets/img/brand/網站橫幅.png">
 
         <link rel="icon" href="../assets/img/brand/PCMS-HRG_隊徽.png" type="image/png">
         <link rel="apple-touch-icon" href="../assets/img/brand/PCMS-HRG_隊徽.png">
 
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+        <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+        <link href="../assets/vendor/bootstrap/bootstrap-icons.min.css" rel="stylesheet">
         <link href="../assets/css/style.css" rel="stylesheet">
         <script>
         (function () {
@@ -47,290 +46,12 @@
             } catch (e) { /* Storage may be unavailable in private mode. */ }
         })();
         </script>
-        <style>
-            /* ---- GAME SPECIFIC STYLES ---- */
-            .game-container {
-                max-width: 700px;
-                margin: 0 auto;
-                text-align: center;
-            }
-            .game-title {
-                font-family: var(--font-tech);
-                font-size: 2.2rem;
-                font-weight: 900;
-                background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-                filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.4));
-                margin-bottom: 0.5rem;
-            }
-            .game-subtitle {
-                color: var(--text-secondary);
-                font-size: 1rem;
-                margin-bottom: 2rem;
-            }
-            .game-screen {
-                background: var(--bg-card);
-                border: 1px solid var(--border-color);
-                border-radius: 12px;
-                padding: 2rem;
-                position: relative;
-                overflow: hidden;
-                min-height: 350px;
-            }
-            .game-screen::before {
-                content: '';
-                position: absolute;
-                top: 0; left: 0; right: 0;
-                height: 3px;
-                background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-cyan));
-                background-size: 200% 100%;
-                animation: gradientShift 3s linear infinite;
-            }
-
-            .game-screen::before,
-            .game-screen .matrix-col { animation-play-state: paused; }
-            .game-screen.is-playing::before,
-            .game-screen.is-playing .matrix-col { animation-play-state: running; }
-            @media (prefers-reduced-motion: reduce) {
-                .game-screen::before, .matrix-col { animation: none !important; }
-                .matrix-rain { display: none; }
-            }
-
-            /* Matrix rain background */
-            .matrix-rain {
-                position: absolute;
-                inset: 0;
-                overflow: hidden;
-                opacity: 0.08;
-                pointer-events: none;
-                font-family: monospace;
-                font-size: 14px;
-                color: var(--neon-cyan);
-                line-height: 1.2;
-                z-index: 0;
-            }
-            .matrix-col {
-                position: absolute;
-                top: -100%;
-                animation: matrixFall linear infinite;
-                white-space: pre;
-            }
-            @keyframes matrixFall {
-                0% { top: -100%; }
-                100% { top: 100%; }
-            }
-
-            .game-content { position: relative; z-index: 1; }
-
-            /* Scrambled display */
-            .scramble-display {
-                font-family: 'Courier New', monospace;
-                font-size: 1.6rem;
-                font-weight: 700;
-                color: var(--neon-cyan);
-                background: rgba(0, 240, 255, 0.05);
-                border: 1px solid rgba(0, 240, 255, 0.2);
-                border-radius: 8px;
-                padding: 1rem;
-                margin: 1.5rem 0;
-                letter-spacing: 4px;
-                text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
-                min-height: 60px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: border-color 0.3s;
-            }
-            .scramble-display.correct {
-                border-color: #22c55e;
-                color: #22c55e;
-                text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
-            }
-            .scramble-display.wrong {
-                border-color: var(--neon-red);
-                color: var(--neon-red);
-                text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
-                animation: shake 0.4s ease-in-out;
-            }
-            @keyframes shake {
-                0%, 100% { transform: translateX(0); }
-                25% { transform: translateX(-8px); }
-                75% { transform: translateX(8px); }
-            }
-
-            /* Hint text */
-            .hint-text {
-                font-family: var(--font-tech);
-                font-size: 0.85rem;
-                color: var(--text-muted);
-                letter-spacing: 1px;
-                margin-bottom: 0.5rem;
-            }
-            .hint-word {
-                font-size: 1.1rem;
-                color: var(--neon-purple);
-                font-weight: 600;
-            }
-
-            /* Input */
-            .game-input {
-                background: var(--bg-secondary);
-                border: 2px solid var(--border-color);
-                border-radius: 8px;
-                color: var(--neon-cyan);
-                font-family: 'Courier New', monospace;
-                font-size: 1.3rem;
-                font-weight: 700;
-                letter-spacing: 3px;
-                text-align: center;
-                padding: 0.8rem;
-                width: 100%;
-                max-width: 400px;
-                outline: none;
-                transition: border-color 0.3s, box-shadow 0.3s;
-                text-transform: uppercase;
-            }
-            .game-input:focus {
-                border-color: var(--neon-cyan);
-                box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
-            }
-            .game-input::placeholder {
-                color: var(--text-muted);
-                letter-spacing: 1px;
-                font-size: 0.9rem;
-            }
-
-            /* Timer bar */
-            .timer-bar-container {
-                width: 100%;
-                height: 6px;
-                background: var(--bg-secondary);
-                border-radius: 3px;
-                margin: 1.5rem 0 1rem;
-                overflow: hidden;
-            }
-            .timer-bar {
-                height: 100%;
-                background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue));
-                border-radius: 3px;
-                transition: width 0.1s linear;
-                box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
-            }
-            .timer-bar.danger {
-                background: linear-gradient(90deg, var(--neon-red), #f97316);
-            }
-
-            /* Score display */
-            .game-stats {
-                display: flex;
-                justify-content: center;
-                gap: 2rem;
-                margin-bottom: 1.5rem;
-            }
-            .stat-item {
-                text-align: center;
-            }
-            .stat-value {
-                font-family: var(--font-tech);
-                font-size: 2rem;
-                font-weight: 800;
-                color: var(--neon-cyan);
-                text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
-                line-height: 1;
-            }
-            .stat-value.combo { color: var(--neon-purple); text-shadow: 0 0 10px rgba(168, 85, 247, 0.4); }
-            .stat-label-game {
-                font-family: var(--font-tech);
-                font-size: 0.65rem;
-                color: var(--text-muted);
-                text-transform: uppercase;
-                letter-spacing: 2px;
-                margin-top: 0.3rem;
-            }
-
-            /* Buttons */
-            .btn-game {
-                font-family: var(--font-tech);
-                font-size: 1rem;
-                font-weight: 700;
-                letter-spacing: 2px;
-                padding: 0.7rem 2rem;
-                border-radius: 8px;
-                border: 2px solid var(--neon-cyan);
-                background: rgba(0, 240, 255, 0.1);
-                color: var(--neon-cyan);
-                cursor: pointer;
-                transition: all 0.3s;
-                text-transform: uppercase;
-            }
-            .btn-game:hover {
-                background: var(--neon-cyan);
-                color: var(--bg-primary);
-                box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
-            }
-
-            /* Game over overlay */
-            .game-over {
-                display: none;
-                position: absolute;
-                inset: 0;
-                background: rgba(10, 14, 23, 0.95);
-                z-index: 10;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                border-radius: 12px;
-            }
-            .game-over.show { display: flex; }
-            .game-over-title {
-                font-family: var(--font-tech);
-                font-size: 1.8rem;
-                font-weight: 900;
-                color: var(--neon-red);
-                text-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
-                margin-bottom: 0.5rem;
-            }
-            .game-over-score {
-                font-family: var(--font-tech);
-                font-size: 3rem;
-                font-weight: 900;
-                color: var(--neon-cyan);
-                text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
-            }
-            .game-over-label {
-                font-size: 0.9rem;
-                color: var(--text-secondary);
-                margin-bottom: 1.5rem;
-            }
-            .game-over-high {
-                font-family: var(--font-tech);
-                font-size: 0.8rem;
-                color: var(--neon-purple);
-                letter-spacing: 1px;
-                margin-bottom: 1rem;
-            }
-
-            /* Level indicator */
-            .level-badge {
-                font-family: var(--font-tech);
-                font-size: 0.7rem;
-                font-weight: 700;
-                color: var(--bg-primary);
-                background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
-                border-radius: 20px;
-                padding: 0.2rem 0.8rem;
-                letter-spacing: 1.5px;
-                display: inline-block;
-                margin-bottom: 0.5rem;
-            }
-        </style>
         <link href="../assets/css/editorial.css" rel="stylesheet">
+        <link href="../assets/css/kick.css" rel="stylesheet">
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-SSS0BVTYRK"></script>
         <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SSS0BVTYRK');</script>
     </head>
-    <body>
+    <body class="page-game">
         <a class="skip-link" href="#page-main" data-i18n="be504f61">Skip to main content</a>
 
         <!-- Top Bar -->
@@ -358,89 +79,232 @@
         <!-- Primary Navigation -->
         <nav class="tab-nav" aria-label="Primary" data-i18n-aria-label="a9a96ec0">
             <div class="container">
-                <ul class="tab-list">
+                <ul class="tab-list" id="site-links">
                     <li><a href="home.html" class="tab-btn" data-i18n="cd56f8e3"><i class="bi bi-house-fill me-1"></i>Home</a></li>
                     <li><a href="about.html" class="tab-btn" data-i18n="c6ad7d1d"><i class="bi bi-info-circle-fill me-1"></i>About</a></li>
                     <li><a href="activities.html" class="tab-btn" data-i18n="0bff6f79"><i class="bi bi-calendar-event-fill me-1"></i>Activities</a></li>
                     <li><a href="achievements.html" class="tab-btn" data-i18n="6fe0150e"><i class="bi bi-trophy-fill me-1"></i>Achievements</a></li>
                     <li><a href="connect.html" class="tab-btn" data-i18n="b6f46901"><i class="bi bi-link-45deg me-1"></i>Connect</a></li>
                     <li><a href="https://puiching-fablab.github.io/index.html" class="tab-btn tab-btn-back" data-i18n="1aed3e28"><i class="bi bi-arrow-left me-1"></i>puiching-fablab</a></li>
-                    <li class="ms-auto"><a href="game.html" class="tab-btn active" aria-current="page" data-i18n="d368b28a"><i class="bi bi-robot me-1"></i>Robot Decode</a></li>
+                    <li class="ms-auto"><a href="game.html" class="tab-btn active" aria-current="page" data-i18n="c176a968"><i class="bi bi-robot me-1"></i>Code Kick</a></li>
                 </ul>
             </div>
         </nav>
 
         <main id="page-main">
             <div class="container page-content">
-                <div class="game-container">
-                    <h1 class="game-title" data-i18n="03a2342f">ROBOT DECODE</h1>
-                    <p class="game-subtitle" data-i18n="07773f06">Decode the scrambled robotics terms before time runs out. How far can you go?</p>
-
-                    <div class="game-screen" id="gameScreen">
-                        <!-- Matrix rain background -->
-                        <div class="matrix-rain" id="matrixRain" aria-hidden="true"></div>
-
-                        <div class="game-content">
-                            <!-- Stats -->
-                            <div class="game-stats">
-                                <div class="stat-item">
-                                    <div class="stat-value" id="scoreDisplay">0</div>
-                                    <div class="stat-label-game" data-i18n="489f4877">Score</div>
-                                </div>
-                                <div class="stat-item">
-                                    <div class="stat-value combo" id="comboDisplay">0x</div>
-                                    <div class="stat-label-game" data-i18n="dcae5862">Combo</div>
-                                </div>
-                                <div class="stat-item">
-                                    <div class="stat-value" id="levelDisplay">1</div>
-                                    <div class="stat-label-game" data-i18n="7c7f5d04">Level</div>
-                                </div>
-                            </div>
-
-                            <!-- Level badge -->
-                            <div class="level-badge" id="levelBadge" data-i18n-skip>LEVEL 1 — INITIATE</div>
-
-                            <!-- Timer -->
-                            <div class="timer-bar-container">
-                                <div class="timer-bar" id="timerBar" style="width: 100%"></div>
-                            </div>
-
-                            <!-- Hint -->
-                            <div class="hint-text" data-i18n="003a0148">DECODE THIS TERM:</div>
-
-                            <!-- Scrambled display -->
-                            <div class="scramble-display" id="scrambleDisplay" data-i18n-skip>PRESS START</div>
-
-                            <!-- Input -->
-                            <div class="mt-3">
-                                <input type="text" class="game-input" id="gameInput" aria-label="Your answer" autocapitalize="characters" spellcheck="false" placeholder="Type your answer..." autocomplete="off" disabled data-i18n-aria-label="3ae5ff6e" data-i18n-placeholder="9c26bfa0">
-                            </div>
-
-                            <!-- Start button -->
-                            <div class="mt-4">
-                                <button class="btn-game" id="startBtn" data-i18n="f4853ed9">
-                                    <i class="bi bi-play-fill me-1"></i> START DECODE
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Game Over Overlay -->
-                        <div class="game-over" id="gameOver" aria-hidden="true" inert>
-                            <div class="game-over-title" data-i18n="81a173b1">DECODE FAILED</div>
-                            <div class="game-over-score" id="finalScore">0</div>
-                            <div class="game-over-label" data-i18n="b076b8e1">Final Score</div>
-                            <div class="game-over-high" id="highScoreDisplay" data-i18n-skip>HIGH SCORE: 0</div>
-                            <button class="btn-game" id="restartBtn" data-i18n="20d2a91e">
-                                <i class="bi bi-arrow-clockwise me-1"></i> TRY AGAIN
-                            </button>
-                        </div>
+                <div class="kick-header">
+                    <div>
+                        <h1 data-i18n="d7488dd8">Code Kick</h1>
+                        <p data-i18n="e1bdeba5">Program a K1 robot to score in five football challenges.</p>
                     </div>
+                    <nav class="kick-levels" aria-label="Choose a challenge" id="levels" data-i18n-aria-label="1726e581"></nav>
                 </div>
+                <div class="kick-layout game-screen">
+                    <section class="match-panel" aria-labelledby="challenge">
+                        <div class="match-title">
+                            <h2 id="challenge"></h2>
+                            <span id="stars"></span>
+                        </div>
+                        <div id="objective"></div>
+                        <div class="arena">
+                            <svg viewBox="0 0 720 540" id="pitch" role="img" aria-labelledby="playDescription">
+                                <title id="playDescription"></title>
+                                <defs>
+                                    <linearGradient id="grass" x2="0" y2="1">
+                                        <stop stop-color="#126069"/><stop offset=".54" stop-color="#105655"/><stop offset="1" stop-color="#083843"/>
+                                    </linearGradient>
+                                    <linearGradient id="alloy" x2=".3" y2="1">
+                                        <stop stop-color="#ffffff"/><stop offset=".5" stop-color="#d7ebf7"/><stop offset="1" stop-color="#829ab0"/>
+                                    </linearGradient>
+                                    <pattern id="mow" width="136" height="68" patternUnits="userSpaceOnUse" x="54" y="32">
+                                        <rect width="68" height="68" fill="#b3ffcd" fill-opacity=".053"/>
+                                        <path d="M68 0H0V68H136V0H68V68" stroke="#c4fcef" stroke-opacity=".17" stroke-width="1.4" fill="none"/>
+                                        <path d="M31 34h6m-3-3v6m65-3h6m-3-3v6" stroke="#bbfff6" stroke-opacity=".28"/>
+                                    </pattern>
+                                    <pattern id="net" width="9" height="9" patternUnits="userSpaceOnUse">
+                                        <path d="M0 0H9V9H0Z" stroke="#ddfff1" stroke-width="1" fill="#142539" fill-opacity=".6"/>
+                                    </pattern>
+                                    <g id="android">
+                                        <ellipse cx="0" cy="6" rx="24" ry="25" fill="#021727" opacity=".48"/>
+                                        <g stroke="#0d192a" stroke-width="2.2">
+                                            <path d="M-16 10h12l1 15h-6l-1 4h-11v-6l5-4z M16 10H4l-1 15h6l1 4h11v-6l-5-4z" fill="#1f3043"/>
+                                            <path d="M-16 12v6l11 1v-7z M16 12v6L5 19v-7z" fill="url(#alloy)"/>
+                                            <path d="M-14-5l-9 2-4 13 4 5 5-2 4-9h28l4 9 5 2 4-5-4-13-9-2z" fill="#23344b"/>
+                                            <rect x="-26" y="-5" width="11" height="10" rx="4" fill="url(#alloy)"/>
+                                            <rect x="15" y="-5" width="11" height="10" rx="4" fill="url(#alloy)"/>
+                                            <path d="M-11-6h22l5 6-5 15h-22l-5-15z" fill="currentColor"/>
+                                            <rect x="-17" y="-28" width="34" height="26" rx="10" fill="url(#alloy)"/>
+                                            <rect x="-15" y="-22" width="30" height="17" rx="7" fill="#071625"/>
+                                        </g>
+                                        <path d="M-9-13h5m8 0h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                                        <path d="M-9-19h14" stroke="#f1fbff" stroke-opacity=".35" stroke-linecap="round"/>
+                                    </g>
+                                    <g id="football">
+                                        <circle cy="3" r="14" fill="#041922" opacity=".45"/>
+                                        <circle r="13" fill="url(#alloy)" stroke="#061521" stroke-width="1.6"/>
+                                        <path d="M0-6 6-2 4 5H-4L-6-2ZM-4-12H4L0-9ZM9-8 12 0 8-3ZM10 8 3 12 5 8ZM-10 8-3 12-5 8ZM-9-8-12 0-8-3Z" fill="#0b1830"/>
+                                    </g>
+                                </defs>
+                                <rect width="720" height="540" rx="18" fill="#081e30"/>
+                                <path d="M52 17H294M426 17H668M52 523H294M426 523H668" stroke="#4b7791" stroke-dasharray="3 6" stroke-width="6"/>
+                                <g fill="#98c0d5" font-size="13" text-anchor="middle" font-weight="700" letter-spacing="2" data-i18n-skip>
+                                    <text x="360" y="22">PCMS-HRG</text>
+                                    <text x="360" y="527">+X →</text>
+                                    <text x="28" y="176">↑</text><text x="28" y="193">+Y</text>
+                                </g>
+                                <rect x="54" y="32" width="612" height="476" fill="url(#grass)"/>
+                                <rect x="54" y="32" width="612" height="476" fill="url(#mow)"/>
+                                <g fill="none" stroke="#a1f8ee" stroke-width="2.4" opacity=".7">
+                                    <rect x="54" y="32" width="612" height="476"/>
+                                    <path d="M360 32V508M54 167H159V373H54M666 167H561V373H666M54 212H92V328H54M666 212H628V328H666"/>
+                                    <circle cx="360" cy="270" r="71"/>
+                                    <path d="M159 227Q205 270 159 313M561 227Q515 270 561 313M54 50Q72 50 72 32M648 32Q648 50 666 50M54 490Q72 490 72 508M648 508Q648 490 666 490"/>
+                                    <path d="M52 231H18V309H52" fill="url(#net)"/>
+                                </g>
+                                <g fill="#c0faff"><circle cx="360" cy="270" r="4"/><circle cx="122" cy="270" r="3"/><circle cx="598" cy="270" r="3"/></g>
+                                <path d="M665 231H699V309H665Z" fill="url(#net)" stroke="#ffdf76" stroke-width="4"/>
+                                <path d="M645 210l12 9-12 9m0 84 12 9-12 9" fill="none" stroke="#ffdf76" stroke-width="4"/>
+                                <path id="trail" fill="none" stroke="#9cfff3" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 9"/>
+                                <g id="defence"></g>
+                                <g id="mate" class="piece" color="#d0afff"><use href="#android"/><text class="shirt"></text><path class="facing" d="M27-7 37 0 27 7Z" fill="currentColor" stroke="#081e30"/></g>
+                                <g id="extra" class="piece" color="#ffbfea"><use href="#android"/><text class="shirt"></text><path class="facing" d="M27-7 37 0 27 7Z" fill="currentColor" stroke="#081e30"/></g>
+                                <g id="player" class="piece" color="#4dfbff">
+                                    <circle r="31" fill="#53e9fc" fill-opacity=".14" stroke="#6afaff" stroke-width="2"/>
+                                    <use href="#android"/><text class="shirt"></text>
+                                    <g id="direction"><path d="M34-9 47 0 34 9Z" fill="#79ffff" stroke="#004457" stroke-width="2"/></g>
+                                </g>
+                                <g id="ball" class="piece"><circle class="ball-ping" r="20" fill="none" stroke="#ffed91" stroke-width="2.6"/><use href="#football"/></g>
+                            </svg>
+                            <div class="goal-flare" hidden id="goalFx" aria-hidden="true"></div>
+                        </div>
+                        <div class="pitch-readout">
+                            <span id="position" dir="ltr"></span>
+                            <span data-i18n-skip>1 &#9633; = 0.1 m</span>
+                            <span id="target"></span>
+                        </div>
+                    </section>
+                    <section class="code-panel" aria-labelledby="programTitle">
+                        <div class="program-bar">
+                            <h2 id="programTitle"><i class="bi bi-code-slash" aria-hidden="true"></i><span data-i18n="9d68007b">Program</span></h2>
+                            <button type="button" id="resetCode"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span data-i18n="6c1d280e">Starter code</span></button>
+                        </div>
+                        <details class="python-source">
+                            <summary><span data-i18n="2cfea58e">Python helpers</span><code data-i18n-skip>move_for(…) · pass_ball() · robot.Shoot()</code></summary>
+                            <p data-i18n="d8a7198c">These functions run before your program. The simulated robot uses the course movement interface. Passing is a game extension.</p>
+                            <pre data-i18n-skip><code id="helpers">import math
+import sys
+import time
+from math import pi
+
+# The clock advances in the simulation, without waiting in real time.
+class Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def sleep(self, seconds):
+        if not 0 &lt;= seconds &lt;= 10:
+            raise ValueError(&quot;Expected 0 to 10 seconds&quot;)
+        self.now = round(self.now + seconds, 8)
+
+clock = Clock()
+time.monotonic = lambda: clock.now
+time.sleep = clock.sleep
+
+
+class PitchRobot:
+    def __init__(self):
+        self.actions = []
+        self.velocity = (0, 0, 0)
+        self.start = 0.0
+
+    def record(self, action, *args):
+        if len(self.actions) &gt;= 64:
+            raise ValueError(&quot;Use at most 64 steps.&quot;)
+        frame = sys._getframe(1)
+        while frame and frame.f_code.co_filename != &quot;striker.py&quot;:
+            frame = frame.f_back
+        line = frame.f_lineno if frame else 1
+        self.actions.append([line, action, *args])
+
+    def Move(self, vx, vy, vyaw):
+        if not all(math.isfinite(v) for v in (vx, vy, vyaw)):
+            raise ValueError(&quot;Expected finite velocities&quot;)
+        if any(self.velocity):
+            duration = round(time.monotonic() - self.start, 8)
+            self.record(&quot;move&quot;, *self.velocity, duration)
+        self.velocity = (vx, vy, vyaw)
+        self.start = time.monotonic()
+
+    def MoveCommand(self, vx, vy, vyaw):
+        if self.velocity != (vx, vy, vyaw):
+            self.Move(vx, vy, vyaw)
+
+    def Shoot(self):
+        self.record(&quot;shoot&quot;)
+
+
+robot = PitchRobot()
+
+
+def move_for(robot, vx, vy, vyaw, seconds):
+    if not 0 &lt; seconds &lt;= 10:
+        raise ValueError(&quot;Expected 0 &lt; seconds &lt;= 10&quot;)
+    try:
+        robot.Move(vx, vy, vyaw)
+        end = round(time.monotonic() + seconds, 8)
+        while time.monotonic() &lt; end:
+            robot.MoveCommand(vx, vy, vyaw)
+            time.sleep(min(0.1, end - time.monotonic()))
+    finally:
+        robot.Move(0.0, 0.0, 0.0)
+
+
+def pass_ball():
+    robot.record(&quot;pass_ball&quot;)</code></pre>
+                        </details>
+                        <div class="command-pad" id="commands"></div>
+                        <div class="code-window">
+                            <div class="code-tab"><span data-i18n-skip>● &nbsp; Python 3.14</span><button type="button" id="undo" data-i18n="39fc7212">Undo</button><button type="button" id="clear" data-i18n="719ea396">Clear</button></div>
+                            <div class="code-input">
+                                <pre id="numbers" aria-hidden="true"></pre>
+                                <textarea id="program" wrap="off" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-labelledby="programTitle" maxlength="2500" dir="ltr"></textarea>
+                            </div>
+                        </div>
+                        <div class="execution">
+                            <button type="button" id="run" class="kick-primary"><i class="bi bi-play-fill" aria-hidden="true"></i><span data-i18n="b1b39260">Run</span></button>
+                            <button type="button" id="step"><i class="bi bi-skip-end-fill" aria-hidden="true"></i><span data-i18n="dc416e10">Step</span></button>
+                            <button type="button" id="reset"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span data-i18n="44c57abd">Reset</span></button>
+                            <button type="button" id="next" hidden class="kick-primary"></button>
+                        </div>
+                        <div id="feedback" role="status" aria-live="polite"></div>
+                        <pre hidden id="output" aria-live="polite" data-i18n-skip></pre>
+                        <details id="tips"><summary data-i18n="78d76751">Show hint</summary><div id="tip"></div></details>
+                    </section>
+                </div>
+                <section class="kick-notes" aria-labelledby="controls">
+                    <h2 id="controls" class="section-title" data-i18n="4ec00394">How to play</h2>
+                    <p data-i18n="4597dec8">Tap commands or edit the program. Run plays the sequence and Step advances one cell or turn. Use fewer lines to earn more stars.</p>
+                    <ol>
+                        <li><code data-i18n-skip>move_for(robot, vx, vy, vyaw, seconds)</code>
+                            <div data-i18n="20e2cd34">Positive vx moves forward, positive vy moves left and positive vyaw turns left. Each call stops automatically. Use one axis at a time.</div>
+                            <a href="https://humanoid-robot-course.pcmsmo.com/lessons/05-velocity.html" target="_blank" rel="noopener" data-i18n="6ae44aa9">05 · Speed and stopping</a></li>
+                        <li><code data-i18n-skip>for i in range(2):</code>
+                            <div data-i18n="adf3e2ee">Indent the commands to repeat by four spaces. The pitch allows 64 steps. Your forward direction follows the arrow on the robot.</div>
+                            <a href="https://humanoid-robot-course.pcmsmo.com/lessons/16-simrobot.html" target="_blank" rel="noopener" data-i18n="df323892">28 · Robot coordinates</a></li>
+                        <li><code data-i18n-skip>pass_ball() &nbsp; robot.Shoot()</code>
+                            <div data-i18n="f545b06f">Face your teammate to pass. Shoot from the centre row towards the yellow goal. Red robots block both passes and shots.</div>
+                            <a href="https://humanoid-robot-course.pcmsmo.com/lessons/30-match-check.html" target="_blank" rel="noopener" data-i18n="6be78e2c">30 · Free kicks</a></li>
+                    </ol>
+                    <small data-i18n="fbb16979">CPython runs locally with a selection of standard modules. K1, the clock and the pitch are simulated. No hardware is connected.</small>
+                </section>
 
                 <!-- Glossary / Terminology Table -->
-                <div class="mt-5">
+                <div class="mt-5" id="glossary">
                     <h2 class="section-title" data-i18n="f11fe468">Robotics Glossary</h2>
-                    <p class="section-intro" data-i18n="21a4aa64">Learn the terms used in the game — essential vocabulary for humanoid robotics and RoboCup competition.</p>
+                    <p class="section-intro" data-i18n="d5d5b116">Explore the robotics terms behind the game.</p>
+                    <input type="search" class="glossary-search" aria-label="Search the glossary" placeholder="Search the glossary" hidden data-i18n-aria-label="b242742f" data-i18n-placeholder="b242742f">
+                    <p class="glossary-empty" role="status" hidden data-i18n="53eac09a">No matching terms.</p>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="glossary-table-wrap">
@@ -523,6 +387,7 @@
         <script src="../assets/js/interface.js" defer></script>
         <script src="../assets/js/animations.js" defer></script>
         <script src="../assets/js/site.js" defer></script>
+        <script src="../assets/js/pitch.js" defer></script>
         <script src="../assets/js/game.js" defer></script>
     </body>
 </html>

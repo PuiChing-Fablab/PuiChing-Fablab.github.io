@@ -24,12 +24,11 @@
         <link rel="icon" href="../assets/img/brand/PCMS-HRG_隊徽.png" type="image/png">
         <link rel="apple-touch-icon" href="../assets/img/brand/PCMS-HRG_隊徽.png">
 
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="../assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+        <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+        <link href="../assets/vendor/bootstrap/bootstrap-icons.min.css" rel="stylesheet">
         <link href="../assets/css/style.css" rel="stylesheet">
         <link href="../assets/css/editorial.css" rel="stylesheet">
         <script>
@@ -73,7 +72,7 @@
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-SSS0BVTYRK"></script>
         <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SSS0BVTYRK');</script>
     </head>
-    <body>
+    <body class="page-home">
         <a class="skip-link" href="#page-main" data-i18n="be504f61">Skip to main content</a>
 
         <!-- Top Bar -->
@@ -101,14 +100,14 @@
         <!-- Primary Navigation -->
         <nav class="tab-nav" aria-label="Primary" data-i18n-aria-label="a9a96ec0">
             <div class="container">
-                <ul class="tab-list">
+                <ul class="tab-list" id="site-links">
                     <li><a href="home.html" class="tab-btn active" aria-current="page" data-i18n="cd56f8e3"><i class="bi bi-house-fill me-1"></i>Home</a></li>
                     <li><a href="about.html" class="tab-btn" data-i18n="c6ad7d1d"><i class="bi bi-info-circle-fill me-1"></i>About</a></li>
                     <li><a href="activities.html" class="tab-btn" data-i18n="0bff6f79"><i class="bi bi-calendar-event-fill me-1"></i>Activities</a></li>
                     <li><a href="achievements.html" class="tab-btn" data-i18n="6fe0150e"><i class="bi bi-trophy-fill me-1"></i>Achievements</a></li>
                     <li><a href="connect.html" class="tab-btn" data-i18n="b6f46901"><i class="bi bi-link-45deg me-1"></i>Connect</a></li>
                     <li><a href="https://puiching-fablab.github.io/index.html" class="tab-btn tab-btn-back" data-i18n="1aed3e28"><i class="bi bi-arrow-left me-1"></i>puiching-fablab</a></li>
-                    <li class="ms-auto"><a href="game.html" class="tab-btn" data-i18n="d368b28a"><i class="bi bi-robot me-1"></i>Robot Decode</a></li>
+                    <li class="ms-auto"><a href="game.html" class="tab-btn" data-i18n="c176a968"><i class="bi bi-robot me-1"></i>Code Kick</a></li>
                 </ul>
             </div>
         </nav>
@@ -116,6 +115,21 @@
         <main id="page-main">
             <!-- ============ HERO ============ -->
             <section class="hero">
+                <svg class="pitch" viewBox="0 0 860 490" fill="none" aria-hidden="true" focusable="false">
+                    <g stroke="currentColor" stroke-width="1.5">
+                        <rect x="15" y="15" width="830" height="460" rx="3"/>
+                        <path d="M430 15v460M15 97h134v296H15M15 180h57v130H15M845 97H711v296h134M845 180h-57v130h57"/>
+                        <circle cx="430" cy="245" r="76"/>
+                        <path d="M149 182a76 76 0 0 1 0 126M711 182a76 76 0 0 0 0 126M15 36a21 21 0 0 0 21-21M15 454a21 21 0 0 1 21 21"/>
+                    </g>
+                    <path id="passing-route" pathLength="1" d="M70 313 276 413 413 326Q543 187 648 162L793 236"/>
+                    <use href="#passing-route" class="pitch-pass"/>
+                    <g stroke="currentColor" stroke-width="3" fill="#102343">
+                        <circle cx="70" cy="313" r="8"/><circle cx="276" cy="413" r="8"/>
+                        <circle cx="413" cy="326" r="8"/><circle cx="648" cy="162" r="8"/>
+                        <path d="m166 246 16 16m0-16-16 16m128-97 16 16m0-16-16 16m168 237 16 16m0-16-16 16"/>
+                    </g>
+                </svg>
                 <div class="hero-media" data-hero-carousel aria-label="Team photographs" data-i18n-aria-label="bf0e4500">
                     <div class="hero-slide is-active" aria-hidden="false"><img src="../assets/img/brand/網站橫幅.png" alt="PCMS-HRG students, coaches and robot" class="hero-bg" fetchpriority="high" width="1778" height="741" data-i18n-alt="7ed89960"></div>
                     <div class="hero-slide hero-slide--wide" style="--slide-position: 50% 40%" aria-hidden="true"><img src="../assets/img/brand/hero-01-unboxing.jpg" alt="Team photo after unboxing the first robots" class="hero-bg" loading="lazy" decoding="async" width="1800" height="473" data-i18n-alt="0c77a98d"></div>
@@ -126,6 +140,7 @@
                     <div class="hero-slide" style="--slide-position: 50% 77%" aria-hidden="true"><img src="../assets/img/brand/hero-06-world-games.jpg" alt="The school delegation at the World Humanoid Robot Games" class="hero-bg" loading="lazy" decoding="async" width="1600" height="1199" data-i18n-alt="ab22b618"></div>
                     <div class="hero-slide" style="--slide-position: 50% 77%" aria-hidden="true"><img src="../assets/img/brand/hero-07-gdte.jpg?v=54162889bccf" alt="PCMS-HRG after the GDTE competition" class="hero-bg" loading="lazy" decoding="async" width="3907" height="2604" data-i18n-alt="37fe2e63"></div>
                     <div class="hero-slide" style="--slide-position: 50% 83%" aria-hidden="true"><img src="../assets/img/brand/hero-08-aie.jpg" srcset="../assets/img/brand/hero-08-aie.webp 1920w, ../assets/img/brand/hero-08-aie.jpg 4390w" sizes="100vw" alt="All eight teams on the AIE pitch in Macau" class="hero-bg" loading="lazy" decoding="async" width="4390" height="3293" data-i18n-alt="edfa483a"></div>
+                    <div class="hero-caption" aria-hidden="true" data-i18n-skip></div>
                     <div class="hero-slideshow-nav" role="group" aria-label="Choose a team photograph" data-i18n-aria-label="07b121ae">
                         <button type="button" class="hero-slide-prev" aria-label="Previous photograph" data-i18n-aria-label="1db1acd1"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
                         <span class="hero-slide-count" aria-live="off" data-i18n-skip>01 / 09</span>
@@ -241,6 +256,7 @@
                             <div class="activity-loop__track">
                                 <div class="activity-loop__group" role="list">
                                     <a class="activity-slide is-gold" href="activities.html#act-aie" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-12-aie/thumb/kick-off.webp" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="a7dfcc87">1st &amp; 2nd</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="50f9c8d9">3–5 December 2026</time>
@@ -251,6 +267,7 @@
                                     </a>
 
                                     <a class="activity-slide is-training" href="activities.html#act-booster-base" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-12-booster-base/thumb/unveiling.webp" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="aaf87fe5">Education</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="fdef32b1">3 December 2026</time>
@@ -261,6 +278,7 @@
                                     </a>
 
                                     <a class="activity-slide is-gold" href="activities.html#act-rcap-moi" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-11-rcap-moi/thumb/soccer.webp" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="2b04e585">8 awards</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="ada93efe">27–29 November 2026</time>
@@ -271,6 +289,7 @@
                                     </a>
 
                                     <a class="activity-slide is-podium" href="activities.html#act-gdte" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-09-gdte/gdte-highlights-poster.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="8552a955">2nd &amp; 3rd</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="c924971d">23–25 September 2026</time>
@@ -281,6 +300,7 @@
                                     </a>
 
                                     <a class="activity-slide is-world" href="activities.html#act-whrg" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-08-whrg/202608_世界人形機器人運動會_學生備賽.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge" data-i18n="55d0b1f1">Top 8</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="cd7f330b">22&ndash;26 August 2026</time>
@@ -291,6 +311,7 @@
                                     </a>
 
                                     <a class="activity-slide is-gold" href="activities.html#act-rcap" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-08-rcap/202608_RCAP北京大師賽_頒獎典禮.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge" data-i18n="e1b8f472">1st Place</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="95363b6d">20&ndash;23 August 2026</time>
@@ -301,6 +322,7 @@
                                     </a>
 
                                     <a class="activity-slide is-qualified" href="activities.html#act-booster-champion" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-07-booster-champion/202607_Booster冠軍之夜_證書.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="4f12dc10">Qualified</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="02c9f014">8&ndash;26 July 2026</time>
@@ -311,6 +333,7 @@
                                     </a>
 
                                     <a class="activity-slide is-robocup" href="activities.html#act-robocup" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-07-robocup/202607_RoboCup_場邊賽前調試.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge" data-i18n="2e550764">5th World</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="fafb5f82">1&ndash;5 July 2026</time>
@@ -321,6 +344,7 @@
                                     </a>
 
                                     <a class="activity-slide is-status is-invited" href="activities.html#act-marathon" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-04-marathon-race/202604_人形機器人馬拉松_賽道奔跑.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="53469df1">Invited</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="e3b201f9">19 April 2026</time>
@@ -331,6 +355,7 @@
                                     </a>
 
                                     <a class="activity-slide is-status is-test" href="activities.html#act-marathon-test" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-04-marathon-test/202604_馬拉松測試賽_夜間測試.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="c2c0c436">Test event</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="055fed65">11&ndash;12 April 2026</time>
@@ -341,6 +366,7 @@
                                     </a>
 
                                     <a class="activity-slide is-status is-invited" href="activities.html#act-beijing-soccer" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-04-beijing-soccer/202604_中學生足球賽_比賽現場.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="53469df1">Invited</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="770e18f1">7&ndash;12 April 2026</time>
@@ -351,6 +377,7 @@
                                     </a>
 
                                     <a class="activity-slide is-outreach" href="activities.html#act-newyear" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-02-cny-performance/202602_新年表演.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="56491776">Outreach</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="c2ebaba7">February 2026</time>
@@ -361,6 +388,7 @@
                                     </a>
 
                                     <a class="activity-slide is-training" href="activities.html#act-beijing-camp" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-02-beijing-camp/202602_北京培訓_上課_1.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="b6fe7f5e">Training</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="c2ebaba7">February 2026</time>
@@ -371,6 +399,7 @@
                                     </a>
 
                                     <a class="activity-slide is-training" href="activities.html#act-training" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2026-01-training/202601_課堂記錄.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="b6fe7f5e">Training</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="46c6ed8d">January 2026</time>
@@ -381,6 +410,7 @@
                                     </a>
 
                                     <a class="activity-slide is-outreach" href="activities.html#act-school" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2025-12-primary-school/202512_小學早操表演_動作講解.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="56491776">Outreach</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="e5c6b6e6">December 2025</time>
@@ -391,6 +421,7 @@
                                     </a>
 
                                     <a class="activity-slide is-training" href="activities.html#act-unboxing" role="listitem">
+                                        <img class="activity-slide__photo" src="../assets/img/events/2025-11-unboxing/202511_開箱.jpg" width="480" height="270" alt="" loading="lazy" decoding="async">
                                         <div class="activity-result-badge is-status" data-i18n="b6fe7f5e">Training</div>
                                         <div class="activity-slide__copy">
                                             <time class="activity-slide__date" data-i18n="07c9a056">November 2025</time>

@@ -1,120 +1,111 @@
-const { test } = require('node:test');
+const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const {gunzipSync} = require('node:zlib');
+const {stages,commands,start,advance,planMoves,stars} = require('../assets/js/pitch.js');
 
-// A controlled clock reproduces input/Enter and timeout races without waiting
-// for a real round or exposing the game's private state in production.
-function game({ storageThrows = false } = {}) {
-    let now = 0, nextId = 0, language = 'en';
-    const jobs = new Map(), elements = new Map(), documentEvents = {};
-    function element(id) {
-        if (!elements.has(id)) {
-            const classes = new Set(), events = {};
-            elements.set(id, {
-                textContent: '', value: '', disabled: false, style: {}, attributes: {},
-                classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
-                setAttribute(k, v) { this.attributes[k] = v; },
-                addEventListener(k, fn) { events[k] = fn; },
-                fire(k, event = {}) { events[k]?.(event); },
-                focus() {}, appendChild() {}
-            });
-        }
-        return elements.get(id);
-    }
-    function schedule(fn, delay, interval) {
-        const id = ++nextId;
-        jobs.set(id, { fn, at: now + delay, interval });
-        return id;
-    }
-    const context = {
-        document: {
-            getElementById: element, querySelector: element, createElement: element,
-            addEventListener(k, fn) { documentEvents[k] = fn; }
-        },
-        window: {
-            matchMedia: () => ({ matches: true }),
-            PCMSI18n: { text: (s, values = {}) => (language === 'zh' ? '中：' : '') + s.replace(/\{(\w+)\}/g, (_, k) => values[k]) }
-        },
-        localStorage: {
-            getItem() { if (storageThrows) throw Error('unavailable'); return '0'; },
-            setItem() { if (storageThrows) throw Error('unavailable'); }
-        },
-        performance: { now: () => now },
-        Math: Object.assign(Object.create(Math), { random: () => 0 }),
-        setTimeout: (fn, delay) => schedule(fn, delay, 0),
-        setInterval: (fn, delay) => schedule(fn, delay, delay),
-        clearTimeout: id => jobs.delete(id), clearInterval: id => jobs.delete(id)
-    };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/game.js'), 'utf8'), context);
-    return {
-        element,
-        start: () => element('startBtn').fire('click'),
-        answer() { element('gameInput').value = 'ROBOT'; element('gameInput').fire('input'); },
-        advance(ms) {
-            const target = now + ms;
-            while (true) {
-                const next = [...jobs].filter(([, j]) => j.at <= target).sort((a, b) => a[1].at - b[1].at)[0];
-                if (!next) break;
-                const [id, job] = next;
-                now = job.at;
-                if (job.interval) job.at += job.interval; else jobs.delete(id);
-                job.fn();
-            }
-            now = target;
-        },
-        elapseWithoutCallbacks(ms) { now += ms; },
-        translate() { language = 'zh'; documentEvents['i18n:applied'](); }
-    };
+const read = name=>readFileSync(join(__dirname,'..',name));
+const load = name=>gunzipSync(read('assets/vendor/python/'+name+'.bin'));
+const library = load('stdlib');
+const runtime = WebAssembly.compile(load('cpython'));
+const helpers = read('pages/game.html').toString().split('id="helpers">')[1].split('</code>')[0]
+    .replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&amp;','&');
+const [forward,left,right,turnL,turnR,pass,shoot] = commands.map(([source])=>source);
+const walk = seconds => forward.replace(', 1)',', '+seconds+')');
+async function run(code) {
+    const {execute} = await import('../assets/js/python-runtime.mjs');
+    return execute(await runtime,library,helpers,code);
 }
-
-test('input plus repeated Enter credits one answer only', () => {
-    const g = game(); g.start(); g.answer();
-    const score = g.element('scoreDisplay').textContent;
-    for (let i = 0; i < 5; i++) g.element('gameInput').fire('keydown', { key: 'Enter' });
-    assert.equal(g.element('scoreDisplay').textContent, score);
-    assert.equal(g.element('comboDisplay').textContent, '1x');
-    g.advance(400); g.answer();
-    assert.equal(g.element('comboDisplay').textContent, '2x');
+async function play(i,...lines) {
+    const code = lines.join('\n');
+    const result = await run(code);
+    assert.ok(!result.error,result.error);
+    const plan = planMoves(code,result.actions);
+    assert.ok(!plan.error,plan.error);
+    let state = start(stages[i]);
+    for (const step of plan.steps) {
+        state = advance(state,step);
+        if (state.error || state.goal) break;
+    }
+    return state;
+}
+const solutions = [
+    [walk(2),turnR,shoot],
+    [forward,left,walk(4),right,shoot],
+    ['for i in range(3):','    '+walk(2),'    '+left,shoot],
+    [walk(2),turnR,pass,walk(2),left,shoot],
+    [walk(2),turnL,pass,pass,left,walk(2),turnL,shoot]
+];
+stages.forEach(({name,par},i)=>{
+    test(name + ' can be solved in CPython for three stars',async()=>{
+        const snapshot = JSON.stringify(stages[i]);
+        const state = await play(i,...solutions[i]);
+        assert.ok(state.goal,state.error);
+        assert.deepEqual(state.ball,[5,0]);
+        assert.equal(stars(solutions[i].length,par),3);
+        assert.equal(JSON.stringify(stages[i]),snapshot);
+    });
 });
-
-test('correct answer just before timeout survives the feedback delay', () => {
-    const g = game(); g.start(); g.advance(7999); g.answer(); g.advance(401);
-    assert.equal(g.element('gameOver').classList.contains('show'), false);
-    assert.equal(g.element('gameInput').disabled, false);
-    assert.equal(g.element('comboDisplay').textContent, '1x');
+test('actual Python imports, variables, functions, loops, branches and UTF-8 output',async()=>{
+    const source = [
+        'import math', 'def run_up(distance):', '    for i in range(distance):',
+        '        '+forward,'run_up(2)', 'if math.sqrt(4) == 2:', '    '+turnR, 'print("入球", 2**3)',shoot
+    ].join('\n');
+    const result = await run(source);
+    assert.equal(result.output,'入球 8');
+    const plan = planMoves(source,result.actions);
+    assert.deepEqual(plan.steps.map(s=>s.line),[4,4,7,9]);
+    assert.equal(plan.count,9);
+    assert.ok((await play(0,source)).goal);
+    assert.equal(stars(5,3),2);
+    assert.equal(stars(6,3),1);
 });
-
-test('expired answer cannot score before the next timer callback', () => {
-    const g = game(); g.start(); g.elapseWithoutCallbacks(8001); g.answer();
-    assert.equal(g.element('scoreDisplay').textContent, 0);
-    assert.equal(g.element('gameInput').disabled, true);
-    g.advance(600);
-    assert.equal(g.element('gameOver').classList.contains('show'), true);
-    assert.equal(g.element('gameOver').inert, false);
+test('the movement helper sends velocity, repeated commands and a final stop',async()=>{
+    const {output,actions} = await run([
+        'class Spy(PitchRobot):','    def Move(self, *v):','        print("move", *v)',
+        '        super().Move(*v)','    def MoveCommand(self, *v):','        print("repeat")',
+        'move_for(Spy(), 0.1, 0, 0, 0.3)'
+    ].join('\n'));
+    assert.equal(output,'move 0.1 0 0\nrepeat\nrepeat\nrepeat\nmove 0.0 0.0 0.0');
+    assert.deepEqual(actions,[]);
+    const res = await run('robot.Move(0.1, 0, 0)\ntime.sleep(2)\nrobot.Move(0,0,0)');
+    assert.deepEqual(res.actions,[[3,'move',0.1,0,0,2]]);
 });
-
-test('restart cancels the previous game-over callback and round timers', () => {
-    const g = game(); g.start(); g.advance(8000); g.start(); g.advance(601);
-    assert.equal(g.element('gameOver').classList.contains('show'), false);
-    assert.equal(g.element('gameOver').inert, true);
-    assert.equal(g.element('gameInput').disabled, false);
-    g.advance(7399);
-    assert.equal(g.element('gameInput').disabled, true);
+test('body axes, rotation and negative velocity',async()=>{
+    assert.deepEqual((await play(0,left)).bot,[-3,-2,1]);
+    assert.deepEqual((await play(0,turnR,forward.replace('0.1','-0.1'))).bot,[-3,-2,0]);
+    assert.deepEqual((await play(0,turnR,turnR,turnR,turnR)).bot,stages[0].start);
 });
-
-test('language changes preserve the live answer and score', () => {
-    const g = game(); g.start(); g.advance(60); g.answer();
-    const score = g.element('scoreDisplay').textContent;
-    g.translate();
-    assert.match(g.element('levelBadge').textContent, /^中：/);
-    assert.equal(g.element('scrambleDisplay').textContent, 'ROBOT');
-    assert.equal(g.element('scoreDisplay').textContent, score);
+test('Python errors, limited output, storage isolation and motion budget',async()=>{
+    assert.match((await run('if True print(3)')).error,/SyntaxError/);
+    assert.equal((await run('# test\n1/0')).line,2);
+    assert.match((await run('open("test","w")')).error,/Error/);
+    assert.equal((await run('print("x"*6500)')).output.length,4096);
+    assert.match((await run('for i in range(65):\n    robot.Shoot()')).error,/64/);
+    const {actions} = await run('for i in range(9):\n    '+walk(10));
+    assert.equal(planMoves('',actions).line,2);
+    assert.ok(planMoves('',[[1,'move',.1,.1,0,1]]).error);
+    assert.ok(planMoves('',[[1,'move',0,0,1,1]]).error);
+    assert.ok(planMoves('',[[1,'move',.04,0,0,1]]).error);
 });
-
-test('unavailable storage still allows play and a completed game', () => {
-    const g = game({ storageThrows: true }); g.start(); g.answer(); g.advance(9000);
-    assert.equal(g.element('gameOver').classList.contains('show'), true);
-    assert.ok(g.element('finalScore').textContent > 0);
+test('possession, collisions, interceptions, pitch edges and aim',async()=>{
+    assert.match((await play(0,shoot)).error,/ball/);
+    assert.match((await play(1,walk(4))).error,/Robot/);
+    assert.match((await play(1,forward,shoot)).error,/Intercepted/);
+    assert.match((await play(1,left,left,left,left)).error,/Outside/);
+    assert.match((await play(0,walk(2),shoot)).error,/Aim/);
+    assert.match((await play(0,walk(2),pass)).error,/No teammate/);
+});
+test('free kick and final require distinct receivers',async()=>{
+    assert.match((await play(3,walk(2),shoot)).error,/Pass/);
+    assert.match((await play(3,walk(2),pass)).error,/Intercepted/);
+    assert.match((await play(3,walk(2),turnL,pass)).error,/Face/);
+    const state = await play(3,walk(2),turnR,pass);
+    assert.ok(state.held && state.numbers.bot===7);
+    assert.deepEqual(state.bot,stages[3].mate);
+    assert.deepEqual(state.flight,[-2,-1]);
+    assert.equal((await play(3,walk(2),turnR,pass,forward)).flight,null);
+    assert.match((await play(4,walk(2),turnL,pass,shoot)).error,/three/);
+    assert.deepEqual((await play(4,...solutions[4])).touches,[9,7,8]);
 });
