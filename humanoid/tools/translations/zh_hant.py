@@ -8,6 +8,8 @@ TEMPLATES = {
 }
 
 T = {
+    "Drag to rotate": "拖曳旋轉",
+    "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG 成員姓名球。拖曳或使用方向鍵旋轉。",
     # ---------- navigation & chrome ----------
     "Home": "首頁",
     "About": "關於我們",

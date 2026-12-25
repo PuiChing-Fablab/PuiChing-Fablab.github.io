@@ -133,9 +133,6 @@
                     });
                     node.replaceWith(fragment);
                 });
-                characters.forEach(function (character, index) {
-                    character.style.setProperty('--ink-delay', (-index / characters.length * 4).toFixed(3) + 's');
-                });
                 // Highlight one character at a time without hiding the heading.
                 title.replaceChildren(visual);
                 title.classList.add('title-type');
@@ -224,6 +221,8 @@
             var frame = 0;
             var point;
             function reset() {
+                if (!frame && !point) return;
+                point = null;
                 cancelAnimationFrame(frame);
                 frame = 0;
                 el.classList.remove('has-pointer-motion');
@@ -255,127 +254,358 @@
         });
     }
 
-    function initHeroNetwork() {
-        var hero = document.querySelector('.hero');
-        if (!hero || !('IntersectionObserver' in window) || !('ResizeObserver' in window)) return;
-        var canvas = document.createElement('canvas');
-        var context = canvas.getContext('2d');
-        if (!context) return;
-        canvas.className = 'hero-network';
-        canvas.setAttribute('aria-hidden', 'true');
-        hero.appendChild(canvas);
-
-        var width = 0, height = 0, frame = 0, previous = 0, elapsed = 0;
-        var visible = false, suspended = false, pointer = null;
-        var nodes = [];
-
-        function render() {
-            context.clearRect(0, 0, width, height);
-            var time = elapsed / 1000;
-            // Asymmetric angular paths carry light across the lower image.
-            var paths = [
-                [[0.3, 0.96], [0.55, 0.96], [0.72, 0.65], [1.08, 0.65]],
-                [[0.62, 1.04], [0.78, 0.76], [0.94, 0.76], [1.08, 0.48]],
-                [[0.48, 0.91], [0.68, 0.91], [0.84, 0.60], [1.04, 0.60]]
-            ];
-            paths.forEach(function (path, i) {
-                var points = path.map(function (p) { return { x: p[0] * width, y: p[1] * height }; });
-                var color = i === 1 ? '185,120,255' : '92,233,255';
-                context.beginPath();
-                points.forEach(function (p, j) { if (j) context.lineTo(p.x, p.y); else context.moveTo(p.x, p.y); });
-                context.lineWidth = 0.8;
-                context.strokeStyle = 'rgba(' + color + ',.17)';
-                context.stroke();
-                var progress = (time * 0.16 + i * 0.92) % (points.length - 1);
-                var segment = Math.floor(progress), amount = progress - segment;
-                var from = points[segment], to = points[segment + 1];
-                var x = from.x + (to.x - from.x) * amount;
-                var y = from.y + (to.y - from.y) * amount;
-                context.save();
-                context.strokeStyle = 'rgba(' + color + ',.9)';
-                context.shadowColor = context.strokeStyle;
-                context.shadowBlur = 12;
-                context.lineWidth = 2;
-                context.beginPath();
-                context.moveTo(x - (to.x - from.x) * 0.1, y - (to.y - from.y) * 0.1);
-                context.lineTo(x, y);
-                context.stroke();
-                context.fillStyle = '#e1faff';
-                context.fillRect(x - 1.5, y - 1.5, 3, 3);
-                context.restore();
+    // A Fibonacci sphere distributes names evenly for any roster size. The same
+    // projection drives the latitude lines, so dragging never detaches the labels.
+    function initOrbit() {
+        var stage = document.querySelector('.team-orbit');
+        var roster = window.HRGRoster;
+        if (!stage || !roster || !roster.length) return;
+        var canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var names = stage.querySelector('.orbit-names');
+        var badge = stage.querySelector('.orbit-emblem');
+        var width, height, radius, frame = 0, last = 0, visible = false;
+        var yaw = .45, pitch = -.18, vx = 0, vy = 0, drag = null, hover = false;
+        var people = roster.map(function (pair, i) {
+            var el = document.createElement('span');
+            el.className = 'orbit-name';
+            ['en','zh-Hant'].forEach(function (lang,index) {
+                var label = document.createElement('span');
+                label.lang = lang;
+                label.textContent = pair[index];
+                el.appendChild(label);
             });
-            nodes.forEach(function (node, i) {
-                var x = node.x * width + Math.sin(time * 0.35 + node.phase) * 20;
-                var y = (0.45 + node.y * 0.5) * height + Math.cos(time * 0.28 + node.phase) * 14;
-                var near = pointer && Math.hypot(x - pointer.x, y - pointer.y) < 150;
-                context.fillStyle = near ? '#e2b2ff' : 'rgba(136,224,255,.55)';
-                context.beginPath();
-                context.arc(x, y, near ? 2.8 : 1.2, 0, Math.PI * 2);
-                context.fill();
-            });
-        }
-
-        function canRun() { return visible && !suspended && !document.hidden && motionEnabled(); }
-        function tick(now) {
-            frame = 0;
-            if (!canRun()) return;
-            if (!previous || now - previous >= 32) {
-                elapsed += previous ? Math.min(now - previous, 80) : 0;
-                previous = now;
-                render();
+            names.appendChild(el);
+            var y = (2*i+1)/roster.length - 1;
+            return {el:el, a:i*2.399963, y:y, r:Math.sqrt(1-y*y)};
+        });
+        function draw() {
+            if (!width || !height) return;
+            var cs = Math.cos(pitch), sn = Math.sin(pitch);
+            var cx = width/2, cy = height/2;
+            ctx.clearRect(0,0,width,height);
+            ctx.save();
+            ctx.translate(cx,cy);
+            ctx.scale(radius,radius);
+            // Parallel projection keeps the wireframe circular at every angle.
+            ctx.lineWidth = .8/radius;
+            var glow = ctx.createLinearGradient(-1,-1,1,1);
+            glow.addColorStop(0,'#57ffff');
+            glow.addColorStop(.52,'#74afff');
+            glow.addColorStop(1,'#dd80ff');
+            ctx.strokeStyle = glow;
+            ctx.globalAlpha = .56;
+            ctx.beginPath();
+            ctx.arc(0,0,1,0,Math.PI*2);
+            ctx.stroke();
+            ctx.globalAlpha = .24;
+            ctx.beginPath();
+            for (var i=-3;i<=3;i++) {
+                var lat = Math.PI*i/8;
+                ctx.moveTo(Math.cos(lat),Math.sin(lat)*cs);
+                ctx.ellipse(0,Math.sin(lat)*cs,Math.cos(lat),Math.abs(Math.cos(lat)*sn),0,0,Math.PI*2);
             }
-            frame = requestAnimationFrame(tick);
+            ctx.stroke();
+            ctx.globalAlpha = .32;
+            ctx.setLineDash([1.4/radius,5/radius]);
+            ctx.beginPath();
+            for (var j=0;j<8;j++) {
+                var a = yaw+Math.PI*j/8;
+                var dx = Math.sin(a), dy = Math.cos(a)*sn;
+                for (var k=0;k<=52;k++) {
+                    var t = Math.PI*k/26;
+                    var x = dx*Math.cos(t), y = cs*Math.sin(t)+dy*Math.cos(t);
+                    if (k===0) ctx.moveTo(x,y);
+                    else ctx.lineTo(x,y);
+                }
+            }
+            ctx.stroke();
+            ctx.fillStyle = glow;
+            for (var dot=0;dot<125;dot++) {
+                var latY=dot/62-1, r=Math.sqrt(1-latY*latY);
+                var longitude=dot*2.399963+yaw;
+                var depth=r*Math.cos(longitude);
+                ctx.globalAlpha=.5+.35*(depth*cs-latY*sn);
+                ctx.beginPath();
+                ctx.arc(r*Math.sin(longitude),latY*cs+depth*sn,(dot%5===0 ? 1.7 : .9)/radius,0,Math.PI*2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Project each label to its surface point, then relax intersecting
+            // bounds. Near-side names move less and the emblem stays fixed.
+            var labels = [{x:0, cy:0, hw:width*.19, hh:width*.08, weight:0}];
+            people.forEach(function (person) {
+                var a = person.a+yaw, z = person.r*Math.cos(a);
+                person.z = z*cs-person.y*sn;
+                person.scale = .87 + person.z*.18;
+                person.weight = 1-person.z*.57;
+                person.hw = person.w*person.scale/2 + (width<360 ? 1.5 : 3);
+                person.hh = person.h*person.scale/2 + (width<360 ? 1 : 2);
+                var targetX = radius*person.r*Math.sin(a);
+                var targetY = radius*(person.y*cs+z*sn);
+                // Keep neighbours on the same side of each other during slow rotation.
+                var ease = person.x===undefined || drag || !motionEnabled() ? 1 : .32;
+                person.x = ease===1 ? targetX : person.x+(targetX-person.x)*ease;
+                person.cy = ease===1 ? targetY : person.cy+(targetY-person.cy)*ease;
+                labels.push(person);
+            });
+            for (var pass=0;pass<18;pass++) {
+                var touching = false;
+                for (var u=1;u<labels.length;u++) {
+                    var item=labels[u];
+                    for (var v=0;v<u;v++) {
+                        var other=labels[v];
+                        var hx=item.x-other.x, hy=item.cy-other.cy;
+                        var px=item.hw+other.hw-Math.abs(hx), py=item.hh+other.hh-Math.abs(hy);
+                        if (px<.15 || py<.15) continue;
+                        touching = true;
+                        var part=item.weight/(item.weight+other.weight);
+                        var atSide = Math.abs(item.x)+item.hw>=cx-1;
+                        var atPole = Math.abs(item.cy)+item.hh>=cy-1;
+                        if ((px<py*1.25 && !atSide) || (atPole && px<item.hw)) {
+                            var shiftX=(hx<0 ? -px : px);
+                            item.x+=shiftX*part;
+                            other.x-=shiftX*(1-part);
+                        } else {
+                            var shiftY=(hy<0 ? -py : py);
+                            item.cy+=shiftY*part;
+                            other.cy-=shiftY*(1-part);
+                        }
+                    }
+                }
+                people.forEach(function (p) {
+                    p.x=Math.max(p.hw-cx,Math.min(cx-p.hw,p.x));
+                    p.cy=Math.max(p.hh-cy,Math.min(cy-p.hh,p.cy));
+                });
+                if (!touching) break;
+            }
+            // A dense cluster can get pinned between the badge and the rim.
+            // Move the last label to the closest open space in that case.
+            function fits(p, x, y, index) {
+                if (Math.abs(x)+p.hw>cx || Math.abs(y)+p.hh>cy) return false;
+                for (var j=0;j<=index;j++) {
+                    var b=labels[j];
+                    if (Math.abs(x-b.x)<p.hw+b.hw-1 && Math.abs(y-b.cy)<p.hh+b.hh-1) return false;
+                }
+                return true;
+            }
+            people.forEach(function (p,index) {
+                if (!fits(p,p.x,p.cy,index)) {
+                    findSpace: for (var r=2;r<radius*2;r+=3) {
+                        for (var j=0;j<16;j++) {
+                            var x=p.x+Math.cos(j*Math.PI/8)*r, y=p.cy+Math.sin(j*Math.PI/8)*r;
+                            if (fits(p,x,y,index)) { p.x=x; p.cy=y; break findSpace; }
+                        }
+                    }
+                }
+                p.el.style.opacity = (.76 + .24*p.z).toFixed(2);
+                p.el.style.transform = 'translate3d('+p.x.toFixed(1)+'px,'+p.cy.toFixed(1)+'px,0) translate(-50%,-50%) scale('+p.scale.toFixed(3)+')';
+            });
+            badge.style.transform = 'perspective(740px) rotateX('+ (-pitch*12) +'deg) rotateY('+
+                (11*Math.sin(yaw*2)) +'deg) rotateZ(-3deg)';
+        }
+        function tick(now) {
+            frame=0;
+            if (!visible || document.hidden || !motionEnabled() || drag) return;
+            if (last && now-last<31) { frame=requestAnimationFrame(tick); return; }
+            var dt = last ? Math.min(.05,(now-last)/1000) : 0;
+            last = now;
+            var decay = Math.exp(-dt*3.4);
+            vx *= decay;
+            vy *= decay;
+            yaw += (vx+(hover ? 0 : .18))*dt;
+            pitch = Math.max(-1.5,Math.min(1.5,pitch+vy*dt));
+            draw();
+            if (hover && Math.abs(vx)+Math.abs(vy)<.02) { last=0; return; }
+            frame=requestAnimationFrame(tick);
         }
         function sync() {
-            canvas.hidden = !motionEnabled();
-            if (canRun()) {
-                if (!frame) { previous = 0; frame = requestAnimationFrame(tick); }
-            } else {
-                cancelAnimationFrame(frame);
-                frame = 0;
-                previous = 0;
-                pointer = null;
-            }
+            cancelAnimationFrame(frame);
+            last=frame=0;
+            if (visible && !document.hidden && !drag && motionEnabled()) frame=requestAnimationFrame(tick);
+            else vx=vy=0;
         }
         function resize() {
-            width = hero.clientWidth;
-            height = hero.clientHeight;
-            var ratio = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.round(width * ratio);
-            canvas.height = Math.round(height * ratio);
-            context.setTransform(ratio, 0, 0, ratio, 0, 0);
-            nodes = [];
-            for (var i = 0; i < (width < 600 ? 8 : 16); i++) {
-                nodes.push({ x: (i * 0.618 + 0.05) % 1, y: (i * 0.317 + 0.12) % 1, phase: i * 2.399 });
-            }
-            render();
+            var dpr = Math.min(devicePixelRatio || 1,1.5);
+            width = stage.clientWidth; height = stage.clientHeight;
+            radius = Math.min(width*.404,height*.438);
+            canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
+            ctx.setTransform(dpr,0,0,dpr,0,0);
+            people.forEach(function (person) {
+                person.x=undefined;
+                person.w = person.el.offsetWidth;
+                person.h = person.el.offsetHeight;
+            });
+            draw();
         }
-        hero.addEventListener('pointermove', function (event) {
-            if (!canRun() || !finePointer.matches || event.pointerType === 'touch') return;
-            var box = hero.getBoundingClientRect();
-            pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
-        }, { passive: true });
-        hero.addEventListener('pointerleave', function () { pointer = null; });
-        hero.addEventListener('pointercancel', function () { pointer = null; });
-        new ResizeObserver(resize).observe(hero);
-        new IntersectionObserver(function (entries) {
-            visible = entries[0].isIntersecting;
+        function rotate(dx,dy) {
+            yaw += dx;
+            pitch = Math.max(-1.5,Math.min(1.5,pitch+dy));
+            draw();
+        }
+        stage.addEventListener('pointerenter',function (e) {
+            if (e.pointerType==='mouse') { hover=true; sync(); }
+        });
+        stage.addEventListener('pointerleave',function () { hover=false; sync(); });
+        stage.addEventListener('pointerdown',function (e) {
+            if (!e.isPrimary || e.button!==0 || !radius) return;
+            stage.setPointerCapture(e.pointerId);
+            drag=e;
             sync();
-        }).observe(hero);
-        document.addEventListener('visibilitychange', sync);
-        document.addEventListener('i18n:applied', sync);
-        window.addEventListener('pagehide', function () { suspended = true; sync(); });
-        window.addEventListener('pageshow', function () { suspended = false; sync(); });
+        });
+        stage.addEventListener('pointermove',function (e) {
+            if (!drag || drag.pointerId!==e.pointerId) return;
+            var dx=(e.clientX-drag.clientX)/radius, dy=(e.clientY-drag.clientY)/radius;
+            var dt=Math.max(12,e.timeStamp-drag.timeStamp)/1000;
+            vx=Math.max(-4,Math.min(4,dx/dt));
+            vy=Math.max(-3,Math.min(3,dy/dt));
+            rotate(dx,dy);
+            drag=e;
+        });
+        stage.addEventListener('lostpointercapture',function (e) {
+            if (!drag || drag.pointerId!==e.pointerId) return;
+            if (e.timeStamp-drag.timeStamp>90) vx=vy=0;
+            drag=null;
+            sync();
+        });
+        stage.addEventListener('keydown',function (e) {
+            var steps={ArrowLeft:[-.34,0],ArrowRight:[.34,0],ArrowUp:[0,-.24],ArrowDown:[0,.24]};
+            if (!Object.hasOwn(steps,e.key)) return;
+            e.preventDefault();
+            vx=vy=0;
+            rotate(steps[e.key][0],steps[e.key][1]);
+        });
+        new ResizeObserver(resize).observe(stage);
+        new IntersectionObserver(function (entries) { visible=entries[0].isIntersecting; sync(); }).observe(stage);
+        document.fonts.ready.then(resize);
+        document.addEventListener('i18n:applied',resize);
         motionListeners.push(sync);
         resize();
-        sync();
     }
+
+    // Horizontal traces carry the team name. A local spring follows the pointer,
+    // then comes to rest. The footer costs no animation frames while idle.
+    function initSignature() {
+        var footer = document.querySelector('.site-footer');
+        if (!footer) return;
+        var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        canvas.className = 'signature';
+        canvas.setAttribute('aria-hidden','true');
+        footer.appendChild(canvas);
+        var width, height, pitch, rows, spacing, count, tension, velocity, frame=0;
+        var visible=false, point=null, last=0, ink;
+        function resize() {
+            var dpr = Math.min(devicePixelRatio || 1,1.5);
+            width=canvas.clientWidth; height=canvas.clientHeight;
+            if (!width || !height) return;
+            canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
+            ctx.setTransform(dpr,0,0,dpr,0,0);
+            pitch = Math.max(2.4,Math.min(5.2,width/220));
+            spacing = Math.max(3,width/260);
+            count=Math.ceil(width/spacing)+2;
+            tension=new Float32Array(count);
+            velocity=new Float32Array(count);
+            ink=ctx.createLinearGradient(0,0,width,0);
+            ['#45efff','#779aff','#cb82ff','#ff70b2','#ffcc72'].forEach(function (c,i) { ink.addColorStop(i/4,c); });
+            // Sample the actual display font once per resize to locate the bright portions.
+            var mask=document.createElement('canvas');
+            mask.width=width; mask.height=height;
+            var pen=mask.getContext('2d',{willReadFrequently:true});
+            var name='PCMS-HRG';
+            pen.font='700 100px "Space Grotesk", sans-serif';
+            var size=Math.min(height*.81,100*width*.91/pen.measureText(name).width);
+            pen.font='700 '+size+'px "Space Grotesk", sans-serif';
+            pen.textAlign='center';
+            var metrics=pen.measureText(name);
+            pen.fillText(name,width/2,(height+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2);
+            var alpha=pen.getImageData(0,0,width,height).data;
+            rows=[];
+            for (var y=pitch/2; y<height; y+=pitch) {
+                var ranges=[], from=-1;
+                for (var x=0;x<=width;x++) {
+                    var bright=x<width && alpha[(Math.floor(y)*width+x)*4+3]>100;
+                    if (bright && from<0) from=x;
+                    if (!bright && from>=0) { ranges.push([from,x]); from=-1; }
+                }
+                rows.push({y:y,ranges:ranges});
+            }
+            draw();
+        }
+        function draw() {
+            if (!rows) return;
+            ctx.clearRect(0,0,width,height);
+            function trace(y,a,b) {
+                function at(x) {
+                    var i=Math.floor(x/spacing);
+                    return y+tension[i]+(tension[i+1]-tension[i])*(x/spacing-i);
+                }
+                ctx.moveTo(a,at(a));
+                for (var i=Math.floor(a/spacing)+1;i*spacing<b;i++) ctx.lineTo(i*spacing,y+tension[i]);
+                ctx.lineTo(b,at(b));
+            }
+            ctx.strokeStyle=ink;
+            ctx.lineWidth=.8; ctx.globalAlpha=.17;
+            ctx.beginPath();
+            rows.forEach(function (row) { trace(row.y,0,width); });
+            ctx.stroke();
+            ctx.lineWidth=Math.max(1.5,pitch*.58);ctx.globalAlpha=.9;
+            ctx.beginPath();
+            rows.forEach(function (row) {
+                row.ranges.forEach(function (pair) { trace(row.y,pair[0],pair[1]); });
+            });
+            ctx.stroke();
+        }
+        function tick(now) {
+            frame=0;
+            if (!visible || document.hidden || !motionEnabled() || !rows) return;
+            var dt=last ? Math.min(1.6,(now-last)/16.67) : 1;
+            last=now;
+            var active=false;
+            for (var i=0;i<count;i++) {
+                var d=point ? (i*spacing-point.x)/Math.min(width*.13,125) : 0;
+                var target=point ? (point.y-height*.56)*.37*Math.exp(-d*d*1.5)-height*.045*Math.exp(-d*d*4) : 0;
+                velocity[i]=(velocity[i]+(target-tension[i])*.102*dt)*Math.pow(.77,dt);
+                tension[i]+=velocity[i]*dt;
+                if (Math.abs(velocity[i])>.02 || Math.abs(target-tension[i])>.075) active=true;
+            }
+            if (!active) { last=0; if (!point) tension.fill(0); }
+            draw();
+            if (active) frame=requestAnimationFrame(tick);
+        }
+        function wake() { if (visible && !frame && motionEnabled()) frame=requestAnimationFrame(tick); }
+        function clear() { point=null; wake(); }
+        function ripple(e) {
+            var r=canvas.getBoundingClientRect();
+            point={x:e.clientX-r.left,y:e.clientY-r.top};
+            wake();
+        }
+        canvas.addEventListener('pointerdown',ripple);
+        canvas.addEventListener('pointermove',ripple);
+        canvas.addEventListener('pointerleave',clear);
+        canvas.addEventListener('pointercancel',clear);
+        canvas.addEventListener('pointerup',function(e){ if(e.pointerType!=='mouse') clear(); });
+        function sync() {
+            canvas.classList.toggle('is-shifting',visible && !document.hidden && motionEnabled());
+            if (!visible || document.hidden || !motionEnabled()) {
+                cancelAnimationFrame(frame); frame=last=0; point=null;
+                if (rows) { tension.fill(0); velocity.fill(0); draw(); }
+            }
+            if (visible && !rows) resize();
+        }
+        new ResizeObserver(function(){ if (visible) resize(); else rows=null; }).observe(canvas);
+        new IntersectionObserver(function(entries){visible=entries[0].isIntersecting;sync();}).observe(canvas);
+        document.fonts.ready.then(function() {if(visible)resize();});
+        motionListeners.push(sync);
+    }
+
 
     function initVisibleEffects() {
         function visibility() { document.documentElement.classList.toggle('motion-suspended', document.hidden); }
         document.addEventListener('visibilitychange', visibility);
         visibility();
-        var elements = document.querySelectorAll('.honour-card, .activity-loop');
+        var elements = document.querySelectorAll('.honour-card, .activity-loop, .activity-slide');
         if (!('IntersectionObserver' in window)) return;
         var observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) { entry.target.classList.toggle('is-sweep-visible', entry.isIntersecting); });
@@ -389,19 +619,19 @@
         var slides = Array.from(media.querySelectorAll('.hero-slide'));
         var hero = media.closest('.hero');
         var nav = hero.querySelector('.hero-slideshow-nav');
+        nav.hidden = false;
         var counter = nav.querySelector('.hero-slide-count');
         var current = 0, timer = 0, visible = true, suspended = false;
         var caption = media.querySelector('.hero-caption');
-        media.style.setProperty('--photo-count', slides.length);
         function describe() {
             caption.textContent = slides[current].querySelector('img').alt;
-            media.style.setProperty('--photo-index', current);
         }
         document.addEventListener('i18n:applied', describe);
         describe();
         function preload(index) {
             var img = slides[index].querySelector('img');
-            img.loading = 'eager';
+            if (!img.hasAttribute('src')) img.src = img.dataset.src;
+            return img;
         }
         function eligible() {
             // Keyboard users can stay on a control. A tap or mouse click restarts the countdown.
@@ -416,12 +646,22 @@
                 media.style.setProperty('--slide-time', interval + 'ms');
                 void media.offsetWidth;
                 media.classList.add('is-counting');
-                timer = setTimeout(function () { show(current + 1); }, interval);
+                timer = setTimeout(function () { show(requested + 1); }, interval);
             }
         }
-        function show(index) {
-            current = (index + slides.length) % slides.length;
-            preload(current);
+        var requested = 0;
+        async function show(index) {
+            clearTimeout(timer);
+            var next = requested = (index + slides.length) % slides.length;
+            var img = preload(next);
+            try { await img.decode(); } catch {
+                if (!img.naturalWidth) {
+                    if (next === requested) schedule();
+                    return;
+                }
+            }
+            if (next !== requested) return;
+            current = next;
             slides.forEach(function (slide, i) {
                 slide.classList.toggle('is-active', i === current);
                 slide.setAttribute('aria-hidden', String(i !== current));
@@ -431,8 +671,8 @@
             preload((current + 1) % slides.length);
             schedule();
         }
-        nav.querySelector('.hero-slide-prev').addEventListener('click', function () { show(current - 1); });
-        nav.querySelector('.hero-slide-next').addEventListener('click', function () { show(current + 1); });
+        nav.querySelector('.hero-slide-prev').addEventListener('click', function () { show(requested - 1); });
+        nav.querySelector('.hero-slide-next').addEventListener('click', function () { show(requested + 1); });
         nav.addEventListener('focusin', schedule);
         nav.addEventListener('focusout', function () { setTimeout(schedule, 0); });
         document.addEventListener('visibilitychange', schedule);
@@ -443,7 +683,7 @@
             schedule();
         }).observe(hero);
         motionListeners.push(schedule);
-        preload(1);
+        if (motionEnabled()) preload(1);
         schedule();
     }
 
@@ -654,8 +894,9 @@
             }
         }
         function resize() {
+            if (width === document.documentElement.clientWidth && Math.abs(innerHeight-height) < 100) return;
             width = document.documentElement.clientWidth; height = innerHeight;
-            var ratio = Math.min(devicePixelRatio || 1, 1.5);
+            var ratio = Math.min(devicePixelRatio || 1, 1.15);
             canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
             backdrop.width = canvas.width; backdrop.height = canvas.height;
             trace.setTransform(ratio, 0, 0, ratio, 0, 0); buildCircuits();
@@ -725,9 +966,11 @@
         initTitleTyping();
         initMotion();
         initPointerDepth();
-        initHeroNetwork();
+        initOrbit();
+        initSignature();
         initHeroCarousel();
-        initVisibleEffects();
+        // site.js adds a seamless second group to the activity reel.
+        requestAnimationFrame(initVisibleEffects);
         initLightning();
         initScrollCharge();
     }

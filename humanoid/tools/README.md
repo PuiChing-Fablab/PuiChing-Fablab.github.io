@@ -121,3 +121,21 @@ fd.js, fs_mem.js, wasi.js and wasi_defs.js from the dist directory of
 ```sh
 python3 tools/pack_python.py /path/to/python-3.14.11-wasi_sdk-24.zip
 ```
+
+## Updating team photos and members
+
+The homepage carousel uses a single numbered set of WebP images in
+`assets/img/brand/banners/`. Keep the active slide's `src` and the other
+slides' `data-src`, dimensions, alt text and vertical crop (`--focus`) in
+`pages/home.html` in sync. The first photo is also the social preview.
+
+- After editing a portrait in `pages/about.html`, run `node tools/roster.mjs`.
+  The globe uses the English and Traditional Chinese names from the public
+  `.team-portrait__name` elements. No private roster is required.
+- After replacing avatar JPGs or updating the galleries in
+  `pages/activities.html`, run `node tools/photos.mjs` with ImageMagick and
+  cwebp installed. Use `data-full` on an anchor or `data-original` on the
+  image for the full-size source. Use its corresponding `thumb/*.webp` file
+  for the inline image. The tool also builds the pool of heading photos.
+- Run `node --test tests/*.test.cjs` from the humanoid directory and commit
+  generated scripts and previews alongside the source pages.

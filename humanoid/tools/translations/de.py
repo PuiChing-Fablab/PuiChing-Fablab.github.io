@@ -8,6 +8,8 @@ TEMPLATES = {
 }
 
 T = {
+    "Drag to rotate": "Zum Drehen ziehen",
+    "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG-Teamkugel. Durch Ziehen oder mit den Pfeiltasten drehen.",
     # ---------- navigation & chrome ----------
     "Home": "Startseite",
     "About": "Über uns",

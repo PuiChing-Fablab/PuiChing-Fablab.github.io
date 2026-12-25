@@ -10,6 +10,51 @@
     motion.addEventListener('change', function () { reduceMotion = motion.matches; });
     var text = window.PCMSI18n.text;
 
+    // Use only published gallery previews, avoid repeating the previous page's
+    // photo, and do not redraw on language changes or while the reader scrolls.
+    function initHeaderPhoto() {
+        var slot = document.querySelector('[data-event-photo]');
+        if (!slot) return;
+        var previous, photos = window.HRGPhotos || [];
+        try { previous = sessionStorage.getItem('hrg-photo'); } catch { /* optional */ }
+        var pool = photos.filter(function (entry) { return entry[0] !== previous; });
+        var entry = pool[Math.floor(Math.random()*pool.length)];
+        var image = new Image();
+        image.alt = '';
+        image.className = 'page-heading__image';
+        image.fetchPriority = 'high';
+        image.onerror = function () {
+            slot.querySelectorAll('.page-heading__companion').forEach(function (other) { other.remove(); });
+            image.onerror = function () { slot.hidden=true; };
+            slot.classList.remove('is-tall','is-wide');
+            image.src = slot.dataset.eventPhoto;
+        };
+        if (entry) {
+            var ratio = entry[1]/entry[2];
+            slot.classList.toggle('is-wide',ratio>2.8);
+            image.src = '../assets/img/events/'+entry[0];
+            if (ratio<1) {
+                // Use the space beside a portrait for another view of the same activity.
+                slot.classList.add('is-tall');
+                var directory = entry[0].split('/')[0];
+                var related = photos.filter(function (photo) {
+                    return photo[0].split('/')[0]===directory && photo[1]>photo[2] && photo[1]<2*photo[2];
+                });
+                if (related.length) {
+                    var companion = new Image();
+                    companion.alt = '';
+                    companion.className = 'page-heading__image page-heading__companion';
+                    companion.onerror = function () { companion.remove(); };
+                    companion.src = '../assets/img/events/'+related[Math.floor(Math.random()*related.length)][0];
+                    slot.appendChild(companion);
+                }
+            }
+            try { sessionStorage.setItem('hrg-photo',entry[0]); } catch { /* optional */ }
+        } else image.src = slot.dataset.eventPhoto;
+        slot.appendChild(image);
+    }
+
+
     // Progressively enhance the complete reports. Keep one instance of each
     // image and each translated node so changing languages preserves open state.
     function initReports() {
@@ -22,7 +67,7 @@
             if (!first) return;
             gallery.querySelectorAll('.gallery-item > img').forEach(function (image) {
                 var link = document.createElement('a');
-                link.href = link.dataset.full = image.getAttribute('src');
+                link.href = link.dataset.full = image.dataset.original || image.getAttribute('src');
                 link.dataset.gallery = report.id;
                 image.before(link);
                 link.appendChild(image);
@@ -316,6 +361,23 @@
             track.appendChild(clone);
         }
 
+        // Horizontal scrolling can trigger native lazy loading for the entire
+        // track at startup. Fetch previews only when the reel approaches.
+        function loadPreviews() {
+            track.querySelectorAll('img[data-src]').forEach(function (img) {
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+            });
+        }
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                if (!entries[0].isIntersecting) return;
+                observer.disconnect();
+                loadPreviews();
+            }, { rootMargin: '450px 0px' });
+            observer.observe(loop);
+        } else loadPreviews();
+
         if (!reduceMotion) {
             var releaseTimer = 0;
             viewport.addEventListener('pointerdown', function () {
@@ -455,6 +517,7 @@
     }
 
     function init() {
+        initHeaderPhoto();
         initReports();
         initReferenceTables();
         initLightbox();

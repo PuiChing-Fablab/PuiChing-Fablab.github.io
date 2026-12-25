@@ -1282,70 +1282,8 @@ button:focus-visible,
 }
 
 /* ---------- Hero (home) ---------- */
-/* The banner is a group photo: people stand at both edges and their heads sit
-   close to the top, so every crop cuts somebody out. The box therefore has to
-   hold the image's own 2.4:1 shape — 41.7vw is 1/2.4, and the 900px ceiling
-   keeps that true out to a 2160px window instead of squaring the box off
-   early and slicing the tops of heads. */
-.hero {
-    position: relative;
-    min-height: clamp(320px, 41.7vw, 900px);
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-    border-bottom: 1px solid var(--border-color);
-}
-.hero-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-    filter: brightness(0.98);
-}
-.hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(180deg, rgba(6,9,16,0.22) 0%, rgba(6,9,16,0.04) 30%,
-                                rgba(6,9,16,0.55) 70%, rgba(6,9,16,0.93) 100%),
-        radial-gradient(ellipse at 12% 92%, rgba(0,240,255,0.14), transparent 60%);
-    pointer-events: none;
-}
-.hero-inner {
-    position: relative;
-    z-index: 2;
-    padding: 2rem 0 2rem;
-    width: 100%;
-}
-/* Below 767px the clamp floor holds the box at 320px while the viewport keeps
-   narrowing, so the box is no longer the banner's 2.4:1 and `cover` pays for
-   the difference by cutting the width — about half of it on a phone, taking
-   the people at both edges with it. Under that width the banner becomes a
-   band at its own shape with the copy stacked beneath it, so the whole group
-   stays in frame. */
-@media (max-width: 767.98px) {
-    .hero {
-        display: block;
-        min-height: 0;
-    }
-    .hero-bg {
-        position: static;
-        width: 100%;
-        height: auto;
-    }
-    /* The overlay existed to darken the photo under the copy. With the copy
-       moved below, it only has to fade the band's bottom edge into the page —
-       inset and aspect-ratio give it the same box as the image. */
-    .hero::after {
-        inset: 0 0 auto 0;
-        aspect-ratio: 1778 / 741;
-        background: linear-gradient(180deg, rgba(6,9,16,0) 60%, rgba(6,9,16,0.85) 100%);
-    }
-    .hero-inner { padding-top: 1.25rem; }
-}
+.hero { position: relative; overflow: hidden; }
+.hero-inner { position: relative; width: 100%; }
 .hero-kicker {
     display: inline-block;
     font-family: var(--font-tech);
@@ -2260,16 +2198,6 @@ a.line-card:hover { color: inherit; }
 @media (max-width: 575.98px) {
     .brand-logo  { height: 28px; }
     .footer-logo { height: 36px; }
-}
-
-/* On narrow screens the headline spans the full width, so the left-weighted
-   scrim gives way to a plain vertical one. */
-@media (max-width: 767.98px) {
-    .hero::after {
-        background:
-            linear-gradient(180deg, transparent 65%, rgba(6,9,16,0.5) 100%);
-    }
-    .hero-bg { object-position: center 38%; }
 }
 
 /* ---------- Robot line-up: T1 and K1 on a shared ground line ---------- */
