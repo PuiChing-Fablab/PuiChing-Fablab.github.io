@@ -188,14 +188,6 @@
                     { opacity: 0.85, transform: 'translateY(12px)' },
                     { opacity: 1, transform: 'translateY(0)' }
                 ], { duration: 420, delay: (index % 4) * 38, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
-                if (el.matches('.team-console')) {
-                    el.querySelectorAll('.team-portrait img').forEach(function (portrait, i) {
-                        play(portrait, [
-                            { opacity: 0.9, transform: 'translateY(7px) scale(.96)' },
-                            { opacity: 1, transform: 'translateY(0) scale(1)' }
-                        ], { duration: 480, delay: 180 + i * 38, easing: 'ease-out', fill: 'backwards' });
-                    });
-                }
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
@@ -260,54 +252,230 @@
         });
     }
 
-    // Both views use the same projection and collision bounds. About keeps
-    // real profile links, while the home globe uses translated name labels.
+    // Portraits keep fixed neighbours on two concentric paths. Depth changes
+    // their size and brightness without pushing other faces out of the way.
+    function initPortraits(stage) {
+        if (!window.IntersectionObserver || !window.ResizeObserver) return;
+        const panel = stage.closest('.team-console');
+        const controls = panel.querySelector('.portrait-controls');
+        const badge = panel.querySelector('.portrait-focus');
+        const caption = badge.querySelector('.portrait-caption');
+        const coachRow = panel.querySelector('.team-coach-portraits');
+        const tracks = [coachRow, stage].map(row=>Array.from(row.querySelectorAll('.team-portrait')));
+        const faces = tracks.flat();
+        if (tracks.some(row=>!row.length)) return;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        canvas.setAttribute('aria-hidden','true');
+        stage.prepend(canvas,...tracks[0]);
+        stage.append(badge);
+        badge.draggable=false;
+        stage.classList.add('portrait-orbit');
+        panel.classList.add('has-orbit');
+        controls.hidden = badge.hidden = false;
+        const tau = Math.PI*2;
+        const angles = [-Math.PI,.08];
+        const turns = [0,0], rates = [0,0];
+        const orb = badge.querySelector('img');
+        let active = -1, nextPreview = 0, dragging = null, moved = false;
+        let centreX = 0, centreY = 0;
+        let hovered = false, visible = false, frame = 0, last = 0, speed = 0, tilt = 0;
+        let size = 0, autoSpeed = 0, previews = 0;
+        const cloud = Array.from({length: 280},(_,i)=>{
+            const y = (2*i+1)/280-1;
+            return {y,r:Math.sqrt(1-y*y),a:2.399963*i};
+        });
+        function highlight(index) {
+            if (index===active) return;
+            if (active>=0) faces[active].classList.remove('is-current');
+            active = index;
+            const el = faces[index];
+            el.classList.add('is-current');
+            badge.href = el.getAttribute('href');
+            badge.classList.toggle('is-coach',index<tracks[0].length);
+            caption.replaceChildren(el.querySelector('.team-portrait__name').cloneNode(true));
+            nextPreview = performance.now()+3600;
+        }
+        function choose(index) {
+            index = (index+faces.length)%faces.length;
+            const ring = index<tracks[0].length ? 0 : 1;
+            const angle = angles[ring]+tau*tracks[ring].indexOf(faces[index])/tracks[ring].length;
+            // Always take the short arc, even when the selection wraps around.
+            turns[ring] = Math.atan2(-Math.sin(angle),Math.cos(angle));
+            speed = autoSpeed = 0;
+            highlight(index);
+            sync();
+        }
+        function paint() {
+            if (!size) return;
+            const centre = size/2;
+            const spin = angles[1], pitch = .35+tilt;
+            const cp = Math.cos(pitch), sp = Math.sin(pitch);
+            ctx.clearRect(-centre,-centre,size,size);
+            // A rotating volume of points gives the emblem depth. The portrait
+            // paths and the projected points use the same phase during a drag.
+            for (const p of cloud) {
+                const a = p.a+spin;
+                const x = p.r*Math.sin(a), z = p.r*Math.cos(a);
+                const depth = z*cp-p.y*sp;
+                const scale = size*.37/(1-depth*.24);
+                const dot = (1.15+depth*.66)*size/460;
+                ctx.globalAlpha = .37+.32*depth;
+                ctx.fillStyle = x>0 ? '#abafff' : '#68f4ff';
+                ctx.fillRect(x*scale,(p.y*cp+z*sp)*scale,dot,dot);
+            }
+            for (const [k,row] of tracks.entries()) {
+                const radius = size*(k ? .427 : .265);
+                const squash = .968+.021*Math.sin(tilt*3);
+                for (let i=0;i<row.length;i++) {
+                    const a = angles[k]+tau*i/row.length;
+                    const z = Math.cos(a);
+                    const x = radius*Math.sin(a), y = radius*z*squash;
+                    const scale = k ? .9+.105*z : .96+.055*z;
+                    const el = row[i];
+                    el.style.transform = 'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
+                    el.style.opacity = (k ? .86+.14*z : .96+.04*z).toFixed(3);
+                }
+            }
+            orb.style.transform = 'perspective(500px) rotateY('+(13*Math.sin(spin))+'deg) rotateX('+(-tilt*18)+'deg)';
+        }
+        function step(now) {
+            frame = 0;
+            const dt = last ? Math.min(.05,(now-last)/1000) : 0;
+            last = now;
+            const paused = hovered || stage.matches(':focus-within');
+            autoSpeed += ((paused ? 0 : .132)-autoSpeed)*(1-Math.exp(-dt*9));
+            speed *= Math.exp(-dt*4.4);
+            tilt *= Math.exp(-dt*4);
+            for (let k=0;k<2;k++) {
+                // A critically damped turn accelerates from rest and carries
+                // momentum through successive clicks without overshooting.
+                const omega = k ? 13 : 9;
+                const damping = Math.exp(-omega*dt);
+                const v = rates[k]+omega*turns[k];
+                const remaining = (turns[k]+v*dt)*damping;
+                const shift = turns[k]-remaining;
+                rates[k] = (rates[k]-omega*v*dt)*damping;
+                turns[k] = remaining;
+                angles[k] += shift+dt*(speed+autoSpeed*(k ? 1 : -.75));
+                if (Math.abs(turns[k])<.0002 && Math.abs(rates[k])<.002) rates[k]=turns[k]=0;
+            }
+            if (!paused && now>=nextPreview && Math.abs(speed)<.03) {
+                // Rotate the name spotlight between the two rings.
+                const k = ++previews%5===0 ? 0 : 1;
+                const row = tracks[k];
+                const nearest = Math.round(-angles[k]*row.length/tau);
+                const i = (nearest%row.length+row.length)%row.length;
+                const index = faces.indexOf(row[i]);
+                if (index!==active) highlight(index);
+                else nextPreview=now+1000;
+            }
+            paint();
+            if (!paused || turns.some(Boolean) || Math.abs(speed)+autoSpeed+Math.abs(tilt)>.002)
+                frame = requestAnimationFrame(step);
+        }
+        function sync() {
+            cancelAnimationFrame(frame);
+            last = frame = 0;
+            if (!motionEnabled()) {
+                speed = autoSpeed = tilt = 0;
+                angles[0]+=turns[0]; angles[1]+=turns[1];
+                turns.fill(0); rates.fill(0);
+                paint();
+            } else if (visible && !document.hidden && !dragging) frame = requestAnimationFrame(step);
+        }
+        function resize() {
+            size = stage.clientWidth;
+            const ratio = Math.min(devicePixelRatio||1,1.5);
+            canvas.width = canvas.height = Math.round(size*ratio);
+            ctx.setTransform(ratio,0,0,ratio,canvas.width/2,canvas.height/2);
+            paint();
+        }
+        faces.forEach((el,i)=>{
+            el.draggable=el.querySelector('img').draggable=false;
+            el.addEventListener('pointerenter',e=>{
+                if (e.pointerType==='mouse' && !dragging && !turns.some(Boolean) && Math.abs(speed)<.05) highlight(i);
+            });
+            el.addEventListener('focus',()=>{ if (!dragging) highlight(i); });
+        });
+        controls.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+            choose(active+Number(button.dataset.direction));
+        }));
+        panel.addEventListener('keydown',e=>{
+            if (e.ctrlKey || e.altKey || e.metaKey || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+            e.preventDefault();
+            choose(active+(['ArrowRight','ArrowDown'].includes(e.key) ? 1 : -1));
+            if (faces.includes(e.target)) faces[active].focus({preventScroll:true});
+        });
+        stage.addEventListener('focusin',sync);
+        stage.addEventListener('focusout',sync);
+        stage.addEventListener('pointerenter',e=>{if (e.pointerType==='mouse') { hovered=true; sync(); }});
+        stage.addEventListener('pointerleave',()=>{hovered=false;sync();});
+        stage.addEventListener('pointerdown',e=>{
+            if (!e.isPrimary || e.button!==0 || !size) return;
+            const rect=stage.getBoundingClientRect();
+            centreX=rect.x+rect.width/2;
+            centreY=rect.y+rect.height/2;
+            moved=false;
+            dragging=e;
+            turns.fill(0); rates.fill(0);
+            speed=autoSpeed=0;
+            sync();
+        });
+        stage.addEventListener('pointermove',e=>{
+            if (dragging?.pointerId!==e.pointerId) return;
+            const dx=e.clientX-dragging.clientX, dy=e.clientY-dragging.clientY;
+            if (!moved && Math.hypot(dx,dy)<6) return;
+            if (!moved) stage.setPointerCapture(e.pointerId);
+            moved=true;
+            // Follow the tangent where the user grabs the ring. Near the
+            // centre a horizontal swipe is more stable than a polar angle.
+            const x=dragging.clientX-centreX, y=dragging.clientY-centreY;
+            const radius2=x*x+y*y;
+            const delta=radius2>size*size*.04 ? Math.atan2(y*dx-x*dy,radius2+x*dx+y*dy) : (dx+dy*.45)*3/size;
+            const velocity=delta*1000/Math.max(10,e.timeStamp-dragging.timeStamp);
+            speed=.6*speed+.4*Math.max(-3,Math.min(3,velocity));
+            tilt=Math.max(-.6,Math.min(.6,tilt+dy/size*2));
+            angles[0]+=delta;
+            angles[1]+=delta;
+            dragging=e;
+            paint();
+        });
+        function release(e) {
+            if (dragging?.pointerId!==e.pointerId) return;
+            if (e.timeStamp-dragging.timeStamp>90 || e.type==='pointercancel') speed=0;
+            dragging=null;
+            sync();
+        }
+        stage.addEventListener('pointerup',release);
+        stage.addEventListener('pointercancel',release);
+        stage.addEventListener('pointerleave',e=>{if (!moved) release(e);});
+        stage.addEventListener('lostpointercapture',release);
+        stage.addEventListener('click',e=>{if(moved && e.detail)e.preventDefault();},true);
+        highlight(0);
+        new ResizeObserver(resize).observe(stage);
+        new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(stage);
+        motionListeners.push(sync);
+        resize();
+    }
+
     function initOrbit() {
         const directory = document.querySelector('.team-portraits');
-        const stage = directory || document.querySelector('.team-orbit');
+        if (directory) return initPortraits(directory);
+        const stage = document.querySelector('.team-orbit');
         if (!stage || !window.ResizeObserver || !window.IntersectionObserver) return;
-        const canvas = directory ? document.createElement('canvas') : stage.querySelector('canvas');
+        const canvas = stage.querySelector('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         const names = stage.querySelector('.orbit-names');
-        const badge = directory ? document.querySelector('.portrait-focus') : stage.querySelector('.orbit-emblem');
-        const controls = document.querySelector('.portrait-controls');
-        let selected = -1, moved = false, hold = 0;
+        const badge = stage.querySelector('.orbit-emblem');
+        let moved = false;
         var width, height, radius, frame = 0, last = 0, visible = false;
         var crest = {x:0, cy:0, weight:0};
         var yaw = .45, pitch = -.18, vx = 0, vy = 0, drag = null, hover = false;
         var coaches = [], people = [], coachAngle = 0;
-        if (directory) {
-            canvas.setAttribute('aria-hidden','true');
-            directory.prepend(canvas);
-            directory.classList.add('portrait-orbit');
-            directory.appendChild(badge);
-            badge.hidden=controls.hidden=false;
-            directory.querySelectorAll('.team-portrait').forEach(el=>{
-                const i=people.length;
-                people.push({el});
-                el.draggable=el.querySelector('img').draggable=false;
-                function preview() {
-                    if (drag || selected===i) return;
-                    highlight(i);
-                    draw(true);
-                }
-                el.addEventListener('pointerenter',e=>{
-                    if (e.pointerType==='mouse') preview();
-                });
-                el.addEventListener('focus',preview);
-            });
-            controls.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
-                choose(selected+Number(button.dataset.direction));
-            }));
-            controls.addEventListener('keydown',e=>{
-                if (e.ctrlKey || e.altKey || e.metaKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
-                e.preventDefault();
-                choose(selected+(e.key==='ArrowRight' ? 1 : -1));
-            });
-            highlight(0);
-            hold=performance.now()+3800;
-        } else (window.HRGRoster || []).forEach(function (pair) {
+        (window.HRGRoster || []).forEach(function (pair) {
             var el = document.createElement('span');
             el.className = 'orbit-name';
             ['en','zh-Hant'].forEach(function (lang,index) {
@@ -327,48 +495,11 @@
             person.a = i*2.399963;
             person.r = Math.sqrt(1-person.y*person.y);
         });
-        function highlight(i) {
-            if (selected===i) return;
-            if (selected>=0) people[selected].el.classList.remove('is-current');
-            selected=i;
-            const el=people[i].el;
-            el.classList.add('is-current');
-            badge.href=el.getAttribute('href');
-            badge.querySelector('.portrait-caption').replaceChildren(el.querySelector('.team-portrait__name').cloneNode(true));
-            controls.querySelector('.portrait-position').textContent=String(i+1).padStart(2,'0')+' / '+people.length;
-        }
-        function choose(i) {
-            highlight((i+people.length)%people.length);
-            hold=performance.now()+3800;
-            vx=vy=0;
-            const person=people[selected];
-            yaw=-person.a;
-            pitch=Math.max(-1.5,Math.min(1.5,.52-Math.asin(person.y)));
-            draw();
-        }
         function drawGlobe(cs, sn, cx, cy) {
             ctx.clearRect(0,0,width,height);
             ctx.save();
             ctx.translate(cx,cy);
             ctx.scale(radius,radius);
-            if (directory) {
-                // Two oblique paths carry bright points around the portrait field.
-                for (const side of [-1,1]) {
-                    ctx.save();
-                    ctx.rotate(side*.36);
-                    ctx.lineWidth=1/radius;
-                    ctx.strokeStyle=side===1?'#62edff75':'#ac93ff78';
-                    ctx.beginPath();
-                    ctx.ellipse(0,0,1.32,.53,0,0,2*Math.PI);
-                    ctx.stroke();
-                    const phase=yaw*side*3;
-                    ctx.fillStyle=side===1?'#8fffff':'#d0baff';
-                    ctx.beginPath();
-                    ctx.arc(1.32*Math.sin(phase),.53*Math.cos(phase),2.9/radius,0,2*Math.PI);
-                    ctx.fill();
-                    ctx.restore();
-                }
-            }
             // Parallel projection keeps the wireframe circular at every angle.
             ctx.lineWidth = .8/radius;
             var glow = ctx.createLinearGradient(-1,-1,1,1);
@@ -420,12 +551,6 @@
             var cx = width/2, cy = height/2;
             if (!labelsOnly) drawGlobe(cs, sn, cx, cy);
 
-            if (directory && !drag && !hover && performance.now()>=hold && !stage.matches(':focus-within')) {
-                // Prefer a near-side student, and keep a stable caption between rotations.
-                const depth = p=>p.r*Math.cos(p.a+yaw)*cs-p.y*sn;
-                const front=people.reduce((best,p,i)=>depth(p)>depth(people[best])?i:best,selected);
-                if (depth(people[front])>depth(people[selected])+.05) highlight(front);
-            }
             // Round the corners of the inner orbit while keeping each two-line
             // name outside the crest. Students avoid these moving bounds.
             coaches.forEach(function (coach, i) {
@@ -443,13 +568,13 @@
             people.forEach(function (person) {
                 var a = person.a+yaw, z = person.r*Math.cos(a);
                 person.z = z*cs-person.y*sn;
-                person.scale = directory ? (person===people[selected] ? 1.08 : .85+person.z*.16) : .87+person.z*.18;
+                person.scale = .87+person.z*.18;
                 person.weight = 1-person.z*.57;
                 person.hw = person.w*person.scale/2 + (width<360 ? 2 : 3);
                 person.hh = person.h*person.scale/2 + 2;
                 var distance = Math.sqrt(Math.max(.0001,1-person.z*person.z));
                 var orbit = radius*(.65+.35*distance)/distance;
-                var targetX = orbit*person.r*Math.sin(a)*(directory ? 1.16 : 1);
+                var targetX = orbit*person.r*Math.sin(a);
                 var targetY = orbit*(person.y*cs+z*sn);
                 // Keep neighbours on the same side of each other during slow rotation.
                 var ease = person.x===undefined || drag || !motionEnabled() ? 1 : .32;
@@ -516,10 +641,10 @@
                     }
                     p.x=bx; p.cy=by;
                 }
-                p.el.style.opacity = directory && index===selected ? 1 : (.78 + .22*p.z).toFixed(2);
+                p.el.style.opacity = (.78 + .22*p.z).toFixed(2);
                 p.el.style.transform = 'translate3d('+p.x.toFixed(1)+'px,'+p.cy.toFixed(1)+'px,0) translate(-50%,-50%) scale('+p.scale.toFixed(3)+')';
             });
-            (directory ? badge.querySelector('img') : badge).style.transform = 'perspective(740px) rotateX('+ (-pitch*12) +'deg) rotateY('+
+            badge.style.transform = 'perspective(740px) rotateX('+ (-pitch*12) +'deg) rotateY('+
                 (11*Math.sin(yaw*2)) +'deg)';
         }
         function tick(now) {
@@ -537,7 +662,7 @@
                 yaw += (vx+(hover ? 0 : .18))*dt;
                 pitch = Math.max(-1.5,Math.min(1.5,pitch+vy*dt));
             }
-            if (!held || !directory) draw(held);
+            draw(held);
             frame=requestAnimationFrame(tick);
         }
         function sync() {
@@ -549,7 +674,7 @@
         function resize() {
             var dpr = Math.min(devicePixelRatio || 1,1.5);
             width = stage.clientWidth; height = stage.clientHeight;
-            radius = directory ? Math.min(width*.363,height*.408) : Math.min(width*.404,height*.438);
+            radius = Math.min(width*.404,height*.438);
             canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
             ctx.setTransform(dpr,0,0,dpr,0,0);
             // Keep the coaches next to the crest even when the sphere is dragged.
@@ -609,19 +734,13 @@
             var steps={ArrowLeft:[-.34,0],ArrowRight:[.34,0],ArrowUp:[0,-.24],ArrowDown:[0,.24]};
             if (!Object.hasOwn(steps,e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
             e.preventDefault();
-            if (directory && steps[e.key][0]) {
-                choose(selected+Math.sign(steps[e.key][0]));
-                if (e.target!==badge) people[selected].el.focus({preventScroll:true});
-                return;
-            }
             vx=vy=0;
             rotate(steps[e.key][0],steps[e.key][1]);
         });
         var dimensions = new ResizeObserver(resize);
         dimensions.observe(stage);
         // Re-measure if a late webfont changes an individual name.
-        if (directory) dimensions.observe(badge);
-        else names.querySelectorAll('.orbit-name').forEach(function (el) { dimensions.observe(el); });
+        names.querySelectorAll('.orbit-name').forEach(function (el) { dimensions.observe(el); });
         new IntersectionObserver(function (entries) { visible=entries[0].isIntersecting; sync(); }).observe(stage);
         document.fonts.ready.then(resize);
         document.addEventListener('i18n:applied',resize);

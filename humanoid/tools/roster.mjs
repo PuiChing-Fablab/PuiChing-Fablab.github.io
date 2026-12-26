@@ -7,7 +7,7 @@ const portraits = /<a class="team-portrait"[^>]*>[\s\S]*?<\/a>/g;
 const people = Array.from(about.matchAll(portraits), ([portrait]) => {
     const [, en, zh] = portrait.match(pairs) || [];
     if (!en || !zh) throw Error('Portrait missing a bilingual name.');
-    return [en.trim(), zh.trim(), portrait.includes('href="#coaches"') ? 'coach' : 'student'];
+    return [en.trim(), zh.trim(), portrait.includes('href="#coach-') ? 'coach' : 'student'];
 });
 if (!people.length || people.length !== (about.match(/class="team-portrait"/g) || []).length) {
     throw Error('Each portrait needs both names before the homepage roster can be published.');

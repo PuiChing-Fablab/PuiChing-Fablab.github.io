@@ -18,8 +18,18 @@ test('student portraits resolve to unique profiles and the programme counts matc
     assert.deepEqual(counts, totals);
 });
 
+test('About links each coach to their profile and introduces coaches before students', () => {
+    const links = Array.from(about.matchAll(/class="team-portrait" href="#(coach-[^"]+)"/g), m => m[1]);
+    const profiles = Array.from(about.matchAll(/<article id="(coach-[^"]+)" class="mentor">/g), m => m[1]);
+    assert.equal(new Set(links).size, 3);
+    assert.deepEqual(links, profiles);
+    assert.match(about, /<section [^>]*id="coaches"[\s\S]*?<section [^>]*id="members"/);
+    assert.match(about, /<nav class="section-jumps"[^>]*>\s*<a href="#coaches"[^>]*>Coaches<\/a>\s*<a href="#members"/);
+    assert.doesNotMatch(about, /class="portrait-position"/);
+});
+
 test('About and Contact publish the same coaching staff, roles and contacts', () => {
-    const mentors = page => Array.from(page.matchAll(/<article class="mentor">[\s\S]*?<\/article>/g), m => m[0]);
+    const mentors = page => Array.from(page.replace(/ id="coach-[^"]+"/g, '').matchAll(/<article class="mentor">[\s\S]*?<\/article>/g), m => m[0]);
     const staff = mentors(about);
     assert.ok(staff.length);
     assert.deepEqual(mentors(read('contact.html')), staff);

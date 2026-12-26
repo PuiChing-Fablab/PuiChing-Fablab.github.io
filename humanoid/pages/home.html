@@ -138,16 +138,45 @@
                 <div class="container hero-inner">
                     <div class="hero-copy">
                         <div class="hero-kicker" data-i18n-skip>
-                            <svg aria-hidden="true" viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <path d="M5 15l2-3-3-3 5-5 3 3 5-2V1h6v4l5 2 3-3 5 5-3 3 2 3" stroke-linejoin="round"/>
-                                <path d="M5 24v6l15 8 15-8v-6M2 20h9l4-5 7 11 5-6h11"/>
-                                <circle cx="5" cy="23" r="2"/><circle cx="35" cy="23" r="2"/>
-                            </svg>
-                            <span>PCMS-HRG</span>
-                            <svg class="hero-circuit" aria-hidden="true" viewBox="0 0 106 26" fill="none" stroke="currentColor">
-                                <path d="M0 8h26l9 9h68M0 15h21l8 8h36M36 5h25l6 6h20"/>
-                                <path class="circuit-signal" d="M0 8h26l9 9h68"/>
-                                <circle cx="103" cy="17" r="2"/><circle cx="87" cy="11" r="2"/>
+                            <span class="visually-hidden">PCMS-HRG</span>
+                            <svg class="team-wordmark" viewBox="0 0 390 48" width="390" height="48" aria-hidden="true" focusable="false">
+                                <defs>
+                                    <!-- Custom letterforms in a 40-unit cap height. -->
+                                    <path id="mark-pcms" fill-rule="evenodd" clip-rule="evenodd" d="
+                                        M1 2H36L45 11V23L36 32H12V42H1Z M12 11V23H31L34 20V14L31 11Z
+                                        M60 2H95V11H65L62 14V30L65 33H95V42H60L51 33V11Z
+                                        M102 42V2H114L129 21L144 2H156V42H145V18L129 37L113 18V42Z
+                                        M172 2H207V11H176L174 13V16L176 18H199L208 26V34L200 42H163V33H195L197 31V28L195 26H172L163 18V10Z
+                                        M215 18H235V26H215Z"/>
+                                    <path id="mark-hrg" fill-rule="evenodd" clip-rule="evenodd" d="
+                                        M242 2H253V17H275V2H286V42H275V26H253V42H242Z
+                                        M294 2H329L338 11V21L330 29L340 42H326L316 29H305V42H294Z M305 11V20H324L327 17V14L324 11Z"/>
+                                    <path id="mark-g" d="M354 2H389V11H359L356 14V30L359 33H378V26H365V18H389V42H354L345 33V11Z"/>
+                                    <linearGradient id="mark-silver" x2="0" y2="1">
+                                        <stop stop-color="#b1d6ed"/><stop offset=".28" stop-color="white"/>
+                                        <stop offset=".53" stop-color="#f8fcff"/><stop offset=".56" stop-color="#91b4d4"/>
+                                        <stop offset="1" stop-color="#f1ffff"/>
+                                    </linearGradient>
+                                    <linearGradient id="mark-ion" x2="1" y2=".56">
+                                        <stop stop-color="#a3fffb"/><stop offset=".35" stop-color="#38ebff"/>
+                                        <stop offset=".75" stop-color="#669aff"/><stop offset="1" stop-color="#be9bff"/>
+                                    </linearGradient>
+                                    <linearGradient id="mark-glint">
+                                        <stop stop-color="#dcffff" stop-opacity="0"/>
+                                        <stop offset=".42" stop-color="white" stop-opacity=".18"/>
+                                        <stop offset=".56" stop-color="white" stop-opacity=".95"/>
+                                        <stop offset="1" stop-color="#b1ebff" stop-opacity="0"/>
+                                    </linearGradient>
+                                    <g id="mark-letters"><use href="#mark-pcms"/><use href="#mark-hrg"/><use href="#mark-g"/></g>
+                                    <clipPath id="mark-face"><use href="#mark-pcms"/><use href="#mark-hrg"/><use href="#mark-g"/></clippath>
+                                </defs>
+                                <use class="mark-edge" href="#mark-letters" y="3.5" fill="#26517a"/>
+                                <use href="#mark-letters" y="1.6" fill="#527da3"/>
+                                <use href="#mark-pcms" fill="url(#mark-silver)"/>
+                                <g fill="url(#mark-ion)"><use href="#mark-hrg"/><use href="#mark-g"/></g>
+                                <g clip-path="url(#mark-face)">
+                                    <rect class="mark-glint" x="-110" width="100" height="48" fill="url(#mark-glint)"/>
+                                </g>
                             </svg>
                         </div>
                         <h1 class="hero-title" data-i18n="683e64be">Humanoid Robots,<br><span>Driven by Students</span></h1>

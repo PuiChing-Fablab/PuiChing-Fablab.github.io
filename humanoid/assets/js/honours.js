@@ -14,210 +14,174 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = reduce.matches;
     let index = 0, expanded = false;
-    // Each sector is bound to one article. The same angle drives the glass
-    // tiers, the photograph on the plinth and the hit areas on its faces.
-    const model=stage.querySelector('.honour-model');
-    const canvas=model.querySelector('canvas');
-    const ctx=canvas.getContext('2d');
-    if (!ctx || !window.IntersectionObserver || !window.ResizeObserver) return;
-    const tau=2*Math.PI, step=tau/items.length;
-    const wrap=i=>(i%items.length+items.length)%items.length;
-    const colours=items.map(item=>{
-        const css=getComputedStyle(item.querySelector('.honour-result'));
+    // A single continuous position drives both the drag and the settling
+    // motion. Wrap at the back of the arc, where the photos are invisible.
+    const gallery = stage.querySelector('.honour-gallery');
+    const count = items.length;
+    const wrap = i => (i%count + count)%count;
+    const distance = d => d - Math.round(d/count)*count;
+    let position=0, goal=0, frame=0, velocity=0, last=0, drag=null;
+    const entranceAnimations=[];
+    const colours = items.map(item=>{
+        const css = getComputedStyle(item.querySelector('.honour-result'));
         return ['--rank-accent','--rank-accent-2'].map(k=>css.getPropertyValue(k).trim());
     });
-    let angle=0, goal=0, frame=0, last=0, time=0, visible=false, drag=null, faces=[];
-    const ranks=[];
+    const slides = items.map((item,i)=>{
+        const slide=document.createElement('div');
+        slide.className='honour-slide';
+        slide.dataset.slide=i;
+        slide.setAttribute('aria-hidden','true');
+        const img=new Image();
+        img.alt='';
+        img.draggable=false;
+        img.decoding='async';
+        img.addEventListener('load',()=>{
+            if (img.naturalWidth >= img.naturalHeight) return;
+            slide.classList.add('is-portrait');
+            const backdrop=img.cloneNode();
+            backdrop.className='honour-backdrop';
+            slide.append(backdrop);
+        },{once:true});
+        img.src=item.querySelector('.honour-photo').src;
+        const reflection=img.cloneNode();
+        reflection.className='honour-reflection';
+        slide.append(img,reflection);
+        gallery.append(slide);
+        return slide;
+    });
     function draw() {
-        if (!visible || expanded || document.hidden || !canvas.width) return;
-        const nearest=drag ? wrap(Math.round(angle/step)) : index;
-        const [accent,edge]=colours[nearest];
-        const idle=reducedMotion || drag ? 0 : Math.sin(time*.91)*.075;
-        const spin=angle+idle;
-        const lift=reducedMotion ? 0 : Math.sin(time*1.58)*4;
-        ctx.setTransform(canvas.width/640,0,0,canvas.height/536,0,0);
-        ctx.clearRect(0,0,640,536);
-        const project=(a,r,y)=>{
-            const z=Math.cos(a)*r;
-            const scale=1200/(1200-z);
-            return [320+Math.sin(a)*r*scale,242+(y-242+z*.17)*scale];
-        };
-        const ring=(r,y)=>items.map((_,i)=>project((i-.5)*step-spin,r,y+lift));
-        function path(vertices) {
-            const p=new Path2D();
-            for (const [x,y] of vertices) p.lineTo(x,y);
-            p.closePath();
-            return p;
+        for (let i=0;i<count;i++) {
+            const slide=slides[i], delta=distance(i-position), d=Math.abs(delta);
+            slide.hidden=d>=2.8;
+            if (slide.hidden) continue;
+            const side=Math.sign(delta);
+            const x=side*(1-Math.exp(-1.22*d))*.51;
+            const depth=1-Math.exp(-1.7*d*d);
+            const scale=1-.22*depth-.073*d;
+            const rotation=side*(52*depth+3*d);
+            const y=depth*3+d*1.4;
+            slide.style.zIndex=String(300-Math.round(d*100));
+            slide.style.transform='translate3d('+(x*100)+'%,'+y+'%,0) scale('+scale+')';
+            slide.style.setProperty('--turn',rotation.toFixed(2)+'deg');
+            slide.style.setProperty('--depth',depth.toFixed(3));
+            slide.style.opacity=String(Math.min(1,(2.8-d)*1.75)*(1-.16*depth-.09*d));
+            slide.classList.toggle('is-front',d<.5);
         }
-        function light(x,y,r,colour) {
-            const halo=ctx.createRadialGradient(x,y,0,x,y,r);
-            halo.addColorStop(0,colour);
-            halo.addColorStop(1,colour.slice(0,7)+'00');
-            ctx.fillStyle=halo;
-            ctx.fillRect(x-r,y-r,2*r,2*r);
-        }
-        light(320,253,265,accent+'20');
-        ctx.lineJoin='round';
-        for(let i=0;i<90;i++) {
-            const a=i*tau/90-spin;
-            ctx.beginPath();
-            ctx.moveTo(...project(a,284,398));
-            ctx.lineTo(...project(a,i%10 ? 290 : 303,398));
-            ctx.strokeStyle=i%10 ? '#839dca80' : accent;
-            ctx.lineWidth=i%10 ? 1.15 : 3;
-            ctx.stroke();
-        }
-        const sectors=items.map((_,i)=>({i,j:wrap(i+1),z:Math.cos(i*step-spin)})).sort((a,b)=>a.z-b.z);
-        faces=[];
-        const deck=ring(267,282), floor=ring(267,387), base=ring(267,399);
-        for (const {i,j,z} of sectors) {
-            if (z<.18) continue;
-            const tile=path([deck[i],deck[j],floor[j],floor[i]]);
-            const tint=colours[i][0];
-            faces.push({tile,i});
-            ctx.fillStyle='#101d30';
-            ctx.fill(tile);
-            const img=buttons[i].firstChild;
-            if (img.naturalWidth && img.complete) {
-                // Affine projection along one facet, clipped to its perspective edges.
-                ctx.save();
-                ctx.clip(tile);
-                const dx=deck[j][0]-deck[i][0], dy=deck[j][1]-deck[i][1];
-                const h=Math.max(floor[i][1]-deck[i][1],floor[j][1]-deck[j][1]);
-                ctx.transform(dx/180,dy/180,0,h/111,...deck[i]);
-                ctx.globalAlpha=.42+.58*z;
-                const scale=Math.max(180/img.naturalWidth,111/img.naturalHeight);
-                const w=scale*img.naturalWidth, hImg=scale*img.naturalHeight;
-                ctx.drawImage(img,(180-w)/2,(111-hImg)/2,w,hImg);
-                ctx.restore();
-            }
-            ctx.strokeStyle=i===nearest?accent:'#264067';
-            ctx.lineWidth=i===nearest?2.8:1.3;
-            ctx.stroke(tile);
-            ctx.fillStyle=tint+(i===nearest?'ac':'48');
-            ctx.fill(path([floor[i],floor[j],base[j],base[i]]));
-        }
-        // Assemble the pyramid from separated, bevelled tiers. Distant facets
-        // are painted first so the front edge stays crisp as the tower turns.
-        for(const [r1,r2,y1,y2] of [[222,260,219,258],[141,211,138,205],[78,131,78,125],[0,68,16,66]]) {
-            const top=ring(r1,y1), bottom=ring(r2,y2), bevel=ring(r2,y2+7);
-            ctx.fillStyle='#0c213a';
-            ctx.fill(path(top));
-            ctx.strokeStyle=accent+'8a';
-            ctx.lineWidth=1;
-            ctx.stroke(path(top));
-            for(const {i,j,z} of sectors) {
-                const tint=i===nearest ? accent : (i%2 ? '#8b98fc' : '#56bcf2');
-                const face=path([top[i],top[j],bottom[j],bottom[i]]);
-                const glass=ctx.createLinearGradient(...top[i],...bottom[j]);
-                glass.addColorStop(0,i===nearest ? accent+'b0' : tint+'60');
-                glass.addColorStop(.45,i===nearest ? '#124566cf' : '#101c3bf0');
-                glass.addColorStop(1,i===nearest ? edge+'99' : tint+'48');
-                ctx.fillStyle=glass;
-                ctx.fill(face);
-                ctx.lineWidth=i===nearest?1.6:1;
-                ctx.strokeStyle=i===nearest?'#e1ffff':tint+'89';
-                ctx.stroke(face);
-                if(z<0) continue;
-                const lip=path([bottom[i],bottom[j],bevel[j],bevel[i]]);
-                ctx.fillStyle=tint+(i===nearest?'cd':'60');
-                ctx.fill(lip);
-                ctx.beginPath();
-                ctx.moveTo(...bottom[i]); ctx.lineTo(...bottom[j]);
-                ctx.strokeStyle=i===nearest?'white':tint;
-                ctx.lineWidth=i===nearest?2.6:1.3;
-                ctx.stroke();
-                faces.push({tile:face,i});
-            }
-        }
-        light(320,16+lift,33,accent+'ba');
-        light(320,16+lift,7,'#ffffff');
-        const label=ranks[nearest];
-        const y=184+lift;
-        const ink=ctx.createLinearGradient(145,y,495,y);
-        ink.addColorStop(0,accent); ink.addColorStop(.48,'white'); ink.addColorStop(1,edge);
-        ctx.textAlign='center';
-        ctx.textBaseline='middle';
-        ctx.font='700 62px "Space Grotesk","HRG Serif TC",serif';
-        const size=Math.min(62,365*62/ctx.measureText(label).width);
-        ctx.font='700 '+size+'px "Space Grotesk","HRG Serif TC",serif';
-        ctx.lineWidth=8;
-        ctx.strokeStyle='#071427ee';
-        ctx.strokeText(label,320,y);
-        ctx.fillStyle=ink;
-        ctx.fillText(label,320,y);
-        ctx.font='700 24px "Space Grotesk","HRG Serif TC",sans-serif';
-        ctx.fillStyle='#e8fbff';
-        const title=buttons[nearest].lastChild.textContent;
-        ctx.lineWidth=6;
-        ctx.strokeText(title,320,y+72,190);
-        ctx.fillText(title,320,y+72,190);
     }
     function tick(now) {
         frame=0;
-        if (!visible || expanded || document.hidden || reducedMotion || drag) return;
-        const dt=last ? Math.min(75,now-last) : 40;
-        if (dt >= (Math.abs(goal-angle)>.001?16:42)) {
-            last=now;
-            time+=dt/1000;
-            angle+=(goal-angle)*(1-Math.exp(-dt/120));
-            draw();
+        const dt=last?Math.min(64,now-last):16;
+        last=now;
+        const gap=goal-position;
+        if (reducedMotion || document.hidden || Math.abs(gap)<.001 && Math.abs(velocity)<.02) {
+            position=goal;
+            velocity=last=0;
+        } else {
+            const damping=Math.exp(-dt*.016);
+            const v=16*gap-velocity;
+            position=goal-(gap+v*dt/1000)*damping;
+            velocity=(velocity+v*dt*.016)*damping;
+            frame=requestAnimationFrame(tick);
         }
-        frame=requestAnimationFrame(tick);
+        draw();
     }
-    function sync() {
+    function settle() {
         cancelAnimationFrame(frame);
-        last=frame=0;
-        if (reducedMotion) angle=goal;
-        if (!visible || expanded || document.hidden) return;
-        const w=Math.min(1040,Math.round(model.clientWidth*Math.min(2,devicePixelRatio)));
-        if (w!==canvas.width) { canvas.width=w; canvas.height=Math.round(w*536/640); }
-        draw();
-        if (!reducedMotion && !drag) frame=requestAnimationFrame(tick);
+        frame=last=0;
+        if (expanded) return;
+        if (reducedMotion || document.hidden || Math.abs(position-goal)<.001) {
+            position=goal;
+            velocity=0;
+            draw();
+        } else frame=requestAnimationFrame(tick);
     }
-    model.addEventListener('pointerdown',e=>{
+    // Reveal the depth of the gallery once, when it actually comes into view.
+    if (window.IntersectionObserver && !reducedMotion) {
+        const entrance=new IntersectionObserver(([entry])=>{
+            if (!entry.isIntersecting) return;
+            entrance.disconnect();
+            if (reducedMotion || drag || frame) return;
+            for (const slide of slides) {
+                if (slide.hidden) continue;
+                const d=Math.abs(distance(Number(slide.dataset.slide)-index));
+                const entrance=slide.animate([
+                    { transform:'translateY(4%) scale(.74)',opacity:0 },
+                    { transform:slide.style.transform,opacity:slide.style.opacity }
+                ], {duration:630, delay:d*72, easing:'cubic-bezier(.17,.79,.23,1)',fill:'backwards'});
+                entranceAnimations.push(entrance);
+            }
+        }, {threshold:.25});
+        entrance.observe(gallery);
+    }
+    function stopEntrance() {
+        for (const animation of entranceAnimations.splice(0)) animation.cancel();
+    }
+    // Pointer parallax moves the near and far planes by different amounts.
+    // Ease back to neutral on exit, and stop scheduling frames once at rest.
+    let look=0, aim=0, camera=0, previous=0;
+    function pan(now) {
+        const dt=previous ? Math.min(64,now-previous) : 16;
+        look+=(aim-look)*(1-Math.exp(-dt/108));
+        if (Math.abs(aim-look)<.002) look=aim;
+        gallery.style.setProperty('--look',look.toFixed(4));
+        previous=look===aim ? 0 : now;
+        camera=look===aim ? 0 : requestAnimationFrame(pan);
+    }
+    function centre() {
+        aim=0;
+        if (reducedMotion || expanded) {
+            cancelAnimationFrame(camera);
+            camera=previous=look=0;
+            gallery.style.removeProperty('--look');
+        } else if (look && !camera) camera=requestAnimationFrame(pan);
+    }
+    gallery.addEventListener('pointerleave',centre);
+    gallery.addEventListener('pointerdown',e=>{
         if (!e.isPrimary || e.button!==0) return;
-        model.setPointerCapture(e.pointerId);
-        drag={id:e.pointerId,x:e.clientX,angle};
-        sync();
+        stopEntrance();
+        centre();
+        cancelAnimationFrame(frame);
+        frame=last=velocity=0;
+        drag={id:e.pointerId,x:e.clientX,start:position,slide:e.target.closest('.honour-slide')};
+        gallery.setPointerCapture(e.pointerId);
     });
-    model.addEventListener('pointermove',e=>{
+    gallery.addEventListener('pointermove',e=>{
+        if (!drag && !reducedMotion && e.pointerType==='mouse') {
+            const rect=gallery.getBoundingClientRect();
+            aim=(e.clientX-rect.left)*2/rect.width-1;
+            if (!camera) camera=requestAnimationFrame(pan);
+            return;
+        }
         if (drag?.id!==e.pointerId) return;
-        angle=drag.angle+(drag.x-e.clientX)*step*3.5/model.clientWidth;
+        position=drag.start+(drag.x-e.clientX)/Math.max(110,gallery.clientWidth*.24);
         draw();
     });
-    model.addEventListener('pointerup',e=>{
+    gallery.addEventListener('pointerup',e=>{
         if (drag?.id!==e.pointerId) return;
-        let next=Math.round(angle/step);
-        if (Math.abs(e.clientX-drag.x)<6) {
-            const box=canvas.getBoundingClientRect();
-            const x=(e.clientX-box.left)*canvas.width/box.width;
-            const y=(e.clientY-box.top)*canvas.height/box.height;
-            const face=faces.findLast(({tile})=>ctx.isPointInPath(tile,x,y));
-            next=face?.i ?? index;
+        const dx=drag.x-e.clientX;
+        let next=index;
+        if (Math.abs(dx)<6) {
+            if (drag.slide) next=Number(drag.slide.dataset.slide);
+        } else if (Math.abs(dx)>Math.min(48,gallery.clientWidth*.1)) {
+            next=Math.round(position);
+            if (next===Math.round(drag.start)) next+=Math.sign(dx);
         }
         drag=null;
         select(next);
     });
-    model.addEventListener('lostpointercapture',()=>{ if(drag) {drag=null;sync();} });
-    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(model);
-    new ResizeObserver(sync).observe(model);
-    document.addEventListener('visibilitychange',sync);
+    gallery.addEventListener('lostpointercapture',()=>{
+        if (drag) { drag=null; settle(); }
+    });
     reduce.addEventListener('change',event=>{
         reducedMotion=event.matches;
-        sync();
+        stopEntrance();
+        centre();
+        settle();
     });
-    document.fonts.ready.then(sync);
-    const buttons = items.map((item,i) => {
-        const button = document.createElement('button');
-        button.type = 'button';
+    const buttons=items.map((item,i)=>{
+        const button=document.createElement('button');
+        button.type='button';
         button.setAttribute('aria-controls',item.id);
-        const img = new Image();
-        img.addEventListener('load',draw,{once:true});
-        img.alt = '';
-        img.loading = 'lazy';
-        img.src = item.querySelector('.honour-photo').src;
-        button.append(img,document.createElement('span'));
         strip.append(button);
         button.addEventListener('click',()=>select(i));
         return button;
@@ -226,20 +190,19 @@
         items.forEach((item,i)=>{
             const title = item.querySelector('.honour-event').textContent;
             const results = Array.from(item.querySelectorAll('.honour-rank'),node=>node.textContent);
-            ranks[i]=results[0];
-            buttons[i].lastChild.textContent = item.querySelector('.honour-short').textContent;
+            buttons[i].textContent = item.querySelector('.honour-short').textContent;
             buttons[i].setAttribute('aria-label', title+' — '+results.join(', '));
             buttons[i].title = title;
         });
-        draw();
     }
     function select(i,all=false) {
+        stopEntrance();
         index=wrap(i);
-        const delta=index*step-angle;
-        goal=angle+Math.atan2(Math.sin(delta),Math.cos(delta));
+        goal=position+distance(index-position);
         expanded = all;
+        centre();
         stage.classList.toggle('is-interactive',!all);
-        arrows.hidden = strip.hidden = model.hidden = all;
+        arrows.hidden = strip.hidden = gallery.hidden = all;
         mode.setAttribute('aria-expanded',String(all));
         mode.querySelectorAll('span').forEach((label,n)=>label.hidden=all? n===0 : n===1);
         mode.firstElementChild.className = all ? 'bi bi-box' : 'bi bi-list-ul';
@@ -249,10 +212,11 @@
             buttons[j].tabIndex = index===j ? 0 : -1;
         });
         controls.querySelector('.honour-count').textContent = number(index+1)+' / '+number(items.length);
-        sync();
+        settle();
         if (all) return;
         const selected = buttons[index];
         stage.style.setProperty('--selection',colours[index][0]);
+        stage.style.setProperty('--second',colours[index][1]);
         strip.scrollTo({left:selected.offsetLeft-(strip.clientWidth-selected.offsetWidth)/2,
             behavior:reducedMotion?'instant':'smooth'});
     }
@@ -260,6 +224,7 @@
         const target = document.getElementById(location.hash.slice(1));
         const i = items.findIndex(item=>item.contains(target));
         if (i<0) return;
+        position=i;
         select(i);
         target.scrollIntoView({block:'nearest',behavior:'instant'});
     }
