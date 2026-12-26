@@ -133,7 +133,7 @@ T = {
     "8 students": "8 Schüler",
     "10 students": "10 Schüler",
     "RoboCup HSL &mdash; Large Division": "RoboCup HSL &mdash; Large Division",
-    "Joint 5th in the world, 2026": "Geteilter 5. Platz weltweit, 2026",
+    "Joint 5th Place, 2026": "Geteilter 5. Platz, 2026",
     "WHRG quarter-finals · RCAP 1st Place": "WHRG-Viertelfinale · RCAP 1. Platz",
     "Soccer 3v3 U19 · Humanoid OnStage · half marathon":
         "Fußball 3v3 U19 · Humanoid OnStage · Halbmarathon",
@@ -159,7 +159,6 @@ T = {
     "Three results that defined our first full competitive season.":
         "Drei Ergebnisse, die unsere erste volle Wettkampfsaison geprägt haben.",
     "1st Place": "1. Platz",
-    "Joint 5th": "Geteilter 5.",
     "Quarter-finals": "Viertelfinale",
     "Champion": "Sieger",
     "Participant": "Teilnehmer",
@@ -296,7 +295,7 @@ T = {
     "First official competitions": "Erste offizielle Wettkämpfe",
     "The Beijing Middle School Humanoid Soccer League, then the Beijing Yizhuang Humanoid Robot Half Marathon as the only middle school in the field.":
         "Die Pekinger Humanoid Soccer League für Mittelschulen, danach der Halbmarathon für humanoide Roboter in Peking-Yizhuang als einzige Mittelschule im Feld.",
-    "RoboCup 2026, Incheon &mdash; joint 5th in the world": "RoboCup 2026 in Incheon &mdash; geteilter 5. Platz weltweit",
+    "RoboCup 2026, Incheon &mdash; Joint 5th Place": "RoboCup 2026 in Incheon &mdash; geteilter 5. Platz",
     "The T1 line's debut in the Major bracket of the Humanoid Soccer League, Large Division.":
         "Das Debüt der T1-Linie im Major-Feld der Humanoid Soccer League, Large Division.",
     "RCAP champions and WHRG quarter-finalists": "RCAP-Sieger und WHRG-Viertelfinalist",
@@ -451,8 +450,8 @@ T.update({
         "Booster-Champion-Urkunde für PCMS-HRG, Staffel 1, simulierter 3v3-Fußball",
 
     "RoboCup 2026 — Humanoid Soccer League, Incheon": "RoboCup 2026 — Humanoid Soccer League, Incheon",
-    "<strong>Joint 5th in the world</strong> &mdash; RoboCup Humanoid Soccer League, Large Division.":
-        "<strong>Geteilter 5. Platz weltweit</strong> in der Large Division der RoboCup Humanoid Soccer League.",
+    "<strong>Joint 5th Place</strong> &mdash; RoboCup Humanoid Soccer League, Large Division.":
+        "<strong>Geteilter 5. Platz</strong> in der Large Division der RoboCup Humanoid Soccer League.",
     "RoboCup is the largest robotics and AI competition in the world. In 2026 the Humanoid League and the Standard Platform League merged into the new <strong>Humanoid Soccer League (HSL)</strong>, and PCMS-HRG entered its <strong>Large Division</strong> &mdash; the tier for robots up to 190&nbsp;cm and 80&nbsp;kg &mdash; in the Major bracket, competing against university and research laboratory teams.":
         "Der RoboCup ist der größte Robotik- und KI-Wettbewerb der Welt. 2026 verschmolzen die Humanoid League und die Standard Platform League zur neuen <strong>Humanoid Soccer League (HSL)</strong>, und PCMS-HRG trat in deren <strong>Large Division</strong> an &mdash; der Klasse für Roboter bis 190&nbsp;cm und 80&nbsp;kg &mdash; im Major-Feld gegen Universitäts- und Forschungsteams.",
     "The HSL is deliberately unforgiving. Robots must play with a human-like body plan and human-like senses; there are no shortcuts through range sensors or external tracking. Over five intensive days the students handled unfamiliar lighting, hardware faults and mid-match strategy changes on their own.":
@@ -554,14 +553,8 @@ T.update({
     "Competed through qualifiers and group stage": "Qualifikation und Gruppenphase bestritten",
     "Only secondary school in the world to compete": "Einzige weiterführende Schule weltweit im Teilnehmerfeld",
     "Quarter-finals (Top 8)": "Viertelfinale (Top 8)",
-    "1st in the world": "Weltmeister",
-    "2nd in the world": "Zweiter der Welt",
-    "Joint 5th in the world": "Geteilter 5. Platz weltweit",
-    "8th in the world": "Achter der Welt",
-    "7th in the world · Outstanding Engineering Process award": "Siebter der Welt · Auszeichnung für herausragenden Entwicklungsprozess",
-    "7th in the world &mdash; Outstanding Engineering Process award": "Siebter der Welt &mdash; Auszeichnung für herausragenden Entwicklungsprozess",
-    "14th in the world · the only secondary school team to pass qualification": "Vierzehnter der Welt · einziges Schulteam, das die Qualifikation bestand",
-    "14th in the world &mdash; only secondary school team to pass qualification": "Vierzehnter der Welt &mdash; einziges Schulteam, das die Qualifikation bestand",
+    "Joint 5th Place": "Geteilter 5. Platz",
+    "8th Place": "8. Platz",
     "Junior Soccer SuperTeam Infrared": "Junior Soccer SuperTeam Infrared",
     "Junior Soccer Infrared": "Junior Soccer Infrared",
     "Junior Rescue Maze": "Junior Rescue Maze",
@@ -844,7 +837,7 @@ T.update({
     "23–25 September 2026": "23.–25. September 2026",
     "GDTE 2026 — Humanoid Robot Soccer 3v3": "GDTE 2026 — Humanoider Roboterfußball 3 gegen 3",
     "<i class=\"bi bi-geo-alt\"></i>Hangzhou Grand Convention and Exhibition Center": "<i class=\"bi bi-geo-alt\"></i>Hangzhou Grand Convention and Exhibition Center",
-    "2nd &amp; 3rd": "2. &amp; 3. Platz",
+    "2nd &amp; 3rd Places": "2. &amp; 3. Platz",
     "<strong>2nd Place — PCMS-HRG-1</strong> and <strong>3rd Place — PCMS-HRG-2</strong> in autonomous humanoid robot soccer 3v3.": "<strong>2. Platz — PCMS-HRG-1</strong> und <strong>3. Platz — PCMS-HRG-2</strong> im autonomen humanoiden Roboterfußball 3 gegen 3.",
     "From 23 to 25 September, PCMS-HRG took part in the <strong>2026 Global Digital Trade Innovation Competition (Embodied Intelligent Robot Challenge)</strong> at Hangzhou Grand Convention and Exhibition Center. The two teams, PCMS-HRG-1 and PCMS-HRG-2, won second and third place respectively in humanoid robot soccer 3v3.": "Vom 23. bis 25. September nahm PCMS-HRG am <strong>2026 Global Digital Trade Innovation Competition (Embodied Intelligent Robot Challenge)</strong> im Hangzhou Grand Convention and Exhibition Center teil. Die beiden Teams PCMS-HRG-1 und PCMS-HRG-2 belegten im humanoiden Roboterfußball 3 gegen 3 den zweiten beziehungsweise dritten Platz.",
     "Robots had to pass, shoot and make attacking and defensive decisions autonomously, identify teammates' positions and coordinate in real time, with no human remote control. The event tested code, reliable robot operation, tactical design and multi-robot teamwork.": "Die Roboter mussten selbstständig passen, schießen sowie Angriffs- und Verteidigungsentscheidungen treffen, die Positionen ihrer Mitspieler erkennen und sich in Echtzeit abstimmen — ohne menschliche Fernsteuerung. Gefordert waren zuverlässige Programme und Roboter, taktische Planung und die Zusammenarbeit mehrerer Roboter.",
@@ -945,7 +938,7 @@ T.update({
     "<i class=\"bi bi-geo-alt\"></i>Macau": "<i class=\"bi bi-geo-alt\"></i>Macau",
     "PCMS-HRG-Alpha — 2nd Place": "PCMS-HRG-Alpha — 2. Platz",
     "PCMS-HRG-Beta — 1st Place": "PCMS-HRG-Beta — 1. Platz",
-    "1st &amp; 2nd": "1. und 2.",
+    "1st &amp; 2nd Places": "1. und 2.",
     "Education": "Bildung",
 
     "<strong>PCMS-HRG-Beta</strong> won the title and <strong>PCMS-HRG-Alpha</strong> finished second in an all-Pui Ching final.": "Im Finale der beiden Teams von Pui Ching holte <strong>PCMS-HRG-Beta</strong> den Titel. <strong>PCMS-HRG-Alpha</strong> wurde Zweiter.",
@@ -965,7 +958,7 @@ T.update({
 # RCAP-MOI 2026
 T.update({
     "Epsilon with the other RCAP Influencer Award winners": "Epsilon mit den weiteren Gewinnern des RCAP Influencer Award",
-    "RCAP Beijing 1st · RCAP-MOI 1st &amp; 2nd · AIE 1st &amp; 2nd · GDTE 2nd &amp; 3rd · WHRG Top 8": "RCAP Peking 1. · RCAP-MOI 1. und 2. · AIE 1. und 2. · GDTE 2. und 3. · WHRG Top 8",
+    "RCAP Beijing 1st Place · RCAP-MOI 1st &amp; 2nd Places · AIE 1st &amp; 2nd Places · GDTE 2nd &amp; 3rd Places · WHRG Top 8": "RCAP Peking 1. · RCAP-MOI 1. und 2. · AIE 1. und 2. · GDTE 2. und 3. · WHRG Top 8",
     "Humanoid OnStage U19": "Humanoid OnStage U19",
     "PCMS-HRG teams — RCAP-MOI 2026": "PCMS-HRG-Teams — RCAP-MOI 2026",
     "Gamma won the title, Beta took second place and Delta won Best Team Description Paper.": "Gamma gewann den Titel, Beta wurde Zweiter und Delta erhielt den Preis für die beste technische Teamdokumentation.",
@@ -987,7 +980,7 @@ T.update({
     "Major Soccer · Middle Division": "Major-Fußball · Middle Division",
     "<strong>U19 Soccer · Middle Division</strong> — Gamma won the title, Beta took second place and Delta won Best Team Description Paper.": "<strong>U19-Fußball · Middle Division</strong> — Gamma gewann den Titel, Beta wurde Zweiter und Delta erhielt den Preis für die beste technische Teamdokumentation.",
     "Team mentor": "Teambetreuer",
-    "Alpha — 2nd Place": "Alpha — 2. Platz",
+    "Alpha — <strong>2nd Place</strong>": "Alpha — <strong>2. Platz</strong>",
     "U19 Soccer · Middle Division": "U19-Fußball · Middle Division",
     "November 2026": "November 2026",
     "RCAP-MOI — Major Soccer · Middle Division": "RCAP-MOI — Major-Fußball · Middle Division",
@@ -995,10 +988,10 @@ T.update({
     "Lei Pui Weng — Best Assistant Referee": "Lei Pui Weng — Beste Schiedsrichterassistenz",
     "PCMS-HRG-Gamma · U19 Soccer": "PCMS-HRG-Gamma · U19-Fußball",
     "Teams prepare their K1 robots beside the pitch": "Die Teams bereiten ihre K1-Roboter am Spielfeldrand vor",
-    "Epsilon — 2nd Place": "Epsilon — 2. Platz",
+    "Epsilon — <strong>2nd Place</strong>": "Epsilon — <strong>2. Platz</strong>",
     "In their learning journals, Gamma examined how three robots share roles, Beta tested how to tell whether the ball was still in view, and Delta traced communication failures in the robot logs.": "In den Lerntagebüchern untersuchte Gamma die Rollenverteilung unter drei Robotern. Beta prüfte, woran sich erkennen lässt, ob der Ball noch im Sichtfeld ist. Delta untersuchte Kommunikationsfehler anhand der Roboterprotokolle.",
     "27–29 November 2026": "27.–29. November 2026",
-    "Gamma — 1st Place": "Gamma — 1. Platz",
+    "Gamma — <strong>1st Place</strong>": "Gamma — <strong>1. Platz</strong>",
     "A goalmouth scramble in the school hall": "Gedränge vor dem Tor in der Schulaula",
 
     "<strong>Humanoid OnStage U19</strong> — Epsilon took second place and also received the RCAP Influencer Award.": "<strong>Humanoid OnStage U19</strong> — Epsilon belegte den zweiten Platz und erhielt außerdem den RCAP Influencer Award.",
@@ -1006,7 +999,7 @@ T.update({
     "RCAP-MOI — U19 Soccer · Middle Division": "RCAP-MOI — U19-Fußball · Middle Division",
     "<i class=\"bi bi-calendar3\"></i>27–29 Nov 2026": "<i class=\"bi bi-calendar3\"></i>27.–29. Nov. 2026",
     "PCMS-HRG-Beta · U19 Soccer": "PCMS-HRG-Beta · U19-Fußball",
-    "Beta — 2nd Place": "Beta — 2. Platz",
+    "Beta — <strong>2nd Place</strong>": "Beta — <strong>2. Platz</strong>",
     "PCMS-HRG-Epsilon · Humanoid OnStage U19": "PCMS-HRG-Epsilon · Humanoid OnStage U19",
     "Gamma and Beta finished first and second in U19 soccer. Alpha took second place in Major soccer, and Epsilon was runner-up in Humanoid OnStage U19.": "Gamma und Beta belegten im U19-Fußball die ersten beiden Plätze. Alpha wurde im Major-Fußball Zweiter, Epsilon bei Humanoid OnStage U19.",
     "Gamma, Beta and Delta at the U19 soccer awards ceremony": "Gamma, Beta und Delta bei der Siegerehrung im U19-Fußball",
@@ -1196,7 +1189,7 @@ T.update({
     "Browse match reports, training sessions and outreach events by activity type or programme line.": "Entdecken Sie Spielberichte, Trainingseinheiten und öffentliche Veranstaltungen nach Kategorie oder Trainingsgruppe.",
     "Watch our robots in action and see how the team prepares for each match.": "Sehen Sie unsere Roboter im Einsatz und unser Team bei der Spielvorbereitung.",
     "In our first season, we reached the RoboCup quarter-finals and won titles in humanoid football and OnStage.": "In unserer ersten Saison erreichten wir das RoboCup-Viertelfinale und gewannen Titel im humanoiden Roboterfußball und bei OnStage.",
-    "Follow our season from the first training camp in Beijing to the final in Macau.": "Verfolgen Sie unsere Saison vom ersten Trainingslager in Peking bis zum Finale in Macau.",
+    "From the AIE final in Macau back to our first training camp in Beijing.": "Vom AIE-Finale in Macau zurück zum ersten Trainingslager in Peking.",
     "Contact our team to arrange a visit, workshop or joint project. For questions about training, email a coach directly.": "Kontaktieren Sie uns für einen Besuch, einen Workshop oder ein gemeinsames Projekt. Bei Fragen zum Training schreiben Sie direkt an einen Trainer.",
     "Write Python to guide a virtual K1 past defenders and score in five football challenges.": "Programmiere einen virtuellen K1 in Python, um die Abwehr zu überwinden und in fünf Fußballaufgaben Tore zu erzielen.",
     "Look up the terms we use to describe robot movement, sensors and control.": "Hier findest du Begriffe zu Roboterbewegung, Sensoren und Steuerung.",
@@ -1211,4 +1204,16 @@ T.update({
     "RoboCup 2026 in Incheon": "RoboCup 2026 in Incheon",
     "AIE Macau 2026": "AIE Macau 2026",
     "PCMS-HRG joined the Pui Ching delegation in Incheon, where the school placed in every event it entered. As a secondary school, Pui Ching competed in RoboCup@Home and the Humanoid Soccer League, two Major events usually contested by universities and research institutes.": "PCMS-HRG reiste mit der Schuldelegation nach Incheon. Pui Ching erreichte in allen gemeldeten Disziplinen eine Platzierung. Als Sekundarschule trat Pui Ching auch bei RoboCup@Home und in der Humanoid Soccer League an, zwei Major-Wettbewerben, in denen meist Universitäten und Forschungsinstitute antreten.",
+    "7th Place": "7. Platz",
+    "Outstanding Engineering Process award": "Auszeichnung für herausragenden Entwicklungsprozess",
+    "14th Place": "14. Platz",
+    "Only secondary school team to pass qualification": "Einziges Schulteam, das die Qualifikation bestand",
+})
+
+# Result tables emphasise the placement within the translated label.
+T.update({
+    "PCMS-HRG-Beta — <strong>1st Place</strong>": "PCMS-HRG-Beta — <strong>1. Platz</strong>",
+    "PCMS-HRG-Alpha — <strong>2nd Place</strong>": "PCMS-HRG-Alpha — <strong>2. Platz</strong>",
+    "PCMS-HRG-1 — <strong>2nd Place</strong>": "PCMS-HRG-1 — <strong>2. Platz</strong>",
+    "PCMS-HRG-2 — <strong>3rd Place</strong>": "PCMS-HRG-2 — <strong>3. Platz</strong>",
 })

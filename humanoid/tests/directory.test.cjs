@@ -72,7 +72,7 @@ test('honours open with RoboCup and link each competition to its activity', () =
     const activities = read('activities.html');
     const groups = Array.from(honours.matchAll(/<article class="honour-group" id="honour-([^"]+)">([\s\S]*?)<\/article>/g));
     assert.equal(groups[0][1], 'robocup');
-    assert.match(groups[0][2], /Joint 5th in the world/);
+    assert.match(groups[0][2], /Joint 5th Place/);
     assert.equal(new Set(groups.map(m => m[1])).size, groups.length);
     for (const [, id, section] of groups) {
         assert.ok(section.includes('href="activities.html#act-' + id + '"'), id);
@@ -84,18 +84,47 @@ test('honours open with RoboCup and link each competition to its activity', () =
     assert.equal(honours.match(/class="honour-rank"/g).length, 13);
 });
 
-test('each result has a distinct emblem and the two record tables retain their context', () => {
+test('the season starts with the latest competition and the school table leads with HRG', () => {
     const html = read('achievements.html');
-    const results = html.split('<div class="honour-result ').slice(1);
-    const icons = results.map(block => {
-        const icon = block.match(/<svg class="honour-insignia"[^>]*aria-hidden="true"[^>]*>([\s\S]*?)<\/svg>/)[1];
-        for (const [,id] of icon.matchAll(/<use href="#([^"]+)"/g)) assert.ok(html.includes('id="'+id+'"'));
-        return icon;
-    });
-    assert.equal(new Set(icons).size, 13);
+    const [season,school] = Array.from(html.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g), m=>m[1]);
+    const dates = Array.from(season.matchAll(/<tr>\s*<td [^>]*>([^<]+)<\/td>/g), ([,date])=>
+        Date.parse(date.replace(/–\d+/, '').replace(/^([A-Z])/, '1 $1')));
+    assert.equal(dates.length,13);
+    assert.ok(dates.every(Number.isFinite));
+    assert.deepEqual(dates, [...dates].sort((a,b)=>b-a));
+    assert.match(school.split('</tr>')[0], /PCMS-HRG/);
     assert.doesNotMatch(html, /What Comes Next|href="#next"|id="next"/);
     assert.equal(html.match(/<table class="result-table/g).length, 2);
     assert.match(html, /id="robocup-delegation"[\s\S]*?<p class="section-intro"[^>]*>[^<]*Incheon[^<]*RoboCup@Home[^<]*Humanoid Soccer League[^<]*<\/p>/);
+});
+
+test('standings keep the same columns and plain placement labels in every language', () => {
+    const tables = file => Array.from(read(file).matchAll(/<table class="result-table[^"]*">([\s\S]*?)<\/table>/g), m => m[1]);
+    const [season, school] = tables('achievements.html');
+    const [report] = tables('activities.html');
+    const results = table => Array.from(table.matchAll(/<div class="result-place" data-i18n="(\w+)">([^<]+)<\/div>/g));
+    for (const [table, width, count] of [[season,5,13], [school,3,6], [report,3,6]]) {
+        assert.equal(table.match(/<th scope="col"/g).length, width);
+        const rows = Array.from(table.split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g));
+        assert.equal(rows.length, count);
+        for (const [, row] of rows) assert.equal(row.match(/<td[ >]/g).length, width);
+    }
+    const expected = ['Joint 5th Place', '1st Place', '2nd Place', '7th Place', '8th Place', '14th Place'];
+    assert.deepEqual(results(school).map(m => m[2]), expected);
+    assert.deepEqual(results(report).map(m => m[2]), expected);
+    assert.deepEqual(results(season).map(m => m[2]), ['1st Place', 'Joint 5th Place']);
+    for (const file of ['home.html', 'about.html', 'achievements.html', 'activities.html']) {
+        assert.match(read(file), /Joint 5th Place/);
+        assert.doesNotMatch(read(file), /5th in the world/i);
+    }
+    assert.deepEqual(results(report).map(m => m[1]), results(school).map(m => m[1]));
+    const labels = Array.from((season + school).matchAll(/data-i18n="(\w+)">[^<]*<strong>/g), m => m[1]);
+    for (const lang of ['zh-Hant', 'de', 'it']) {
+        const line = read('../assets/i18n/' + lang + '.js').split('\n')[1];
+        const dictionary = JSON.parse(line.slice(line.indexOf('{'), -1));
+        for (const [, key] of results(school)) assert.match(dictionary[key], /^[^<>]+$/, lang + ' ' + key);
+        for (const key of labels) assert.match(dictionary[key], /<strong>[^<]+<\/strong>/, lang + ' ' + key);
+    }
 });
 
 test('the site entry points and each page identify the same website and offer both icon formats', () => {

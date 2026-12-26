@@ -272,16 +272,16 @@
         const logo=badge.querySelector('img');
         const caption=badge.querySelector('.portrait-caption');
         const faces=Array.from(panel.querySelectorAll('.team-portrait'));
-        // Coordinates in hundredths of the panel width, followed by depth.
-        // The three coaches lead the roster. Unmapped rosters keep the static directory.
-        const slots=[
-            [50,16,.72],[32,26,.85],[68,25,.82],
-            [17,16,.42],[35,8,.07],[65,8,.19],[83,15,.37],
-            [8,32,.22],[20,40,.9],[80,39,.92],[92,31,.18],
-            [8,52,.68],[23,56,.47],[77,55,.52],[92,50,.54],
-            [15,69,.28],[32,72,.35],[50,68,1],[67,72,.3],[85,68,.62]
+        // Inner orbit for the coaches, two wider orbits for the team.
+        // One turn shared by all tracks keeps adjacent faces separated.
+        const coaches=faces.filter(face=>face.hash.startsWith('#coach-')).length;
+        if (!coaches || coaches>4 || faces.length-coaches>20) return;
+        const middle=Math.round((faces.length-coaches)*.41);
+        const tracks=[
+            {rx:22,ry:17, count:coaches, phase:-Math.PI/2},
+            {rx:33.5,ry:26, count:middle, phase:-.35},
+            {rx:45,ry:36, count:faces.length-coaches-middle, phase:.14}
         ];
-        if (faces.length!==slots.length) return;
         const canvas=document.createElement('canvas');
         const ctx=canvas.getContext('2d');
         if (!ctx) return;
@@ -293,21 +293,17 @@
         badge.draggable=false;
         const team=faces.map((el,i)=>{
             el.draggable=el.querySelector('img').draggable=false;
-            const [x,y,z]=slots[i];
-            return {el,x,y,z,focus:0,px:x,py:y,phase:i*2.39996};
+            const k=i<coaches ? 0 : i<coaches+middle ? 1 : 2;
+            const orbit=tracks[k];
+            const a=orbit.phase+2*Math.PI*i/orbit.count;
+            return {el,orbit,a,z:.5,focus:0,px:50,py:41,phase:i*2.39996};
         });
         let active=-1, near=-1, keyboard=-1, pointer=null;
         let visible=false, frame=0, last=0, time=0, size=0, height=0, next=0;
         let panX=0, panY=0, starsAt=-1;
-        // Give the two dust lanes different radii and speeds. Only the depth
-        // projection changes between frames, so the stars do not flicker.
-        const dust=Array.from({length:1050},(_,i)=>{
-            const r=9+Math.sqrt(Math.random())*48;
-            const angle=r*.052+Math.random()*2.3+(i%2)*Math.PI;
-            return {r,angle,lift:(Math.random()+Math.random()-1)*10,weight:.27+Math.random()*.73};
-        });
-        const sparks=Array.from({length:18},(_,i)=>({
-            angle:i*2.39996, radius:6.6+(i%6)*.75, size:i%4===0?.48:.27
+        let rotation=0;
+        const sparks=Array.from({length:12},(_,i)=>({
+            angle:i*2.39996, radius:5.2+(i%6)*.73, size:i%4===0?.36:.2
         }));
         function select(index) {
             if (index===active) return;
@@ -316,35 +312,40 @@
             const el=faces[index];
             el.classList.add('is-current');
             badge.href=el.getAttribute('href');
-            badge.classList.toggle('is-coach',index<3);
+            badge.classList.toggle('is-coach',index<coaches);
             caption.replaceChildren(el.querySelector('.team-portrait__name').cloneNode(true));
             next=time+4;
         }
         function stars() {
             ctx.clearRect(0,0,100,height);
-            ctx.save();
-            ctx.translate(50+panX,40+panY);
-            ctx.rotate(-.24+panX*.05);
-            for (const p of dust) {
-                const a=p.angle+time*(.048+1.05/p.r);
-                const depth=Math.sin(a);
-                const scale=1+depth*.16;
-                const x=p.r*Math.cos(a)*scale, y=p.r*depth*.46+p.lift;
-                const dot=(.13+.36*p.weight)*scale;
-                ctx.fillStyle=x<0 ? (p.weight>.75?'#ffd2dc':'#ff426d') : (p.weight>.75?'#baeaff':'#529bff');
-                ctx.globalAlpha=(.65+depth*.22)*p.weight*Math.min(1,(57-p.r)/10);
-                ctx.fillRect(x,y,dot,dot);
+            for (const t of tracks) {
+                const ink=ctx.createLinearGradient(50-t.rx,0,50+t.rx,0);
+                ink.addColorStop(0,'#53b6ff72');
+                ink.addColorStop(.52,'#909dff4d');
+                ink.addColorStop(1,'#ff729270');
+                ctx.strokeStyle=ink;
+                ctx.lineWidth=.14;
+                ctx.beginPath();
+                ctx.ellipse(50,41,t.rx,t.ry,0,0,2*Math.PI);
+                ctx.stroke();
             }
-            ctx.restore();
             for (const p of team) {
-                ctx.fillStyle=p.x<50?'#ff94a7':'#80d2ff';
-                ctx.globalAlpha=.3+p.focus*.58;
+                const r=p.orbit===tracks[0]?5.5:4.25;
+                const colour=p.px<50?'#7fcaff':'#ff91af';
+                ctx.fillStyle=ctx.strokeStyle=colour;
                 for (const star of sparks) {
-                    const a=star.angle+p.phase+time*.24;
-                    const r=star.radius*(.88+.23*p.z+p.focus*.45);
-                    const dot=star.size*(.8+p.z*.35+p.focus*.5);
+                    const a=star.angle+p.phase+time*.26;
+                    const dist=(star.radius+r-4)*(.86+.27*p.z+p.focus*.26);
+                    const x=p.px+dist*Math.cos(a), y=p.py+dist*Math.sin(a)*.86;
+                    ctx.globalAlpha=.085+p.focus*.24;
+                    ctx.lineWidth=.1;
                     ctx.beginPath();
-                    ctx.arc(p.px+r*Math.cos(a),p.py+r*Math.sin(a)*.77,dot,0,Math.PI*2);
+                    ctx.moveTo(p.px,p.py);
+                    ctx.lineTo(x,y);
+                    ctx.stroke();
+                    ctx.globalAlpha=.24+.38*p.z+p.focus*.34;
+                    ctx.beginPath();
+                    ctx.arc(x,y,star.size*(.86+p.z*.28+p.focus*.56),0,Math.PI*2);
                     ctx.fill();
                 }
             }
@@ -357,7 +358,7 @@
             const ease=motion ? 1-Math.exp(-dt*10) : 1;
             panX+=((motion && pointer ? pointer.x/50-1 : 0)-panX)*ease;
             panY+=((motion && pointer ? pointer.y/41-1 : 0)-panY)*ease;
-            let closest=-1, distance=10;
+            let closest=-1, distance=7;
             if (pointer) team.forEach((p,i)=>{
                 const d=Math.hypot(pointer.x-p.px,pointer.y-p.py);
                 if (d<distance) { closest=i; distance=d; }
@@ -369,17 +370,19 @@
                 if (near>=0) select(near);
             }
             if (near<0 && !pointer && time>=next) select((active+1)%faces.length);
+            if (motion && near<0 && !pointer) rotation+=dt*.057;
             team.forEach((p,i)=>{
                 p.focus+=((i===near?1:0)-p.focus)*ease;
-                const phase=p.phase+time*.58;
-                const depth=p.z-.5;
-                p.px=p.x+Math.cos(phase)*.88+depth*panX*2.1;
-                p.py=p.y+Math.sin(phase*.84)*1.04+depth*panY*1.85;
-                const scale=.84+p.z*.17+.023*Math.cos(phase)+p.focus*.2;
+                const angle=p.a+rotation;
+                const sin=Math.sin(angle);
+                p.z=(1+sin)*.5;
+                p.px=50+Math.cos(angle)*p.orbit.rx+panX*sin*.65;
+                p.py=41+sin*p.orbit.ry+panY*sin*.55;
+                const scale=.84+.16*p.z+p.focus*.25;
                 p.el.style.transform='translate3d('+(p.px-50).toFixed(2)+'cqw,'+(p.py-height/2).toFixed(2)+'cqw,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
-                p.el.style.opacity=(i===active?1:.7+.29*p.z-(near>=0?.13:0)).toFixed(2);
+                p.el.style.opacity=(i===active?1:.69+.29*p.z-(near>=0?.16:0)).toFixed(2);
             });
-            logo.style.transform='perspective(420px) rotateY('+(13*panX+10*Math.sin(time*.7))+'deg) rotateX('+(-panY*12+6*Math.cos(time*.7))+'deg)';
+            logo.style.transform='perspective(420px) rotateY('+(25*panX+16*Math.sin(time*.72))+'deg) rotateX('+(-panY*18+8*Math.cos(time*.74))+'deg)';
             if (!motion || time-starsAt>=.031) stars();
         }
         function tick(now) {
@@ -746,8 +749,8 @@
         const inkColour = name=>palette.getPropertyValue('--hrg-'+name).trim();
         const red=inkColour('red'), blue=inkColour('blue');
         const spectrum = [
-            [0,red], [.16,inkColour('rose')], [.32,red], [.46,blue],
-            [.63,inkColour('ice')], [.82,blue]
+            [0,red], [.16,inkColour('rose')], [.32,inkColour('cherry')], [.46,blue],
+            [.63,inkColour('ice')], [.82,inkColour('azure')]
         ];
         function resize() {
             if (!visible || document.hidden) return;
@@ -1044,31 +1047,9 @@
         var burst = null, burstNumber = 0;
         var circuits = [];
         function route(points) { return {points,branches:[]}; }
-        function drawTrace(path, branch) {
-            ctx.strokeStyle = branch ? 'rgba(127,151,226,.17)' : 'rgba(108,191,246,.26)';
-            ctx.lineWidth = .9;
-            ctx.beginPath();
-            path.points.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-            ctx.stroke();
-            if (branch) {
-                var end = path.points[path.points.length - 1];
-                ctx.strokeRect(end[0] - 3, end[1] - 3, 6, 6);
-            } else {
-                path.branches.forEach(function (spur) {
-                    var start = spur.points[0];
-                    ctx.beginPath();
-                    ctx.arc(start[0],start[1],6,0,Math.PI*2);
-                    ctx.stroke();
-                    ctx.fillStyle = '#86def366';
-                    ctx.fillRect(start[0] - 2, start[1] - 2, 4, 4);
-                    drawTrace(spur, true);
-                });
-            }
-        }
         function buildCircuits() {
             var w = width, h = height, bevel = Math.min(36, w * .04, h * .055);
-            // The visible copper traces and the pulses share these exact paths.
-            // Horizontal buses, 45-degree bends and return legs replace falling bolts.
+            // Route the intermittent bursts without drawing permanent lines over the horizon.
             circuits = [
                 route([[-24, h * .84], [w * .08, h * .84], [w * .08 + bevel, h * .84 - bevel],
                     [w * .08 + bevel, h * .55 + bevel], [w * .08 + bevel * 2, h * .55],
@@ -1149,7 +1130,6 @@
             ctx.globalCompositeOperation='source-over';
             ctx.globalAlpha=1;
             ctx.clearRect(0,0,width,height);
-            circuits.forEach(path=>drawTrace(path,false));
             if (!burst || !burst.started) return;
             const age=now-burst.started;
             // A brief leader, a sharp strike and a weaker echo. Only the lines brighten.

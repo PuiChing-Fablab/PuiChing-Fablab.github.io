@@ -43,14 +43,11 @@
             slide.append(backdrop);
         },{once:true});
         img.src=item.querySelector('.honour-photo').src;
-        const reflection=img.cloneNode();
-        reflection.className='honour-reflection';
-        slide.append(img,reflection);
+        slide.append(img);
         gallery.append(slide);
         return slide;
     });
-    // Project a tilted disc of stars around the photos. Keep the centre
-    // clear of dust, including while two photographs trade places.
+    // The star field lives behind the entire gallery and follows each change of direction.
     function createGalaxy() {
         if (!window.IntersectionObserver || !window.ResizeObserver) return ()=>{};
         const sky=document.createElement('canvas');
@@ -59,12 +56,12 @@
         sky.className='honour-galaxy';
         sky.setAttribute('aria-hidden','true');
         gallery.prepend(sky);
-        const stars=Array.from({length:2350},(_,i)=>{
-            const a=Math.random()*Math.PI*2;
-            const scatter=(Math.random()+Math.random()-1);
-            const radius=i%5===0 ? .12+.53*Math.random() : .49+scatter*.066;
-            return {a,radius,arm:i%3-1,phase:i*2.4,depth:Math.random(),size:Math.random()**5};
-        });
+        // A diffuse inclined band, dispersed at the edges. The pictures
+        // fade into it, so no particles are ever painted across the faces.
+        const stars=Array.from({length:1600},(_,i)=>({
+            x:Math.random(), spread:(Math.random()+Math.random()+Math.random()-1.5),
+            lane:i%3-1, z:Math.random(), phase:i*2.39996, size:Math.random()**8
+        }));
         // Reuse a small, feathered light sprite instead of blurring every particle.
         function glow(colour) {
             const c=document.createElement('canvas'), g=c.getContext('2d');
@@ -83,47 +80,31 @@
             if (!width || !height || !sprites.length) return;
             ctx.clearRect(0,0,width,height);
             ctx.globalCompositeOperation='lighter';
-            const size=Math.min(1.18,Math.max(.64,width/1150));
-            const margin=width<600 ? .30 : .245;
-            const bright=Math.sin(pulse*Math.PI);
-            const angle=clock*.13+turn+look*.085;
-            const total=width<560 ? 1100 : stars.length;
-            for (let i=0;i<total;i++) {
-                const p=stars[i], a=p.a+angle*(1.3-p.radius)+p.arm*.22;
-                const sin=Math.sin(a), cos=Math.cos(a);
-                const r=p.radius+.026*p.arm*Math.cos(a*3+clock*.15)-bright*.097*p.depth;
-                const x=r*cos;
-                const y=r*.86*sin-.245*x+.081*Math.sin(2*a+p.arm*.45+angle)+.086*(p.depth-.5);
-                const edge=Math.max(Math.abs(x)-margin, Math.abs(y)-.334);
-                if (edge<=0 || Math.abs(x)>.52 || Math.abs(y)>.54) continue;
-                const fade=Math.min(1,edge*12)*(1-Math.max(0,(Math.abs(y)-.42)*8));
-                const px=(x+.5)*width, py=(y+.47)*height;
-                const tint=(p.arm===0 ? x<0 : sin<0) ? 0 : 1;
-                const power=(.52+.43*Math.sin(p.phase+clock*1.6))*(.6+.4*p.depth);
-                if (i%7===0) {
-                    const fog=height*(.052+.14*p.depth);
-                    ctx.globalAlpha=fade*(.075+bright*.08);
-                    ctx.drawImage(sprites[tint],px-fog,py-fog*.56,2*fog,fog*1.12);
+            const size=Math.max(.53,Math.min(1,width/1240));
+            const count=width<560 ? 780 : stars.length;
+            const surge=Math.sin(pulse*Math.PI);
+            for (let i=0;i<count;i++) {
+                const p=stars[i];
+                const drift=p.x+(clock*.004+turn*.041)*(.25+p.z);
+                const x=drift-Math.floor(drift);
+                const bend=Math.sin(x*6.28+clock*.065);
+                const y=.5+.235*bend+p.spread*(.14+.14*p.z)+p.lane*.053;
+                const px=(x+.016*look*p.z)*width, py=y*height;
+                const alpha=(.37+.21*Math.sin(p.phase+clock*.9))*(1+surge*.43);
+                ctx.globalAlpha=alpha;
+                if (i%8===0) {
+                    const fog=height*(.08+p.z*.22);
+                    ctx.globalAlpha=alpha*.16;
+                    ctx.drawImage(sprites[i%16===0 ? 0 : 1],px-fog,py-fog*.45,2*fog,fog*.9);
                 }
-                const dot=(.7+1.65*p.size)*size;
-                ctx.globalAlpha=fade*Math.min(1,.25+power+bright*.4);
-                ctx.fillStyle=i%4===0 ? palette[tint] : '#f4faff';
-                if (bright>.03 && i%4===0) {
-                    ctx.strokeStyle=palette[tint];
-                    ctx.lineWidth=dot*.68;
-                    ctx.beginPath();
-                    ctx.moveTo(px,py);
-                    ctx.lineTo(px+sin*bright*width*.019*direction,py-cos*bright*height*.023*direction);
-                    ctx.stroke();
-                } else ctx.fillRect(px,py,dot,dot);
-                if (p.size>.74) {
-                    const flare=dot*(2.4+power*3);
-                    ctx.drawImage(sprites[tint],px-flare,py-flare,2*flare,2*flare);
-                    if (power>.62) {
-                        ctx.fillStyle='#fff';
-                        ctx.fillRect(px-flare*.48,py,flare,.9);
-                        ctx.fillRect(px,py-flare*.48,.9,flare);
-                    }
+                ctx.globalAlpha=Math.min(1,alpha+.25*p.size);
+                ctx.fillStyle=i%5===0 ? palette[i%2] : '#bedfff';
+                const dot=size*(.7+p.size*1.8);
+                ctx.fillRect(px,py,dot,dot);
+                if (p.size>.83) {
+                    const radius=dot*3;
+                    ctx.globalAlpha=alpha*.48;
+                    ctx.drawImage(sprites[i%2],px-radius,py-radius,2*radius,2*radius);
                 }
             }
             ctx.globalAlpha=1;
