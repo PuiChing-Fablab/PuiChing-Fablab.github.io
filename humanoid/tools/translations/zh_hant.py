@@ -15,7 +15,6 @@ T = {
     "About": "關於我們",
     "Activities": "活動",
     "Achievements": "成績",
-    "Connect": "聯絡",
     "Contact": "聯絡",
     "puiching-fablab": "puiching-fablab",
     "Skip to main content": "跳至主要內容",
@@ -36,7 +35,7 @@ T = {
     "About — PCMS-HRG": "關於我們 — PCMS-HRG",
     "Activities — PCMS-HRG": "活動 — PCMS-HRG",
     "Achievements — PCMS-HRG": "成績 — PCMS-HRG",
-    "Connect — PCMS-HRG": "聯絡 — PCMS-HRG",
+    "Contact — PCMS-HRG": "聯絡 — PCMS-HRG",
     "PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau — 5th at the RoboCup 2026 Humanoid Soccer League, quarter-finalists at the World Humanoid Robot Games and RCAP Beijing Masters champions.":
         "PCMS-HRG 是澳門培正中學的學生人形機器人隊伍——2026 年 RoboCup 人形機器人足球聯賽世界第五、世界人形機器人運動會八強，以及 RCAP 北京大師賽冠軍。",
     "Meet the seventeen students and three coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
@@ -107,14 +106,14 @@ T = {
     "K1 Line": "K1 路線",
     "Full-size league soccer": "全尺寸聯賽足球",
     "Agile multi-robot play": "靈活的多機器人協作",
-    "Booster T1 in the RoboCup Humanoid Soccer League, Large Division &mdash; the Major bracket, against university and research teams. Eight students, 5th in the world in 2026.":
-        "以 Booster T1 出戰 RoboCup 人形機器人足球聯賽大型組&mdash;&mdash;Major 組別，對手為大學及研究團隊。八位學生，2026 年世界第五。",
+    "Our T1 robots play in the Large Division of the RoboCup Humanoid Soccer League.":
+        "我們的 T1 機器人參加 RoboCup 人形機器人足球聯賽大型組。",
     "Booster K1 in 3v3 soccer, Humanoid OnStage and the half marathon. Light, quick and tough enough to fall repeatedly &mdash; and small enough that the whole squad can train at once.":
         "以 Booster K1 出戰 3v3 足球、Humanoid OnStage 及半程馬拉松。輕巧、靈活，且耐得住反覆跌倒&mdash;&mdash;體積夠小，全隊可同時訓練。",
-    "The full-size track. Booster T1 is our RoboCup platform &mdash; the Humanoid Soccer League's Large Division, where we play the Major bracket against university and research laboratory teams. Everything here is about robustness at scale: gait stability on a big biped, fall recovery, and holding a strategy together across a full match.":
-        "全尺寸路線。Booster T1 是我們的 RoboCup 平台&mdash;&mdash;人形機器人足球聯賽大型組，我們在 Major 組別對陣大學及研究實驗室隊伍。這條路線的重點在於大型機體的穩健性：大型雙足機器人的步態穩定、跌倒後起身，以及在整場比賽中維持完整的戰術。",
-    "The compact track. Booster K1 is light, quick and tough enough to take repeated falls, which makes it the right machine for 3v3 soccer, stage performance and long-distance road events. It is also where the team grows: a smaller robot means more of them, so more students get hands on a real platform at the same time.":
-        "小型路線。Booster K1 輕巧、靈活，並能承受反覆跌倒，正好適合 3v3 足球、舞台演出及長距離路面賽事。這也是隊伍成長的地方：機器人較小意味着數量更多，同一時間就有更多學生可以親手操作真實平台。",
+    "We tune the T1’s gait, recovery after falls and team tactics for full matches in RoboCup’s Large Division.":
+        "為備戰 RoboCup 大型組足球賽，我們調整 T1 的步態、跌倒後起身的動作和團隊戰術。",
+    "With eight K1 robots, students can test football tactics, choreograph performances and practise long-distance running in parallel.":
+        "八台 K1 讓同學可以分組練習足球戰術、編排舞台動作和測試長跑程式。",
     "Platform": "平台",
     "Main competition": "主要賽事",
     "Main competitions": "主要賽事",
@@ -128,7 +127,7 @@ T = {
     "8 students": "8 位學生",
     "10 students": "10 位學生",
     "RoboCup HSL &mdash; Large Division": "RoboCup HSL&mdash;&mdash;大型組",
-    "5th in the world, 2026": "2026 年世界第五",
+    "Joint 5th in the world, 2026": "2026 年並列世界第五",
     "WHRG quarter-finals · RCAP 1st Place": "WHRG 八強 · RCAP 冠軍",
     "Soccer 3v3 U19 · Humanoid OnStage · half marathon":
         "足球 3v3 U19 · Humanoid OnStage · 半程馬拉松",
@@ -154,7 +153,7 @@ T = {
     "Three results that defined our first full competitive season.":
         "三項成績，定義了我們首個完整的比賽年度。",
     "1st Place": "冠軍",
-    "5th World": "世界第五",
+    "Joint 5th": "並列第五",
     "Quarter-finals": "八強",
     "Champion": "冠軍",
     "Qualified": "通過資格賽",
@@ -210,8 +209,8 @@ T = {
 
     # ---------- about ----------
     "About PCMS-HRG": "關於 PCMS-HRG",
-    "A student humanoid robot team from Macau &mdash; the people, the platforms and the problems we are working on.":
-        "一支來自澳門的學生人形機器人隊伍&mdash;&mdash;我們的成員、平台，以及正在鑽研的課題。",
+    "Meet the students, coaches and robots behind PCMS-HRG.":
+        "認識 PCMS-HRG 的學生、教練和機器人。",
     "Who We Are": "我們是誰",
     "The <strong>Pui Ching Middle School (Macau) Humanoid Robot Group</strong> (PCMS-HRG) is a student robotics team dedicated to the research, development and competition of autonomous humanoid robots. The group was formed in November 2025; five months later it was competing in Beijing, and eight months later at the RoboCup world finals.":
         "<strong>澳門培正中學人形機器人實驗小組</strong>（PCMS-HRG）是一支專注於自主人形機器人研究、開發與競賽的學生隊伍。小組於 2025 年 11 月成立；五個月後已在北京受邀參賽，八個月後更登上 RoboCup 世界決賽舞台。",
@@ -295,7 +294,7 @@ T = {
     "First official competitions": "首批正式比賽",
     "The Beijing Middle School Humanoid Soccer League, then the Beijing Yizhuang Humanoid Robot Half Marathon as the only middle school in the field.":
         "北京中學生人形機器人足球聯賽，接着以全場唯一中學身份參加北京亦莊人形機器人半程馬拉松。",
-    "RoboCup 2026, Incheon &mdash; 5th in the world": "2026 RoboCup 仁川&mdash;&mdash;世界第五",
+    "RoboCup 2026, Incheon &mdash; joint 5th in the world": "2026 仁川 RoboCup &mdash; 並列世界第五",
     "The T1 line's debut in the Major bracket of the Humanoid Soccer League, Large Division.":
         "T1 路線首次亮相人形機器人足球聯賽大型組 Major 組別。",
     "RCAP champions and WHRG quarter-finalists": "RCAP 冠軍與 WHRG 八強",
@@ -366,7 +365,7 @@ T.update({
     "<i class=\"bi bi-info-circle-fill me-1\"></i>About": "<i class=\"bi bi-info-circle-fill me-1\"></i>關於我們",
     "<i class=\"bi bi-calendar-event-fill me-1\"></i>Activities": "<i class=\"bi bi-calendar-event-fill me-1\"></i>活動",
     "<i class=\"bi bi-trophy-fill me-1\"></i>Achievements": "<i class=\"bi bi-trophy-fill me-1\"></i>成績",
-    "<i class=\"bi bi-link-45deg me-1\"></i>Connect": "<i class=\"bi bi-link-45deg me-1\"></i>聯絡",
+    "<i class=\"bi bi-envelope me-1\"></i>Contact": "<i class=\"bi bi-envelope me-1\"></i>聯絡",
     "<i class=\"bi bi-arrow-left me-1\"></i>puiching-fablab": "<i class=\"bi bi-arrow-left me-1\"></i>puiching-fablab",
     "<i class=\"bi bi-trophy me-1\"></i>2026 Results": "<i class=\"bi bi-trophy me-1\"></i>2026 年成績",
     "<i class=\"bi bi-calendar-event me-1\"></i>Our Activities": "<i class=\"bi bi-calendar-event me-1\"></i>我們的活動",
@@ -440,8 +439,8 @@ T.update({
     "PCMS-HRG entry — CoSpace Humanoid OnStage U12": "PCMS-HRG 受邀參賽名單 — CoSpace Humanoid OnStage U12",
 
     "Booster Champion Night Season 1 — 3v3 Simulated Soccer": "Booster 冠軍之夜第一季 — 3v3 仿真足球",
-    "<strong>Cleared the qualifying round</strong> &mdash; PCMS-HRG beat the AI benchmark team to pass qualification for Season 1 of the 3v3 championship.":
-        "<strong>通過資格賽</strong>&mdash;&mdash;PCMS-HRG 戰勝 AI 基準隊伍，取得 3v3 錦標賽第一季的受邀參賽資格。",
+    "PCMS-HRG beat the AI benchmark team to <strong>qualify for Season 1</strong>.":
+        "PCMS-HRG 擊敗 AI 基準隊，<strong>通過第一季資格賽</strong>。",
     "Cleared the qualifying round of this 3v3 simulated soccer championship by beating the AI benchmark team. Played in Booster Studio &mdash; strategy, behaviour-tree design and role assignment, with no hardware to hide behind.":
         "藉戰勝 AI 基準隊伍，通過這項 3v3 仿真足球錦標賽的資格賽。比賽於 Booster Studio 進行&mdash;&mdash;比拼策略、行為樹設計與角色分配，沒有硬件可作藉口。",
     "Between the RoboCup finals and the summer competitions in Beijing, the team entered Booster Robotics' first Champion Night season &mdash; a 3v3 simulated soccer league played entirely in Booster Studio, with code submitted for automated matches.":
@@ -452,8 +451,8 @@ T.update({
         "Booster 冠軍之夜證書，紀錄 PCMS-HRG 於資格賽中戰勝 AI 隊伍",
 
     "RoboCup 2026 — Humanoid Soccer League, Incheon": "2026 RoboCup — 人形機器人足球聯賽，仁川",
-    "<strong>5th in the world</strong> &mdash; RoboCup Humanoid Soccer League, Large Division (Major bracket).":
-        "<strong>世界第五</strong>&mdash;&mdash;RoboCup 人形機器人足球聯賽大型組（Major 組別）。",
+    "<strong>Joint 5th in the world</strong> &mdash; RoboCup Humanoid Soccer League, Large Division.":
+        "RoboCup 人形機器人足球聯賽大型組<strong>並列世界第五</strong>。",
     "RoboCup is the largest robotics and AI competition in the world. In 2026 the Humanoid League and the Standard Platform League merged into the new <strong>Humanoid Soccer League (HSL)</strong>, and PCMS-HRG entered its <strong>Large Division</strong> &mdash; the tier for robots up to 190&nbsp;cm and 80&nbsp;kg &mdash; in the Major bracket, competing against university and research laboratory teams.":
         "RoboCup 是全球規模最大的機器人及人工智能競賽。2026 年，人形組別與標準平台組別合併為全新的<strong>人形機器人足球聯賽（HSL）</strong>，PCMS-HRG 參加其中的<strong>大型組</strong>&mdash;&mdash;適用於高度 190&nbsp;厘米、重量 80&nbsp;公斤以內機器人的組別&mdash;&mdash;於 Major 組別對陣大學及研究實驗室隊伍。",
     "The HSL is deliberately unforgiving. Robots must play with a human-like body plan and human-like senses; there are no shortcuts through range sensors or external tracking. Over five intensive days the students handled unfamiliar lighting, hardware faults and mid-match strategy changes on their own.":
@@ -534,8 +533,8 @@ T.update({
     "Context": "背景",
     "Looking ahead": "展望",
     "What Comes Next": "下一步",
-    "PCMS-HRG's competitive record. The team was formed in November 2025 and reached the RoboCup world finals eight months later.":
-        "PCMS-HRG 的比賽紀錄。隊伍於 2025 年 11 月成立，八個月後即登上 RoboCup 世界決賽。",
+    "Eight months after forming in Macau, PCMS-HRG reached the RoboCup quarter-finals in Incheon.":
+        "成軍八個月後，PCMS-HRG 在仁川舉行的 RoboCup 晉身八強。",
     "Every event PCMS-HRG entered, in chronological order.": "PCMS-HRG 參加過的所有賽事，按時間排列。",
     "PCMS-HRG competition record for the 2026 season": "PCMS-HRG 2026 年度比賽紀錄",
     "Date": "日期",
@@ -563,7 +562,7 @@ T.update({
     "Quarter-finals (Top 8)": "八強",
     "1st in the world": "世界第一",
     "2nd in the world": "世界第二",
-    "5th in the world": "世界第五",
+    "Joint 5th in the world": "並列世界第五",
     "8th in the world": "世界第八",
     "7th in the world · Outstanding Engineering Process award": "世界第七 · 傑出工程流程獎",
     "7th in the world &mdash; Outstanding Engineering Process award": "世界第七&mdash;&mdash;傑出工程流程獎",
@@ -588,8 +587,8 @@ T.update({
     "Back to RoboCup": "重返 RoboCup",
     "Deeper Partnerships": "深化合作",
     "Passing It On": "薪火相傳",
-    "Fifth place is a starting position, not a ceiling. The focus is gait robustness, faster fall recovery and sharper multi-robot coordination.":
-        "第五名是起點，不是上限。下一階段的重點在於步態的穩健性、更快的跌倒恢復，以及更精準的多機器人協同。",
+    "We are improving gait stability, recovery after falls and coordination between robots.":
+        "我們正改善步態穩定性、跌倒後的起身動作和多機協作。",
     "Continuing the joint-team model with Macau University of Science and Technology and partners in Portugal and Brazil, and widening it further.":
         "延續與澳門科技大學及葡萄牙、巴西夥伴的聯隊模式，並進一步拓展。",
     "Turning one season of hard-won experience into a curriculum, so the next intake of students starts where this one finished.":
@@ -601,19 +600,19 @@ T.update({
     "CoSpace Humanoid OnStage U12. Judged on programming, motion choreography, creative expression and teamwork, against 24 international teams from 16 countries and regions.":
         "CoSpace Humanoid OnStage U12。評分涵蓋程式設計、動作編排、創意表達及團隊協作，與來自 16 個國家和地區的 24 支國際隊伍競逐。",
 
-    # ---------- connect ----------
-    "Connect With Us": "與我們聯絡",
-    "Follow the team's season, read our open learning notes, or get in touch about collaboration, mentorship and sponsorship.":
-        "追蹤隊伍的最新動向、閱讀我們公開的學習筆記，或就合作、指導及贊助事宜與我們聯絡。",
+    # ---------- contact ----------
+    "Contact Us": "與我們聯絡",
+    "Email the team about visits, joint projects or sponsorship.":
+        "歡迎來信洽談參訪、合作項目或贊助。",
     "Partner with PCMS-HRG": "與 PCMS-HRG 合作",
-    "Humanoid robotics brings together artificial intelligence, control engineering, mechanical design, communications and materials research. Reaching a world final from a school lab in Macau takes more than enthusiasm.":
-        "人形機器人技術匯聚人工智能、控制工程、機械設計、通訊技術與材料研發。由澳門的校內實驗室走到世界決賽，單靠熱誠並不足夠。",
-    "We welcome support from government, academia, and companies who want to back science and technology education &mdash; equipment support, educational partnerships, engineer exchanges, joint projects and competition sponsorship. If any of that sounds like your organisation, our coaches would be glad to hear from you.":
-        "我們歡迎政府、學術界及企業對科技教育的支持&mdash;&mdash;設備支援、教育合作、工程師交流、項目共創及賽事贊助。若貴機構有意參與，歡迎與我們的指導老師聯絡。",
+    "We welcome schools, universities and companies interested in working with our students.":
+        "歡迎學校、大學及企業與同學合作。",
+    "Partners can host a workshop, share engineering expertise or help with equipment and competition costs.":
+        "合作方式包括舉辦工作坊、分享工程經驗、提供器材或資助參賽。",
     "Direct contact": "直接聯絡",
     "Contact the Coaches": "聯絡指導老師",
-    "Reach the coaching team directly with enquiries about PCMS-HRG, collaboration opportunities or mentorship.":
-        "如對 PCMS-HRG、合作機會或指導事宜有任何查詢，歡迎直接聯絡指導團隊。",
+    "For training or technical questions, contact a coach directly.":
+        "有關訓練或技術的問題，可直接聯絡教練。",
     "Follow along": "持續關注",
     "Our Channels": "我們的頻道",
     "Photos, videos and the team's working notes &mdash; all public.": "照片、影片與隊伍的工作筆記&mdash;&mdash;全部公開。",
@@ -873,8 +872,8 @@ T.update({"Read the event story": "查看活動紀錄"})
 # Homepage: people and structure before the activity log.
 T.update({
     "Seventeen students and three coaches, working across the T1 and K1 programme lines.": "17 名學生、3 位指導老師，攜手發展 T1 與 K1 兩條路線。",
-    "Seventeen students train with Booster K1 for 3v3 soccer, Humanoid OnStage and the half marathon.": "17 名學生使用 Booster K1 訓練，參與 3v3 足球、人形機器人舞台賽及半程馬拉松。",
-    "We welcome partnerships with companies, universities and institutions &mdash; equipment support, engineer exchanges, joint projects and competition sponsorship all help Macau students reach further.": "我們歡迎企業、大學及機構攜手合作——設備支援、工程師交流、聯合項目及賽事贊助，都能幫助澳門學生走得更遠。"
+    "We train with the K1 for 3v3 football, OnStage performances and the half marathon.": "我們用 K1 備戰三人足球、舞台表演及半程馬拉松。",
+    "We welcome partners for workshops, joint projects and competition sponsorship.": "歡迎與我們合辦工作坊、合作研究或贊助賽事。"
 })
 
 # GDTE honours and visual-effects controls.
@@ -894,13 +893,13 @@ T.update({
 })
 
 # Updated team profile, invitation wording, carousel and video library.
-T.update({'Pui Ching was the <strong>only secondary school in the world</strong> invited to compete, through two joint teams built with Macau University of Science and Technology and international partners:': '培正是<strong>全球唯一受邀參賽的中學</strong>，透過與澳門科技大學及國際合作夥伴組成的兩支聯隊出戰：', 'Choose a team photograph': '選擇隊伍照片', 'Team photo after unboxing the first robots': '首批機器人開箱後的隊伍合照', 'PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau: seventeen students, three coaches, RoboCup world fifth place, RCAP champions and GDTE second and third places.': 'PCMS-HRG 是澳門培正中學人形機器人實驗小組，由十七位學生及三位教練組成，取得 RoboCup 世界第五、RCAP 冠軍及 GDTE 亞軍、季軍。', 'Previous photograph': '上一張照片', 'The only secondary school in the world invited to compete, through two joint teams with Macau University of Science and Technology and partners in Portugal and Brazil.': '全球唯一受邀參賽的中學，透過與澳門科技大學及葡萄牙、巴西夥伴組成的兩支聯隊出戰。', 'Pui Ching was the <strong>only secondary school invited to compete</strong>; the other entries came from universities and companies. Both school teams finished in the top three. PCMS-HRG-1 reached the final against a university team and took second place, while PCMS-HRG-2 finished third.': '培正是全場<strong>唯一受邀參賽的中學</strong>，其餘隊伍均來自大學及企業。兩支校隊均躋身前三名；PCMS-HRG-1 晉身決賽，與大學代表隊較量後榮獲亞軍，PCMS-HRG-2 則取得季軍。', 'PCMS-HRG was invited to compete in the <strong>RCAP CoSpace Humanoid OnStage U12</strong> individual event, which judges programming, motion choreography, creative expression and teamwork. Two team members split programming, robot operation, performance design and live presentation between them, testing motions and refining the show repeatedly in the run-up to the competition &mdash; and won the individual title.': 'PCMS-HRG 受邀參賽<strong>RCAP CoSpace Humanoid OnStage U12 個人賽</strong>，比賽評核編程、動作編排、創意表達及團隊合作。兩位隊員分工負責程式、機器人操作、表演設計與現場展示，賽前反覆測試及改進，最終榮獲個人賽冠軍。', 'Cleared the qualifying round of this 3v3 simulated soccer championship by beating the AI benchmark team. Played in Booster Studio &mdash; strategy, behaviour-tree design and role assignment, with the focus on software strategy.': '在 3v3 仿真足球錦標賽中擊敗 AI 基準隊伍，通過資格賽。賽事於 Booster Studio 內進行，重點是軟體策略、行為樹設計與角色分配。', 'Competition highlights and moments from the team’s journey, collected in one place.': '集中欣賞比賽精華，以及隊伍成長路上的精彩片段。', 'PCMS-HRG after the GDTE competition': 'GDTE 賽後 PCMS-HRG 隊伍合照', 'PCMS-HRG invited team — CoSpace Humanoid OnStage U12': 'PCMS-HRG 受邀參賽名單 — CoSpace Humanoid OnStage U12', 'Chinese New Year performance with the robots': '與機器人一同進行新年表演', 'PCMS-HRG invited team — Soccer 3v3 U19': 'PCMS-HRG 受邀參賽名單 — 足球 3v3 U19', 'RCAP 1st Place · GDTE 2nd &amp; 3rd · WHRG Top 8': 'RCAP 冠軍 · GDTE 亞軍及季軍 · WHRG 八強', "Between the RoboCup finals and the summer competitions in Beijing, the team was invited to compete in Booster Robotics' first Champion Night season &mdash; a 3v3 simulated soccer league played entirely in Booster Studio, with code submitted for automated matches.": '在 RoboCup 決賽與北京夏季賽事之間，隊伍受邀參賽 Booster Robotics 首季冠軍之夜。這項 3v3 仿真足球聯賽完全在 Booster Studio 內進行，由各隊提交程式碼作自動對戰。', 'PCMS-HRG invited teams — Humanoid Robot Soccer 3v3': 'PCMS-HRG 受邀參賽名單 — 3v3 人形機器人足球賽', 'At GDTE, the delegation was also invited to compete in humanoid and legged-robot shuttle runs.': '代表團亦於 GDTE 受邀參賽人形機器人及足式機器人折返跑項目。', 'The competitive record of PCMS-HRG: 5th at the RoboCup Humanoid Soccer League, 1st at the RCAP Beijing Masters, 2nd and 3rd at GDTE 2026 and quarter-finalists at the World Humanoid Robot Games.': 'PCMS-HRG 的競賽成績：RoboCup 人形機器人足球聯賽世界第五、RCAP 北京大師賽冠軍、2026 GDTE 亞軍及季軍，以及世界人形機器人運動會八強。', 'PCMS-HRG invited team — Humanoid Soccer League, Large Division': 'PCMS-HRG 受邀參賽名單 — 人形機器人足球聯賽大型組', 'Invited competitions, training camps, performances and milestones — follow the team’s journey from its first robots to its latest results.': '從受邀參賽、集訓到校內表演與重要里程碑，一起回顧隊伍由首批機器人到最新成績的成長歷程。', 'First place in the CoSpace Humanoid OnStage U12 individual event. The wider RCAP competition welcomed 24 international teams from 16 countries and regions.': '榮獲 CoSpace Humanoid OnStage U12 個人賽冠軍。整屆 RCAP 賽事共迎來 16 個國家和地區的 24 支國際隊伍，這是大賽整體規模。', 'PCMS-HRG students, coaches and robot': 'PCMS-HRG 學生、教練與機器人', 'Our 2026 results include <strong>fifth in the world at RoboCup</strong>, <strong>first place at the RCAP Beijing Masters</strong>, a <strong>WHRG quarter-final finish</strong>, and <strong>second and third places at GDTE in Hangzhou</strong>.': '2026 年的成績包括<strong>RoboCup 世界第五</strong>、<strong>RCAP 北京大師賽冠軍</strong>、<strong>世界人形機器人運動會八強</strong>，以及<strong>杭州 GDTE 亞軍及季軍</strong>。', 'Watch the team': '隊伍影像', '2026–27 school year': '2026–27 學年', 'The second World Humanoid Robot Games brought <strong>666 teams and 2,056 robots from 16 countries across six continents</strong> to Beijing to compete in 51 events. Pui Ching was invited to compete with two teams: PCMS-HRG in Soccer 3v3 U19 and FAMBOT in the Retail Service scenario event.': '第二屆世界人形機器人運動會匯聚<strong>來自六大洲 16 個國家的 666 支隊伍及 2,056 台機器人</strong>，在北京進行 51 個項目的角逐。培正兩支隊伍受邀參賽：PCMS-HRG 出戰足球 3v3 U19，FAMBOT 則出戰零售服務場景賽。', 'Next photograph': '下一張照片', 'Today, <strong>seventeen students and three coaches</strong> build the team together. From regular school training to invited international competitions, students take responsibility for programming, robot preparation and teamwork. Seven new members joined the K1 line in 2026.': '目前，<strong>十七位學生與三位教練</strong>共同建設隊伍。由日常校內訓練到受邀參賽國際賽事，學生分工負責編程、機器人準備及團隊協作。七位新成員於 2026 年加入 K1 線。', '<strong>Quarter-finals (Top 8)</strong> in Soccer 3v3 U19 at the World Humanoid Robot Games.': '世界人形機器人運動會足球 3v3 U19 <strong>八強</strong>。', 'Only secondary school in the world invited to compete': '全球唯一受邀參賽的中學', 'We are the <strong>Pui Ching Middle School (Macau) Humanoid Robot Group</strong> &mdash; a student team that programmes autonomous humanoid robots and takes part in invited competitions.': '我們是<strong>澳門培正中學人形機器人實驗小組</strong>，由學生為自主人形機器人編程並受邀參賽。', 'PCMS-HRG at RoboCup 2026': 'PCMS-HRG 於 2026 RoboCup', 'The team at the Beijing humanoid soccer competition': '隊伍於北京人形機器人足球賽', 'GDTE, Hangzhou — second and third places': '杭州 GDTE — 亞軍及季軍', 'The school delegation at the World Humanoid Robot Games': '學校代表團於世界人形機器人運動會', 'PCMS-HRG-1 reached the final against a university team and won second place. Pui Ching was the only secondary school invited to compete alongside university and industry teams.': 'PCMS-HRG-1 晉身決賽，與大學代表隊較量後榮獲亞軍。培正是全場唯一受邀參賽的中學，與大學及企業隊伍同場競技。', 'Activity stories': '活動紀錄', 'Our <strong>T1 line</strong> focuses on full-size RoboCup league soccer. Our <strong>K1 line</strong> explores 3v3 soccer, Humanoid OnStage and the half marathon. The two lines share training, tools and experience, with students working across both platforms.': '我們的 <strong>T1 線</strong>專注於全尺寸 RoboCup 聯賽足球；<strong>K1 線</strong>則探索 3v3 足球、Humanoid OnStage 及半程馬拉松。兩條線共享訓練、工具與經驗，學生亦會跨平台合作。', 'PCMS-HRG-1 and PCMS-HRG-2 both reached the podium in humanoid robot soccer 3v3. Seven new students joined the K1 line in 2026.': 'PCMS-HRG-1 與 PCMS-HRG-2 雙雙登上 3v3 人形機器人足球賽頒獎台。七位新同學於 2026 年加入 K1 線。', 'Joint-team photo for the humanoid robot half marathon': '人形機器人半程馬拉松聯隊合照', 'Team photographs': '隊伍照片', 'Invited competitions and preparation events, in chronological order.': '按時間順序回顧受邀參賽及賽前準備活動。', 'Eight K1 robots for team training': '八台 K1 投入隊伍訓練', '<i class="bi bi-play-circle me-1" aria-hidden="true"></i>Video library': '<i class="bi bi-play-circle me-1" aria-hidden="true"></i>影片庫', 'Soccer 3v3 U19 quarter-finalists. The Games brought together 666 teams and 2,056 robots from 16 countries across 51 events. PCMS-HRG represented Pui Ching in the soccer competition.': '足球 3v3 U19 八強。整屆運動會匯聚 16 個國家的 666 支隊伍及 2,056 台機器人，競逐 51 個項目；PCMS-HRG 代表培正出戰足球賽。', 'The K1 line won the RCAP CoSpace Humanoid OnStage U12 individual title and reached the WHRG Soccer 3v3 U19 quarter-finals.': 'K1 線榮獲 RCAP CoSpace Humanoid OnStage U12 個人賽冠軍，並晉身 WHRG 足球 3v3 U19 八強。', 'PCMS-HRG was invited to compete in the <strong>RoboCup Humanoid Soccer League (HSL), Large Division</strong>, in the Major bracket alongside university and research teams. The event gave students experience with humanoid robotics at a high international level.': 'PCMS-HRG 受邀參賽<strong>RoboCup 人形機器人足球聯賽（HSL）大型組</strong>，在 Major 組別與大學及研究機構隊伍同場競技。賽事為學生提供了接觸國際高水平人形機器人技術的機會。', 'September 2026': '2026 年 9 月', 'Video library': '影片庫', 'From 23 to 25 September, PCMS-HRG was invited to compete in the <strong>2026 Global Digital Trade Innovation Competition (Embodied Intelligent Robot Challenge)</strong> at Hangzhou Grand Convention and Exhibition Center. The two teams, PCMS-HRG-1 and PCMS-HRG-2, won second and third place respectively in humanoid robot soccer 3v3.': '9 月 23 日至 25 日，PCMS-HRG 受邀參賽於杭州大會展中心舉行的<strong>2026 全球數字貿易創新大賽（具身智能機器人挑戰賽）</strong>。PCMS-HRG-1 及 PCMS-HRG-2 在 3v3 人形機器人足球賽中，分別榮獲亞軍及季軍。', 'PCMS-HRG programmes autonomous humanoid robots and takes part in invited competitions &mdash; from the school lab in Macau to the RoboCup Humanoid Soccer League and the World Humanoid Robot Games.': 'PCMS-HRG 在澳門培正為自主人形機器人編程，受邀參加 RoboCup 人形機器人足球聯賽及世界人形機器人運動會。', 'The competition brings together robot hardware, gait control, visual recognition, real-time decisions and teamwork. Over five intensive days, students adjusted software and hardware, tested strategies and responded to changing match conditions.': '賽事結合機器人硬體、步態控制、視覺識別、即時決策及團隊協作。五天的緊湊賽程中，學生調整軟硬體、測試策略，並因應場上變化即時應對。', 'Invited to a five-a-side autonomous humanoid soccer competition with eligibility checks, qualifiers, a group stage and finals.': '受邀參賽五人制自主人形機器人足球賽，賽事設資格認定、預選賽、小組賽及總決賽。', 'The competition included eligibility checks, qualifiers, a group stage and finals. <strong>Each team fields five humanoid robots at once</strong>, following referee commands for kick-off, attack-defence transitions, substitutions and penalties.': '賽事設資格認定、預選賽、小組賽及總決賽。<strong>每隊需以五台人形機器人同時上場</strong>，按照裁判指令完成開球、攻防轉換、換人及犯規處理。', 'Before each match, students checked software versions, configuration, network connections, cameras and logs, then tested localisation and changed batteries. During play, they diagnosed falls, localisation errors and module faults under the competition procedures. Each match put programming, system debugging, practical engineering and teamwork to the test.': '賽前，學生核對程式版本、配置、網絡、相機及日誌，並完成定位測試與電池更換。比賽期間，隊員按賽事流程處理摔倒、定位異常及模組故障，每一場都考驗編程、系統調試、工程實作與團隊協作能力。'})
+T.update({'Pui Ching was the <strong>only secondary school in the world</strong> invited to compete, through two joint teams built with Macau University of Science and Technology and international partners:': '培正是<strong>全球唯一受邀參賽的中學</strong>，透過與澳門科技大學及國際合作夥伴組成的兩支聯隊出戰：', 'Choose a team photograph': '選擇隊伍照片', 'Team photo after unboxing the first robots': '首批機器人開箱後的隊伍合照', 'PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau: seventeen students, three coaches, RoboCup world fifth place, RCAP champions and GDTE second and third places.': 'PCMS-HRG 是澳門培正中學人形機器人實驗小組，由十七位學生及三位教練組成，取得 RoboCup 世界第五、RCAP 冠軍及 GDTE 亞軍、季軍。', 'Previous photograph': '上一張照片', 'The only secondary school in the world invited to compete, through two joint teams with Macau University of Science and Technology and partners in Portugal and Brazil.': '全球唯一受邀參賽的中學，透過與澳門科技大學及葡萄牙、巴西夥伴組成的兩支聯隊出戰。', "Pui Ching was the <strong>only secondary school</strong> in a field of university and industry teams. PCMS-HRG-1 faced a university team in the final.": "培正是全場<strong>唯一一所中學</strong>，其餘隊伍均來自大學及企業。PCMS-HRG-1 在決賽迎戰大學隊伍。", "Two students shared the programming, robot operation and choreography for the <strong>CoSpace Humanoid OnStage U12</strong> individual event.": "兩位同學分工負責<strong>CoSpace 人形機器人舞台賽 U12</strong> 個人賽的編程、機器人操作和動作設計。", 'Cleared the qualifying round of this 3v3 simulated soccer championship by beating the AI benchmark team. Played in Booster Studio &mdash; strategy, behaviour-tree design and role assignment, with the focus on software strategy.': '在 3v3 仿真足球錦標賽中擊敗 AI 基準隊伍，通過資格賽。賽事於 Booster Studio 內進行，重點是軟體策略、行為樹設計與角色分配。', 'Competition highlights and moments from the team’s journey, collected in one place.': '集中欣賞比賽精華，以及隊伍成長路上的精彩片段。', 'PCMS-HRG after the GDTE competition': 'GDTE 賽後 PCMS-HRG 隊伍合照', "PCMS-HRG team — CoSpace Humanoid OnStage U12": "PCMS-HRG 參賽名單 — CoSpace Humanoid OnStage U12", 'Chinese New Year performance with the robots': '與機器人一同進行新年表演', "PCMS-HRG team — Soccer 3v3 U19": "PCMS-HRG 參賽名單 — Soccer 3v3 U19", 'RCAP 1st Place · GDTE 2nd &amp; 3rd · WHRG Top 8': 'RCAP 冠軍 · GDTE 亞軍及季軍 · WHRG 八強', "Between the RoboCup finals and the summer competitions in Beijing, the team was invited to compete in Booster Robotics' first Champion Night season &mdash; a 3v3 simulated soccer league played entirely in Booster Studio, with code submitted for automated matches.": '在 RoboCup 決賽與北京夏季賽事之間，隊伍受邀參賽 Booster Robotics 首季冠軍之夜。這項 3v3 仿真足球聯賽完全在 Booster Studio 內進行，由各隊提交程式碼作自動對戰。', "PCMS-HRG teams — Humanoid Robot Soccer 3v3": "PCMS-HRG 參賽名單 — Humanoid Robot Soccer 3v3", "At GDTE, the team also entered the shuttle runs for humanoid and other legged robots.": "隊伍亦在數貿賽參加人形及足式機器人折返跑。", 'The competitive record of PCMS-HRG: 5th at the RoboCup Humanoid Soccer League, 1st at the RCAP Beijing Masters, 2nd and 3rd at GDTE 2026 and quarter-finalists at the World Humanoid Robot Games.': 'PCMS-HRG 的競賽成績：RoboCup 人形機器人足球聯賽世界第五、RCAP 北京大師賽冠軍、2026 GDTE 亞軍及季軍，以及世界人形機器人運動會八強。', "PCMS-HRG team — Humanoid Soccer League, Large Division": "PCMS-HRG 參賽名單 — Humanoid Soccer League, Large Division", "Match reports, training camps and performances.": "比賽紀錄、集訓與演出。", 'First place in the CoSpace Humanoid OnStage U12 individual event. The wider RCAP competition welcomed 24 international teams from 16 countries and regions.': '榮獲 CoSpace Humanoid OnStage U12 個人賽冠軍。整屆 RCAP 賽事共迎來 16 個國家和地區的 24 支國際隊伍，這是大賽整體規模。', 'PCMS-HRG students, coaches and robot': 'PCMS-HRG 學生、教練與機器人', 'Our 2026 results include <strong>fifth in the world at RoboCup</strong>, <strong>first place at the RCAP Beijing Masters</strong>, a <strong>WHRG quarter-final finish</strong>, and <strong>second and third places at GDTE in Hangzhou</strong>.': '2026 年的成績包括<strong>RoboCup 世界第五</strong>、<strong>RCAP 北京大師賽冠軍</strong>、<strong>世界人形機器人運動會八強</strong>，以及<strong>杭州 GDTE 亞軍及季軍</strong>。', 'Watch the team': '隊伍影像', '2026–27 school year': '2026–27 學年', 'The second World Humanoid Robot Games brought <strong>666 teams and 2,056 robots from 16 countries across six continents</strong> to Beijing to compete in 51 events. Pui Ching was invited to compete with two teams: PCMS-HRG in Soccer 3v3 U19 and FAMBOT in the Retail Service scenario event.': '第二屆世界人形機器人運動會匯聚<strong>來自六大洲 16 個國家的 666 支隊伍及 2,056 台機器人</strong>，在北京進行 51 個項目的角逐。培正兩支隊伍受邀參賽：PCMS-HRG 出戰足球 3v3 U19，FAMBOT 則出戰零售服務場景賽。', 'Next photograph': '下一張照片', 'Today, <strong>seventeen students and three coaches</strong> build the team together. From regular school training to invited international competitions, students take responsibility for programming, robot preparation and teamwork. Seven new members joined the K1 line in 2026.': '目前，<strong>十七位學生與三位教練</strong>共同建設隊伍。由日常校內訓練到受邀參賽國際賽事，學生分工負責編程、機器人準備及團隊協作。七位新成員於 2026 年加入 K1 線。', '<strong>Quarter-finals (Top 8)</strong> in Soccer 3v3 U19 at the World Humanoid Robot Games.': '世界人形機器人運動會足球 3v3 U19 <strong>八強</strong>。', 'Only secondary school in the world invited to compete': '全球唯一受邀參賽的中學', "We are the <strong>Humanoid Robot Group at Pui Ching Middle School, Macau</strong>. Our students program robots for competitions in football, stage performance and running.": "我們是<strong>澳門培正中學人形機器人實驗小組</strong>。我們編寫程式，讓機器人踢足球、上台表演和跑步，參加各類賽事。", 'PCMS-HRG at RoboCup 2026': 'PCMS-HRG 於 2026 RoboCup', 'The team at the Beijing humanoid soccer competition': '隊伍於北京人形機器人足球賽', 'GDTE, Hangzhou — second and third places': '杭州 GDTE — 亞軍及季軍', 'The school delegation at the World Humanoid Robot Games': '學校代表團於世界人形機器人運動會', 'PCMS-HRG-1 reached the final against a university team and won second place. Pui Ching was the only secondary school invited to compete alongside university and industry teams.': 'PCMS-HRG-1 晉身決賽，與大學代表隊較量後榮獲亞軍。培正是全場唯一受邀參賽的中學，與大學及企業隊伍同場競技。', 'Activity stories': '活動紀錄', 'Our <strong>T1 line</strong> focuses on full-size RoboCup league soccer. Our <strong>K1 line</strong> explores 3v3 soccer, Humanoid OnStage and the half marathon. The two lines share training, tools and experience, with students working across both platforms.': '我們的 <strong>T1 線</strong>專注於全尺寸 RoboCup 聯賽足球；<strong>K1 線</strong>則探索 3v3 足球、Humanoid OnStage 及半程馬拉松。兩條線共享訓練、工具與經驗，學生亦會跨平台合作。', 'PCMS-HRG-1 and PCMS-HRG-2 both reached the podium in humanoid robot soccer 3v3. Seven new students joined the K1 line in 2026.': 'PCMS-HRG-1 與 PCMS-HRG-2 雙雙登上 3v3 人形機器人足球賽頒獎台。七位新同學於 2026 年加入 K1 線。', 'Joint-team photo for the humanoid robot half marathon': '人形機器人半程馬拉松聯隊合照', 'Team photographs': '隊伍照片', "Competitions and training in chronological order.": "按日期排列的賽事及訓練紀錄。", 'Eight K1 robots for team training': '八台 K1 投入隊伍訓練', '<i class="bi bi-play-circle me-1" aria-hidden="true"></i>Video library': '<i class="bi bi-play-circle me-1" aria-hidden="true"></i>影片庫', 'Soccer 3v3 U19 quarter-finalists. The Games brought together 666 teams and 2,056 robots from 16 countries across 51 events. PCMS-HRG represented Pui Ching in the soccer competition.': '足球 3v3 U19 八強。整屆運動會匯聚 16 個國家的 666 支隊伍及 2,056 台機器人，競逐 51 個項目；PCMS-HRG 代表培正出戰足球賽。', 'The K1 line won the RCAP CoSpace Humanoid OnStage U12 individual title and reached the WHRG Soccer 3v3 U19 quarter-finals.': 'K1 線榮獲 RCAP CoSpace Humanoid OnStage U12 個人賽冠軍，並晉身 WHRG 足球 3v3 U19 八強。', "We played in the <strong>RoboCup Humanoid Soccer League’s Large Division</strong> alongside university and research teams.": "我們在<strong>RoboCup 人形機器人足球聯賽大型組</strong>與大學及研究團隊同場競技。", 'September 2026': '2026 年 9 月', 'Video library': '影片庫', 'From 23 to 25 September, PCMS-HRG was invited to compete in the <strong>2026 Global Digital Trade Innovation Competition (Embodied Intelligent Robot Challenge)</strong> at Hangzhou Grand Convention and Exhibition Center. The two teams, PCMS-HRG-1 and PCMS-HRG-2, won second and third place respectively in humanoid robot soccer 3v3.': '9 月 23 日至 25 日，PCMS-HRG 受邀參賽於杭州大會展中心舉行的<strong>2026 全球數字貿易創新大賽（具身智能機器人挑戰賽）</strong>。PCMS-HRG-1 及 PCMS-HRG-2 在 3v3 人形機器人足球賽中，分別榮獲亞軍及季軍。', "From our lab in Macau, we take humanoid robots to RoboCup and the World Humanoid Robot Games.": "從澳門的實驗室出發，我們帶着人形機器人走上 RoboCup 和世界人形機器人運動會的賽場。", 'The competition brings together robot hardware, gait control, visual recognition, real-time decisions and teamwork. Over five intensive days, students adjusted software and hardware, tested strategies and responded to changing match conditions.': '賽事結合機器人硬體、步態控制、視覺識別、即時決策及團隊協作。五天的緊湊賽程中，學生調整軟硬體、測試策略，並因應場上變化即時應對。', 'Invited to a five-a-side autonomous humanoid soccer competition with eligibility checks, qualifiers, a group stage and finals.': '受邀參賽五人制自主人形機器人足球賽，賽事設資格認定、預選賽、小組賽及總決賽。', 'The competition included eligibility checks, qualifiers, a group stage and finals. <strong>Each team fields five humanoid robots at once</strong>, following referee commands for kick-off, attack-defence transitions, substitutions and penalties.': '賽事設資格認定、預選賽、小組賽及總決賽。<strong>每隊需以五台人形機器人同時上場</strong>，按照裁判指令完成開球、攻防轉換、換人及犯規處理。', 'Before each match, students checked software versions, configuration, network connections, cameras and logs, then tested localisation and changed batteries. During play, they diagnosed falls, localisation errors and module faults under the competition procedures. Each match put programming, system debugging, practical engineering and teamwork to the test.': '賽前，學生核對程式版本、配置、網絡、相機及日誌，並完成定位測試與電池更換。比賽期間，隊員按賽事流程處理摔倒、定位異常及模組故障，每一場都考驗編程、系統調試、工程實作與團隊協作能力。'})
 
 # Updated GDTE photo captions.
 T.update({'Preparing the robots before the match': '賽前準備機器人', 'Students being interviewed before the match': '學生於賽前接受採訪'})
 
 # Compact team introduction and scroll control.
-T.update({'Founded in November 2025, PCMS-HRG is the humanoid robot team of Pui Ching Middle School (Macau). We develop autonomous robots and take part in invited international competitions.': 'PCMS-HRG 於 2025 年 11 月成立，是澳門培正中學的人形機器人實驗小組。我們研發自主機器人，並受邀參賽國際賽事。', 'The <strong>T1 line</strong> focuses on RoboCup league soccer. The <strong>K1 line</strong> explores 3v3 soccer, Humanoid OnStage and the half marathon. Students share tools, training and experience across both platforms.': '<strong>T1 線</strong>專注於 RoboCup 聯賽足球；<strong>K1 線</strong>則探索 3v3 足球、Humanoid OnStage 及半程馬拉松。學生跨平台共享工具、訓練與經驗。', 'Our <strong>seventeen students and three coaches</strong> work together on programming, robot preparation and match strategy. Seven new members joined the K1 line in 2026.': '<strong>十七位學生與三位教練</strong>共同負責編程、機器人準備與比賽策略。七位新成員於 2026 年加入 K1 線。', 'Page position': '頁面捲動位置'})
+T.update({"Pui Ching Middle School in Macau formed PCMS-HRG in November 2025. We program autonomous humanoid robots for a range of competitions.": "澳門培正中學於 2025 年 11 月成立人形機器人實驗小組。我們為自主人形機器人編寫程式，參加各類賽事。", 'The <strong>T1 line</strong> focuses on RoboCup league soccer. The <strong>K1 line</strong> explores 3v3 soccer, Humanoid OnStage and the half marathon. Students share tools, training and experience across both platforms.': '<strong>T1 線</strong>專注於 RoboCup 聯賽足球；<strong>K1 線</strong>則探索 3v3 足球、Humanoid OnStage 及半程馬拉松。學生跨平台共享工具、訓練與經驗。', 'Our <strong>seventeen students and three coaches</strong> work together on programming, robot preparation and match strategy. Seven new members joined the K1 line in 2026.': '<strong>十七位學生與三位教練</strong>共同負責編程、機器人準備與比賽策略。七位新成員於 2026 年加入 K1 線。', 'Page position': '頁面捲動位置'})
 
 # AIE Macau and the Humanoid Robotics Education Partnership Base.
 T.update({
@@ -908,12 +907,12 @@ T.update({
     "An all-Pui Ching final at AIE Macau": "培正兩隊會師 AIE 澳門站決賽",
     "Follow PCMS-HRG at the AIE Macau 3v3 Invitational, the opening of the Booster Robotics education base, RoboCup and other competitions.": "跟隨 PCMS-HRG 走進 AIE 澳門展區三對三邀請賽、加速進化人形機器人教育合作基地揭牌儀式及 RoboCup 等賽事。",
     "Students and guests with the new partnership plaque": "學生與嘉賓在教育合作基地牌匾前合照",
-    "PCMS-HRG in 2026 — fifth at RoboCup, champions at RCAP, first and second at AIE Macau, second and third at GDTE and quarter-finalists at WHRG.": "PCMS-HRG 2026 年成績包括 RoboCup 世界第五、RCAP 冠軍、AIE 澳門站冠亞軍、數貿賽亞季軍及世界人形機器人運動會八強。",
+    "PCMS-HRG’s 2026 results include joint fifth at RoboCup and first and second at AIE Macau.": "PCMS-HRG 2026 年賽績包括 RoboCup 並列世界第五及澳門 AIE 冠亞軍。",
     "The referee places the ball on the centre spot": "裁判將足球放在中圈開球點",
     "<i class=\"bi bi-geo-alt\"></i>Cotai Expo, The Venetian Macao": "<i class=\"bi bi-geo-alt\"></i>澳門威尼斯人金光會展中心",
     "In 2026 we finished <strong>fifth worldwide at RoboCup</strong>, won the RCAP Beijing Masters and reached the WHRG quarter-finals. Our K1 teams took <strong>second and third at GDTE</strong> and met in the <strong>AIE Macau final</strong>, where Beta beat Alpha.": "2026 年，我們在 <strong>RoboCup 取得世界第五</strong>，奪得 RCAP 北京大師賽冠軍，並打入世界人形機器人運動會八強。兩支 K1 隊伍先在<strong>數貿賽取得亞軍及季軍</strong>，再會師 <strong>AIE 澳門站決賽</strong>，由 Beta 擊敗 Alpha 奪冠。",
     "At the invitation of the AIE organisers, Pui Ching hosted eight teams from the Greater Bay Area and Beijing. On 2 December, the school ran a training session so teams could review the rules and test their code before the three days of matches.": "培正應 AIE 組委會邀請承辦賽事，來自粵港澳大灣區及北京的八支隊伍同場競技。12 月 2 日，學校安排賽前培訓，讓各隊熟習賽例、測試程式，為一連三日的比賽作準備。",
-    "Competitions, training, partnerships and outreach, newest first. Filter by activity or programme line.": "比賽、培訓、教育合作及推廣活動按日期由新至舊排列，可按活動類別或訓練線篩選。",
+    "Browse competitions, training and outreach by activity or programme line.": "按活動類別或組別瀏覽賽事、訓練與交流紀錄。",
     "Pui Ching and Booster Robotics sign the agreement": "培正與加速進化簽署合作協議",
     "<i class=\"bi bi-calendar3\"></i>3–5 Dec 2026": "<i class=\"bi bi-calendar3\"></i>2026 年 12 月 3 至 5 日",
     "Students checking a K1 before kick-off": "學生在開賽前檢查 K1 機器人",
@@ -952,7 +951,7 @@ T.update({
     "Epsilon with the other RCAP Influencer Award winners": "Epsilon 與其他 RCAP 影響力獎得主合照",
     "RCAP Beijing 1st · RCAP-MOI 1st &amp; 2nd · AIE 1st &amp; 2nd · GDTE 2nd &amp; 3rd · WHRG Top 8": "RCAP 北京冠軍 · RCAP-MOI 冠亞軍 · AIE 冠亞軍 · 數貿賽亞季軍 · 世界人形機器人運動會八強",
     "Humanoid OnStage U19": "U19 人形機器人舞臺表演",
-    "PCMS-HRG invited teams — RCAP-MOI 2026": "PCMS-HRG 受邀參賽名單 — RCAP-MOI 2026",
+    "PCMS-HRG teams — RCAP-MOI 2026": "PCMS-HRG 參賽名單 — RCAP-MOI 2026",
     "Gamma won the title, Beta took second place and Delta won Best Team Description Paper.": "Gamma 奪冠，Beta 獲亞軍，Delta 獲最佳技術文件獎。",
     "Epsilon — RCAP Influencer Award": "Epsilon — RCAP 影響力獎",
     "<strong>Major Soccer · Middle Division</strong> — Alpha finished second. Mui Lek Hou won Best Referee and Lei Pui Weng won Best Assistant Referee.": "<strong>Major 人形機器人足球中型組</strong> — Alpha 獲亞軍。梅力昊獲最佳裁判獎，李沛穎獲最佳助理裁判獎。",
@@ -986,7 +985,7 @@ T.update({
     "27–29 November 2026": "2026 年 11 月 27 至 29 日",
     "Gamma — 1st Place": "Gamma — 冠軍",
     "A goalmouth scramble in the school hall": "學校禮堂內的門前混戰",
-    "In 2026 we finished <strong>fifth worldwide at RoboCup</strong>, won the RCAP Beijing Masters and reached the WHRG quarter-finals. Our K1 teams took <strong>second and third at GDTE</strong>, won <strong>eight awards at RCAP-MOI</strong> and met in the <strong>AIE Macau final</strong>, where Beta beat Alpha.": "2026 年，我們在 <strong>RoboCup 取得世界第五</strong>，奪得 RCAP 北京大師賽冠軍，並打入世界人形機器人運動會八強。K1 隊伍在<strong>數貿賽取得亞軍及季軍</strong>，在 <strong>RCAP-MOI 獲八個獎項</strong>，再會師 <strong>AIE 澳門站決賽</strong>，由 Beta 擊敗 Alpha 奪冠。",
+    "In 2026 we tied for <strong>fifth in the world at RoboCup</strong>, won the <strong>U12 OnStage title</strong> in Beijing and sent two teams to the <strong>AIE Macau final</strong>.": "2026 年，我們在 RoboCup <strong>並列世界第五</strong>，奪得北京大師賽<strong>U12 舞台賽冠軍</strong>，兩隊更會師<strong>澳門 AIE 決賽</strong>。",
     "<strong>Humanoid OnStage U19</strong> — Epsilon took second place and also received the RCAP Influencer Award.": "<strong>U19 人形機器人舞臺表演</strong> — Epsilon 獲亞軍，並同時獲頒 RCAP 影響力獎。",
     "PCMS-HRG-Alpha · Major Soccer": "PCMS-HRG-Alpha · Major 足球",
     "RCAP-MOI — U19 Soccer · Middle Division": "RCAP-MOI — U19 人形機器人足球中型組",
@@ -1030,7 +1029,7 @@ T.update({
     "Influencer Award": "影響力獎",
     "HSL standings": "HSL 大會排名",
     "FabLab report": "FabLab 報道",
-    "On its Large Division debut, PCMS-HRG qualified directly for the quarter-finals, where it narrowly lost 2–3 to Water.": "PCMS-HRG 首次出戰大型組，直接晉級八強，最終以 2 比 3 惜負 Water。",
+    "In our Large Division debut, we reached the quarter-finals and lost 2–3 to Water.": "我們首次出戰大型組便晉身八強，以 2 比 3 惜負 Water。",
     "Major results": "Major 足球賽果",
     "U19 results": "U19 足球賽果",
     "Macao Daily News": "澳門日報"
@@ -1098,7 +1097,7 @@ T.update({
     "Code Kick": "程式足球",
     "Code Kick — PCMS-HRG": "程式足球 — PCMS-HRG",
     "<i class=\"bi bi-robot me-1\"></i>Code Kick": "<i class=\"bi bi-robot me-1\"></i>程式足球",
-    "Program a K1 robot to score in five football challenges.": "編寫程式，帶領 K1 機械人挑戰五關，射門得分。",
+    "Program a virtual K1 in Python to score in five football challenges.": "用 Python 編寫程式，讓模擬 K1 在五關足球挑戰中射門得分。",
     "Choose a challenge": "選擇關卡",
     "Program": "程式",
     "Starter code": "復原起始程式",
@@ -1119,4 +1118,34 @@ T.update({
     "Python helpers": "Python 輔助函式",
     "These functions run before your program. The simulated robot uses the course movement interface. Passing is a game extension.": "以下定義會在你的程式之前載入。模擬機械人沿用課程的移動介面，傳球是遊戲附加功能。",
     "CPython runs locally with a selection of standard modules. K1, the clock and the pitch are simulated. No hardware is connected.": "CPython 在本機執行，附有部分標準模組。K1、時鐘及球場均為模擬，不會連接實體機械人。"
+})
+
+# Honours
+T.update({
+    "Previous competition": "上一場賽事",
+    "Next competition": "下一場賽事",
+    "Choose a competition": "選擇賽事",
+    "All results": "全部成績",
+    "3D view": "立體展示",
+    "Drag or use the arrow keys to change competitions.": "拖曳或用方向鍵切換賽事。"
+})
+
+# Inline Python guide
+T.update({
+    "Move forward one cell in the direction of the arrow.": "沿箭頭方向前進一格。",
+    "Move one cell to the robot’s left without turning.": "向機器人左側平移一格，保持朝向。",
+    "Move one cell to the robot’s right without turning.": "向機器人右側平移一格，保持朝向。",
+    "Turn left 90° in one second.": "用一秒向左轉 90°。",
+    "Turn right 90° in one second.": "用一秒向右轉 90°。",
+    "Pass straight ahead to a teammate. You control the receiver next.": "把球傳給正前方的隊友，然後控制接球的機器人。",
+    "Shoot to the right from the centre row. Keep the lane clear.": "在中間一行朝右射門，確保前方沒有阻擋。",
+    "Repeat the indented line twice to move two cells.": "重複執行縮排的一行兩次，前進兩格。",
+    "Move and turn": "移動與轉向",
+    "Repeat a move": "重複動作",
+    "Pass and shoot": "傳球與射門",
+    "Move forward one cell, then turn left 90°. The arguments after robot are forward speed, leftward speed, turn rate and duration in seconds.": "前進一格，再左轉 90°。robot 後四個參數依次是前進速度、向左速度、轉向角速度和持續秒數。",
+    "Indent the second line by four spaces. This loop moves two cells in the direction of the robot’s arrow. A program can take up to 64 steps.": "第二行縮排四個空格。這個迴圈讓機器人沿箭頭方向前進兩格。每次執行最多 64 步。",
+    "Face a teammate to pass. The receiver takes control and can shoot immediately only if facing right on the centre row with a clear path to goal.": "面向隊友傳球後，改為控制接球的機器人。要直接射門，接球時須位於中間一行、面向右方，且前方沒有阻擋。",
+    "Edit the Python code or tap a command. Run plays the sequence. Step shows one action at a time. Fewer lines earn more stars.": "直接編輯 Python 或點選指令。「執行」播放整段動作，「單步」每次播放一個動作。程式行數越少，星級越高。",
+    "These definitions load before your code. The K1 uses simulated movement commands. Passing is specific to this game.": "以下定義在你的程式執行前載入。K1 使用模擬運動指令，傳球是遊戲專用功能。"
 })

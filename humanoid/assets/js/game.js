@@ -20,24 +20,47 @@
         return node;
     };
     const levels = stages.map((_,i) => button('levels', () => select(i)));
-    const pads = commands.map(([code,,icon]) => {
+    const descriptions = [
+        "Move forward one cell in the direction of the arrow.",
+        "Move one cell to the robot’s left without turning.",
+        "Move one cell to the robot’s right without turning.",
+        "Turn left 90° in one second.",
+        "Turn right 90° in one second.",
+        "Pass straight ahead to a teammate. You control the receiver next.",
+        "Shoot to the right from the centre row. Keep the lane clear.",
+        "Repeat the indented line twice to move two cells.",
+    ];
+    let selectedCommand = 0;
+    // Stacking the examples in one grid cell reserves room for the longest translation.
+    const examples = commands.map(([source], i) => {
+        const hint = document.createElement('div');
+        const code = document.createElement('code');
+        code.dir = 'ltr';
+        code.textContent = source;
+        hint.id = 'example-' + i;
+        hint.append(code,document.createElement('div'));
+        get('commandHelp').append(hint);
+        return hint;
+    });
+    function explain(i) {
+        selectedCommand = i;
+        examples.forEach((hint,j)=>hint.classList.toggle('is-current',i===j));
+        pads.forEach((node,j)=>node.classList.toggle('is-preview',i===j));
+    }
+    const pads = commands.map(([code,,icon],i) => {
         const node = button('commands', () => {
+            explain(i);
             const value = [program.value.trimEnd(),code].filter(Boolean).join('\n');
             if (value.length > program.maxLength) return;
             edit(value);
             program.scrollTop = program.scrollHeight;
         });
-        node.title = code;
+        node.setAttribute('aria-describedby',examples[i].id);
+        node.addEventListener('focus',()=>explain(i));
+        node.addEventListener('pointerenter',()=>explain(i));
         node.innerHTML = '<i aria-hidden="true" class="bi bi-' + icon + '"></i><span></span>';
         return node;
     });
-    for (let i=0; i<24; i++) {
-        const chip = document.createElement('i');
-        chip.style.left = (i * 37 % 100) + '%';
-        chip.style.background = ['#bcffaf','#ffcf6a','#86faff','#e3a3ff'][i%4];
-        chip.style.animationDelay = (i%7)*.08 + 's';
-        get('goalFx').append(chip);
-    }
     const point = ([x,y]) => [360+68*x,270-68*y];
     const coords = ([x,y]) => '(' + x + ', ' + y + ')';
     const place = (id,[x,y]) => { get(id).style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
@@ -46,13 +69,12 @@
         const pitch = get('pitch');
         pitch.classList.toggle('live',moving);
         pitch.classList.toggle('passing',!!state.flight && !state.goal);
-        place('player',[x,y]);
         for (const key of ['bot','mate','extra']) {
             const id = key==='bot' ? 'player' : key;
             get(id).style.display = state[key] ? '' : 'none';
             if (!state[key]) continue;
+            place(id,point(state[key]));
             if (key!=='bot') {
-                place(id,point(state[key]));
                 get(id).querySelector('.facing').setAttribute('transform','rotate(' + (-state[key][2]*90) + ')');
             }
             const number = get(id).querySelector('.shirt');
@@ -66,6 +88,15 @@
         const next = moving ? angle + 360*Math.round((previous-angle)/360) : angle;
         arrow.dataset.angle = next;
         arrow.style.transform = 'rotate(' + next + 'deg)';
+        const [dx,dy] = [[1,0],[0,-1],[-1,0],[0,1]][state.bot[2]];
+        const reach = Math.min(108, dx ? (dx>0 ? 690-x : x-30) : (dy>0 ? 522-y : y-18));
+        const sight = get('sight'), lock = get('lock');
+        for (const [axis,start,dir] of [['x',x,dx],['y',y,dy]]) {
+            sight.setAttribute(axis+'1',start+dir*47);
+            sight.setAttribute(axis+'2',start+dir*reach);
+            lock.setAttribute('c'+axis,start+dir*reach);
+        }
+        get('aim').style.opacity = state.goal || reach < 52 ? '0' : '1';
         get('trail').setAttribute('d','M' + state.path.map(point).join(' L'));
         get('ball').classList.toggle('flying',!!state.flight);
         get('ball').querySelector('circle').style.display = state.held || state.goal ? 'none' : '';
@@ -98,9 +129,11 @@
             node.setAttribute('aria-label',(i+1) + ' · ' + t(stages[i].name) + ' · ' + best[i] + '/3');
         });
         pads.forEach((node,i) => {
+            examples[i].lastChild.textContent = t(descriptions[i]);
             node.lastChild.textContent = t(commands[i][1]);
             node.setAttribute('aria-label',node.lastChild.textContent);
         });
+        explain(selectedCommand);
         get('challenge').textContent = (level+1) + ' · ' + t(stages[level].name);
         get('objective').textContent = t(stages[level].task);
         get('tip').textContent = t(stages[level].hint);
@@ -121,6 +154,10 @@
         get('undo').disabled = !history[level].length;
         get('clear').disabled = !program.value;
         editor.classList.toggle('problem',tone==='error');
+        get('match').dataset.state = tone || (running ? 'running' : loading ? 'loading' : 'ready');
+        get('match').classList.toggle('playback',cursor > 0);
+        const progress = plan ? cursor / plan.steps.length : Number(cursor > 0);
+        get('match').style.setProperty('--progress', won ? 1 : progress);
         get('feedback').dataset.tone = tone;
         const prefix = won ? '★'.repeat(stars(plan.count,stages[level].par)) + ' ' : line ? t('Line {n}',{n:line}) + ' · ' : '';
         get('feedback').textContent = prefix + t(message,{n:cursor});
@@ -133,6 +170,9 @@
         stopPython();
         get('output').hidden = true;
         get('output').textContent = '';
+        for (const node of [get('ballTrack'), ...get('impact').children]) {
+            node.getAnimations().forEach(a=>a.cancel());
+        }
         state = start(stages[level]);
         cursor = 0;
         running = won = false;
@@ -155,6 +195,7 @@
     }
     function select(i) {
         level = i;
+        selectedCommand = [0,1,7,5,5][i] ?? 0;
         get('tips').open = false;
         get('defence').innerHTML = stages[i].rivals.map(pos =>
             '<use href="#android" color="#ff737a" transform="translate(' + point(pos).join(' ') + ')"/>').join('');
@@ -170,10 +211,42 @@
         message = 'Goal!';
         labels();
     }
+    function ballAction(previous) {
+        if (state.error || (!state.flight && (!state.held || previous.held)) ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const dest = state.goal ? [688,270] : point(state.bot);
+        const impact = get('impact');
+        const colour = state.goal ? '#ffdc72' : state.flight ? '#d1a5ff' : '#73fff1';
+        place('impact',dest);
+        impact.style.color = colour;
+        // The rings meet the receiver on arrival, then sweep across the net on goal.
+        Array.from(impact.children).forEach((ring,i)=>{
+            ring.getAnimations().forEach(a=>a.cancel());
+            ring.animate([
+                { transform:'scale(.6)', opacity:0 },
+                { transform:'scale(1)', opacity:1, offset:.2 },
+                { transform:'scale(' + (state.goal ? 5 : 2) + ')', opacity:0 }
+            ],{delay:(state.flight ? 320 : 190) + i*65,duration:state.goal ? 680 : 400,easing:'ease-out'});
+        });
+        if (state.flight) {
+            const origin = point(previous.bot);
+            const line = get('ballTrack');
+            line.style.color = colour;
+            line.setAttribute('x1',origin[0]); line.setAttribute('y1',origin[1]);
+            line.setAttribute('x2',dest[0]); line.setAttribute('y2',dest[1]);
+            line.animate([
+                { strokeDashoffset:1, opacity:0 },
+                { strokeDashoffset:0, opacity:1, offset:.6 },
+                { strokeDashoffset:0, opacity:0 }
+            ],{duration:520,easing:'ease-out'});
+        }
+    }
     function tick() {
         const cmd = plan.steps[cursor++];
         trace(cmd.line);
+        const previous = state;
         state = advance(state,cmd);
+        ballAction(previous);
         draw(true);
         message = 'Step {n}';
         if (state.error) {
@@ -259,9 +332,6 @@
         else play(single);
     }
     function play(single) {
-        if (!single && get('pitch').getBoundingClientRect().top < 0) {
-            get('pitch').scrollIntoView({block:'start',behavior:'instant'});
-        }
         running = !single;
         tick();
     }
@@ -273,9 +343,9 @@
     get('clear').onclick = () => edit('');
     get('next').onclick = () => {
         select((level+1)%stages.length);
-        get('challenge').scrollIntoView({block:'nearest'});
     };
     program.addEventListener('input',()=>edit(program.value));
+    program.addEventListener('focus',()=>get('match').classList.remove('playback'));
     program.addEventListener('scroll',syncScroll);
     program.addEventListener('keydown',event=>{
         if (event.key==='Enter' && (event.ctrlKey || event.metaKey)) {
@@ -284,6 +354,11 @@
         }
     });
     select(0);
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry])=>{
+            entry.target.classList.toggle('offscreen',!entry.isIntersecting);
+        }).observe(get('arena'));
+    }
     program.addEventListener('focus',()=>ready().catch(()=>{}),{once:true});
     document.addEventListener('i18n:applied',labels);
 })();

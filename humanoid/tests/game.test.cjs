@@ -37,6 +37,19 @@ const solutions = [
     [walk(2),turnR,pass,walk(2),left,shoot],
     [walk(2),turnL,pass,pass,left,walk(2),turnL,shoot]
 ];
+test('the three inline Python examples produce the actions they teach',async()=>{
+    const html = read('pages/game.html').toString();
+    const guide = html.split('<section class="kick-notes"')[1].split('</section>')[0];
+    assert.doesNotMatch(guide,/<a\s/);
+    const samples = Array.from(guide.matchAll(/<code>([^<]+)<\/code>/g), m=>m[1]);
+    const expected = [['walk','turn'],['walk','walk'],['pass_ball','shoot']];
+    assert.equal(samples.length,expected.length);
+    for (const [i,source] of samples.entries()) {
+        const {actions,error} = await run(source);
+        assert.ok(!error,error);
+        assert.deepEqual(planMoves(source,actions).steps.map(step=>step.type),expected[i]);
+    }
+});
 stages.forEach(({name,par},i)=>{
     test(name + ' can be solved in CPython for three stars',async()=>{
         const snapshot = JSON.stringify(stages[i]);

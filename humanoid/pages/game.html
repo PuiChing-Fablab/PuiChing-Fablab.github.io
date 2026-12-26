@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title data-i18n="af9d2717">Code Kick — PCMS-HRG</title>
-        <meta name="description" content="Program a K1 robot to score in five football challenges." data-i18n-content="e1bdeba5">
+        <meta name="description" content="Program a virtual K1 in Python to score in five football challenges." data-i18n-content="41ebd6e9">
         <meta name="author" content="PCMS-HRG — Pui Ching Middle School (Macau) Humanoid Robot Group">
         <meta name="theme-color" content="#0a0e17">
         <link rel="canonical" href="https://puiching-fablab.github.io/humanoid/pages/game.html">
@@ -13,12 +13,12 @@
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="PCMS-HRG">
         <meta property="og:title" content="Code Kick — PCMS-HRG" data-i18n-content="af9d2717">
-        <meta property="og:description" content="Program a K1 robot to score in five football challenges." data-i18n-content="e1bdeba5">
+        <meta property="og:description" content="Program a virtual K1 in Python to score in five football challenges." data-i18n-content="41ebd6e9">
         <meta property="og:url" content="https://puiching-fablab.github.io/humanoid/pages/game.html">
         <meta property="og:image" content="https://puiching-fablab.github.io/humanoid/assets/img/brand/banners/01-team.webp">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Code Kick — PCMS-HRG">
-        <meta name="twitter:description" content="Program a K1 robot to score in five football challenges.">
+        <meta name="twitter:description" content="Program a virtual K1 in Python to score in five football challenges.">
         <meta name="twitter:image" content="https://puiching-fablab.github.io/humanoid/assets/img/brand/banners/01-team.webp">
 
         <link rel="icon" href="../assets/img/brand/PCMS-HRG_Logo.svg" type="image/svg+xml">
@@ -84,7 +84,7 @@
                     <li><a href="about.html" class="tab-btn" data-i18n="c6ad7d1d"><i class="bi bi-info-circle-fill me-1"></i>About</a></li>
                     <li><a href="activities.html" class="tab-btn" data-i18n="0bff6f79"><i class="bi bi-calendar-event-fill me-1"></i>Activities</a></li>
                     <li><a href="achievements.html" class="tab-btn" data-i18n="6fe0150e"><i class="bi bi-trophy-fill me-1"></i>Achievements</a></li>
-                    <li><a href="connect.html" class="tab-btn" data-i18n="b6f46901"><i class="bi bi-link-45deg me-1"></i>Connect</a></li>
+                    <li><a href="contact.html" class="tab-btn" data-i18n="6bc0352c"><i class="bi bi-envelope me-1"></i>Contact</a></li>
                     <li><a href="https://puiching-fablab.github.io/index.html" class="tab-btn tab-btn-back" data-i18n="1aed3e28"><i class="bi bi-arrow-left me-1"></i>puiching-fablab</a></li>
                     <li class="ms-auto"><a href="game.html" class="tab-btn active" aria-current="page" data-i18n="c176a968"><i class="bi bi-robot me-1"></i>Code Kick</a></li>
                 </ul>
@@ -95,30 +95,31 @@
             <div class="container page-content">
                 <div class="kick-header">
                     <div>
+                        <span class="kick-brand" data-i18n-skip>PCMS-HRG&nbsp; / &nbsp;K1</span>
                         <h1 data-i18n="d7488dd8">Code Kick</h1>
-                        <p data-i18n="e1bdeba5">Program a K1 robot to score in five football challenges.</p>
+                        <p data-i18n="41ebd6e9">Program a virtual K1 in Python to score in five football challenges.</p>
                     </div>
                     <nav class="kick-levels" aria-label="Choose a challenge" id="levels" data-i18n-aria-label="1726e581"></nav>
                 </div>
-                <div class="kick-layout game-screen">
+                <div class="kick-layout game-screen" id="match">
                     <section class="match-panel" aria-labelledby="challenge">
                         <div class="match-title">
                             <h2 id="challenge"></h2>
                             <span id="stars"></span>
                         </div>
                         <div id="objective"></div>
-                        <div class="arena">
+                        <div class="arena" id="arena">
                             <svg viewBox="0 0 720 540" id="pitch" role="img" aria-labelledby="playDescription">
                                 <title id="playDescription"></title>
                                 <defs>
                                     <linearGradient id="grass" x2="0" y2="1">
-                                        <stop stop-color="#126069"/><stop offset=".54" stop-color="#105655"/><stop offset="1" stop-color="#083843"/>
+                                        <stop stop-color="#0b4875"/><stop offset=".53" stop-color="#102f5b"/><stop offset="1" stop-color="#1b214a"/>
                                     </linearGradient>
                                     <linearGradient id="alloy" x2=".3" y2="1">
                                         <stop stop-color="#ffffff"/><stop offset=".5" stop-color="#d7ebf7"/><stop offset="1" stop-color="#829ab0"/>
                                     </linearGradient>
                                     <pattern id="mow" width="136" height="68" patternUnits="userSpaceOnUse" x="54" y="32">
-                                        <rect width="68" height="68" fill="#b3ffcd" fill-opacity=".053"/>
+                                        <rect width="68" height="68" fill="#63b7ff" fill-opacity=".06"/>
                                         <path d="M68 0H0V68H136V0H68V68" stroke="#c4fcef" stroke-opacity=".17" stroke-width="1.4" fill="none"/>
                                         <path d="M31 34h6m-3-3v6m65-3h6m-3-3v6" stroke="#bbfff6" stroke-opacity=".28"/>
                                     </pattern>
@@ -165,12 +166,22 @@
                                 <g fill="#c0faff"><circle cx="360" cy="270" r="4"/><circle cx="122" cy="270" r="3"/><circle cx="598" cy="270" r="3"/></g>
                                 <path d="M665 231H699V309H665Z" fill="url(#net)" stroke="#ffdf76" stroke-width="4"/>
                                 <path d="M645 210l12 9-12 9m0 84 12 9-12 9" fill="none" stroke="#ffdf76" stroke-width="4"/>
+                                <g id="aim" aria-hidden="true">
+                                    <line id="sight" stroke="#7ffff9" stroke-width="2" stroke-dasharray="3 8" opacity=".7"/>
+                                    <circle id="lock" r="8" stroke="#a3ffef" stroke-width="2" fill="none"/>
+                                </g>
                                 <path id="trail" fill="none" stroke="#9cfff3" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 9"/>
+                                <line id="ballTrack" stroke="#ffe382" stroke-width="4" stroke-linecap="round" pathLength="1" opacity="0"/>
+                                <g id="impact" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <circle r="36" stroke-width="3" opacity="0"/>
+                                    <circle r="43" stroke-width="8" stroke-dasharray="2 7" opacity="0"/>
+                                </g>
                                 <g id="defence"></g>
                                 <g id="mate" class="piece" color="#d0afff"><use href="#android"/><text class="shirt"></text><path class="facing" d="M27-7 37 0 27 7Z" fill="currentColor" stroke="#081e30"/></g>
                                 <g id="extra" class="piece" color="#ffbfea"><use href="#android"/><text class="shirt"></text><path class="facing" d="M27-7 37 0 27 7Z" fill="currentColor" stroke="#081e30"/></g>
                                 <g id="player" class="piece" color="#4dfbff">
-                                    <circle r="31" fill="#53e9fc" fill-opacity=".14" stroke="#6afaff" stroke-width="2"/>
+                                    <circle class="target-ring" r="32" fill="none" stroke="#a9ffff" stroke-width="3" stroke-dasharray="27 23.265"/>
+                                    <circle r="29" fill="#53e9fc" fill-opacity=".14" stroke="#6afaff" stroke-width="2"/>
                                     <use href="#android"/><text class="shirt"></text>
                                     <g id="direction"><path d="M34-9 47 0 34 9Z" fill="#79ffff" stroke="#004457" stroke-width="2"/></g>
                                 </g>
@@ -191,7 +202,7 @@
                         </div>
                         <details class="python-source">
                             <summary><span data-i18n="2cfea58e">Python helpers</span><code data-i18n-skip>move_for(…) · pass_ball() · robot.Shoot()</code></summary>
-                            <p data-i18n="d8a7198c">These functions run before your program. The simulated robot uses the course movement interface. Passing is a game extension.</p>
+                            <p data-i18n="10d14e67">These definitions load before your code. The K1 uses simulated movement commands. Passing is specific to this game.</p>
                             <pre data-i18n-skip><code id="helpers">import math
 import sys
 import time
@@ -264,8 +275,9 @@ def pass_ball():
     robot.record(&quot;pass_ball&quot;)</code></pre>
                         </details>
                         <div class="command-pad" id="commands"></div>
+                        <div class="command-help" id="commandHelp" data-i18n-skip></div>
                         <div class="code-window">
-                            <div class="code-tab"><span data-i18n-skip>● &nbsp; Python 3.14</span><button type="button" id="undo" data-i18n="39fc7212">Undo</button><button type="button" id="clear" data-i18n="719ea396">Clear</button></div>
+                            <div class="code-tab"><span data-i18n-skip>striker.py</span><small data-i18n-skip>Python 3.14</small><button type="button" id="undo" data-i18n="39fc7212">Undo</button><button type="button" id="clear" data-i18n="719ea396">Clear</button></div>
                             <div class="code-input">
                                 <pre id="numbers" aria-hidden="true"></pre>
                                 <textarea id="program" wrap="off" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-labelledby="programTitle" maxlength="2500" dir="ltr"></textarea>
@@ -277,6 +289,7 @@ def pass_ball():
                             <button type="button" id="reset"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span data-i18n="44c57abd">Reset</span></button>
                             <button type="button" id="next" hidden class="kick-primary"></button>
                         </div>
+                        <div class="kick-progress" aria-hidden="true"><span></span></div>
                         <div id="feedback" role="status" aria-live="polite"></div>
                         <pre hidden id="output" aria-live="polite" data-i18n-skip></pre>
                         <details id="tips"><summary data-i18n="78d76751">Show hint</summary><div id="tip"></div></details>
@@ -288,18 +301,27 @@ def pass_ball():
                         <div>
                             <h2 id="controls" class="section-title" data-i18n="4ec00394">How to play</h2>
                         </div>
-                        <p class="section-intro" data-i18n="4597dec8">Tap commands or edit the program. Run plays the sequence and Step advances one cell or turn. Use fewer lines to earn more stars.</p>
+                        <p class="section-intro" data-i18n="b1f2455a">Edit the Python code or tap a command. Run plays the sequence. Step shows one action at a time. Fewer lines earn more stars.</p>
                     </div>
                     <ol>
-                        <li><code data-i18n-skip>move_for(robot, vx, vy, vyaw, seconds)</code>
-                            <div data-i18n="20e2cd34">Positive vx moves forward, positive vy moves left and positive vyaw turns left. Each call stops automatically. Use one axis at a time.</div>
-                            <a href="https://humanoid-robot-course.pcmsmo.com/lessons/05-velocity.html" target="_blank" rel="noopener" data-i18n="6ae44aa9">05 · Speed and stopping</a></li>
-                        <li><code data-i18n-skip>for i in range(2):</code>
-                            <div data-i18n="adf3e2ee">Indent the commands to repeat by four spaces. The pitch allows 64 steps. Your forward direction follows the arrow on the robot.</div>
-                            <a href="https://humanoid-robot-course.pcmsmo.com/lessons/16-simrobot.html" target="_blank" rel="noopener" data-i18n="df323892">28 · Robot coordinates</a></li>
-                        <li><code data-i18n-skip>pass_ball() &nbsp; robot.Shoot()</code>
-                            <div data-i18n="f545b06f">Face your teammate to pass. Shoot from the centre row towards the yellow goal. Red robots block both passes and shots.</div>
-                            <a href="https://humanoid-robot-course.pcmsmo.com/lessons/30-match-check.html" target="_blank" rel="noopener" data-i18n="6be78e2c">30 · Free kicks</a></li>
+                        <li>
+                            <h3 data-i18n="56767125">Move and turn</h3>
+                            <pre data-i18n-skip><code>move_for(robot, 0.1, 0, 0, 1)
+move_for(robot, 0, 0, pi/2, 1)</code></pre>
+                            <div data-i18n="dc307a71">Move forward one cell, then turn left 90°. The arguments after robot are forward speed, leftward speed, turn rate and duration in seconds.</div>
+                        </li>
+                        <li>
+                            <h3 data-i18n="114a5a94">Repeat a move</h3>
+                            <pre data-i18n-skip><code>for i in range(2):
+    move_for(robot, 0.1, 0, 0, 1)</code></pre>
+                            <div data-i18n="e25fd4c6">Indent the second line by four spaces. This loop moves two cells in the direction of the robot’s arrow. A program can take up to 64 steps.</div>
+                        </li>
+                        <li>
+                            <h3 data-i18n="d1aabceb">Pass and shoot</h3>
+                            <pre data-i18n-skip><code>pass_ball()
+robot.Shoot()</code></pre>
+                            <div data-i18n="294e599c">Face a teammate to pass. The receiver takes control and can shoot immediately only if facing right on the centre row with a clear path to goal.</div>
+                        </li>
                     </ol>
                     <small data-i18n="fbb16979">CPython runs locally with a selection of standard modules. K1, the clock and the pitch are simulated. No hardware is connected.</small>
                 </section>
@@ -378,7 +400,7 @@ def pass_ball():
                             <li><a href="about.html" data-i18n="6b21fb79">About</a></li>
                             <li><a href="activities.html" data-i18n="e58f7f88">Activities</a></li>
                             <li><a href="achievements.html" data-i18n="a6634f24">Achievements</a></li>
-                            <li><a href="connect.html" data-i18n="b65463cb">Connect</a></li>
+                            <li><a href="contact.html" data-i18n="b37456c4">Contact</a></li>
                         </ul>
                         <div class="footer-social">
                             <a href="https://www.instagram.com/pcms_humanoid_robot" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="bi bi-instagram"></i></a>

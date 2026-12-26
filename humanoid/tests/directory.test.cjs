@@ -18,17 +18,24 @@ test('student portraits resolve to unique profiles and the programme counts matc
     assert.deepEqual(counts, totals);
 });
 
-test('About and Connect publish the same coaching staff, roles and contacts', () => {
+test('About and Contact publish the same coaching staff, roles and contacts', () => {
     const mentors = page => Array.from(page.matchAll(/<article class="mentor">[\s\S]*?<\/article>/g), m => m[0]);
     const staff = mentors(about);
     assert.ok(staff.length);
-    assert.deepEqual(mentors(read('connect.html')), staff);
+    assert.deepEqual(mentors(read('contact.html')), staff);
     for (const entry of staff) assert.match(entry, /href="mailto:([^"]+)"[^>]+><i [^>]+><\/i>\1<\/a>/);
 });
 
 test('the footer marks the same current destination as the header wherever listed', () => {
     for (const page of readdirSync(pages).filter(file => file.endsWith('.html'))) {
         const doc = read(page);
+        if (page === 'connect.html') {
+            assert.match(doc, /location.replace\('contact.html' \+ location.search \+ location.hash\)/);
+            assert.match(doc, /http-equiv="refresh" content="0; url=contact.html"/);
+            continue;
+        }
+        assert.doesNotMatch(doc, /href="connect\.html"|>Connect(?: With Us)?</);
+        assert.match(doc, /href="contact.html" class="tab-btn[^"]*"[^>]*><i [^>]+><\/i>Contact<\/a>/);
         const current = doc.match(/<a href="([^"]+)" class="tab-btn active" aria-current="page"/)[1];
         assert.equal(current, page);
         const footer = doc.match(/<ul class="footer-nav">([\s\S]+?)<\/ul>/)[1];
@@ -36,4 +43,25 @@ test('the footer marks the same current destination as the header wherever liste
             assert.equal(attrs.includes('aria-current="page"'), href === current, page + ' ' + href);
         }
     }
+});
+
+test('the team mailbox is a mail link, separate from personal contacts', () => {
+    assert.match(read('contact.html'), /href="mailto:(contact@pcms-hrg\.com)"[^>]*><i [^>]+><\/i>\1<\/a>/);
+});
+
+test('honours open with RoboCup and link each competition to its activity', () => {
+    const honours = read('achievements.html');
+    const activities = read('activities.html');
+    const groups = Array.from(honours.matchAll(/<article class="honour-group" id="honour-([^"]+)">([\s\S]*?)<\/article>/g));
+    assert.equal(groups[0][1], 'robocup');
+    assert.match(groups[0][2], /Joint 5th in the world/);
+    assert.equal(new Set(groups.map(m => m[1])).size, groups.length);
+    for (const [, id, section] of groups) {
+        assert.ok(section.includes('href="activities.html#act-' + id + '"'), id);
+        assert.ok(activities.includes('id="act-' + id + '"'), id);
+        assert.match(section, /class="honour-rank"/);
+        assert.match(section, /class="honour-photo" src="[^"]+"/);
+    }
+    assert.equal(groups.length, 9);
+    assert.equal(honours.match(/class="honour-rank"/g).length, 13);
 });

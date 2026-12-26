@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" fill="none">
   <title>PCMS-HRG scroll grip</title>
-  <path d="M0 0h5L0 6Z" fill="#060d19"/>
-  <svg x="100%" y="100%" overflow="visible"><path d="M0 0h-5L0-6Z" fill="#060d19"/></svg>
-  <svg y="50%" overflow="visible">
-    <path d="M0-4h100M0 0h100M0 4h100" stroke="#0a1b3a" stroke-width="1.6"/>
+  <defs>
+    <pattern id="vents" width="12" height="9" patternUnits="userSpaceOnUse">
+      <path d="m0 1 6 3 6-3" stroke="#07152a" stroke-width="1.8"/>
+      <path d="m1 3 5 2.5 5-2.5" stroke="#e5ffff" opacity=".42"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#vents)"/>
+  <path d="M0 0h12v5l-6 4-6-4z" fill="#0c233c"/>
+  <path d="M0 0h12L6 6z" fill="#adffff"/>
+  <svg x="50%" y="50%" overflow="visible">
+    <path d="M-8-12 0-8 8-12V12L0 8-8 12Z" fill="#07162b"/>
+    <path d="M0-6 4 0 0 6-4 0Z" fill="#efffff" stroke="#69caff" stroke-width="1.2"/>
+    <path d="M0-3 2 0 0 3-2 0Z" fill="#233b93"/>
+  </svg>
+  <svg x="50%" y="100%" overflow="visible">
+    <path d="M-8 0v-6l8-4 8 4v6z" fill="#171632"/>
+    <path d="M-6 0h12L0-6z" fill="#ff887d"/>
   </svg>
 </svg>

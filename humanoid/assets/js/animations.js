@@ -210,7 +210,7 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
-        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .mentor, .journey-item, .honour-card, .connect-card, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
+        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .mentor, .journey-item, .connect-card, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
             if (el.tagName !== 'H1') observer.observe(el);
         });
 
@@ -222,7 +222,7 @@
     }
 
     function initPointerDepth() {
-        document.querySelectorAll('.team-console, .robot-showcase, .honour-card').forEach(function (el) {
+        document.querySelectorAll('.team-console, .robot-showcase').forEach(function (el) {
             var frame = 0;
             var point;
             function reset() {
@@ -279,7 +279,11 @@
             ['en','zh-Hant'].forEach(function (lang,index) {
                 var label = document.createElement('span');
                 label.lang = lang;
-                label.textContent = pair[index];
+                var family = document.createElement('b');
+                var name = pair[index];
+                var split = lang === 'en' ? name.indexOf(' ') : 1;
+                family.textContent = split > 0 ? name.slice(0,split) : name;
+                label.append(family, split > 0 ? name.slice(split) : '');
                 el.appendChild(label);
             });
             names.appendChild(el);
@@ -413,7 +417,7 @@
             // A dense cluster can get pinned between the badge and the rim.
             // Move the last label to the closest open space in that case.
             function fits(p, x, y, index) {
-                if (Math.abs(x)+p.hw>cx || Math.abs(y)+p.hh>cy || x*x+y*y<radius*radius*.31) return false;
+                if (Math.abs(x)+p.hw>cx || Math.abs(y)+p.hh>cy || x*x+y*y<radius*radius*.25) return false;
                 for (var j=0;j<fixed+index;j++) {
                     var b=labels[j];
                     if (Math.abs(x-b.x)<p.hw+b.hw-1 && Math.abs(y-b.cy)<p.hh+b.hh-1) return false;
@@ -422,12 +426,22 @@
             }
             people.forEach(function (p,index) {
                 if (!fits(p,p.x,p.cy,index)) {
-                    findSpace: for (var r=2;r<radius*2;r+=3) {
-                        for (var j=0;j<24;j++) {
-                            var x=p.x+Math.cos(j*Math.PI/12)*r, y=p.cy+Math.sin(j*Math.PI/12)*r;
-                            if (fits(p,x,y,index)) { p.x=x; p.cy=y; break findSpace; }
+                    // Probe the free edges of the occupied rectangles. Narrow gaps
+                    // near the rim can fall between samples of a radial search.
+                    var xs = [p.x,p.hw-cx,cx-p.hw], ys = [p.cy,p.hh-cy,cy-p.hh];
+                    for (var j=0;j<fixed+index;j++) {
+                        var b=labels[j];
+                        xs.push(b.x-b.hw-p.hw,b.x+b.hw+p.hw);
+                        ys.push(b.cy-b.hh-p.hh,b.cy+b.hh+p.hh);
+                    }
+                    var best = Infinity, bx = p.x, by = p.cy;
+                    for (var x of xs) {
+                        for (var y of ys) {
+                            var d=(x-p.x)**2+(y-p.cy)**2;
+                            if (d<best && fits(p,x,y,index)) { best=d; bx=x; by=y; }
                         }
                     }
+                    p.x=bx; p.cy=by;
                 }
                 p.el.style.opacity = (.76 + .24*p.z).toFixed(2);
                 p.el.style.transform = 'translate3d('+p.x.toFixed(1)+'px,'+p.cy.toFixed(1)+'px,0) translate(-50%,-50%) scale('+p.scale.toFixed(3)+')';
@@ -515,7 +529,10 @@
             vx=vy=0;
             rotate(steps[e.key][0],steps[e.key][1]);
         });
-        new ResizeObserver(resize).observe(stage);
+        var dimensions = new ResizeObserver(resize);
+        dimensions.observe(stage);
+        // Re-measure if a late webfont changes an individual name.
+        names.querySelectorAll('.orbit-name').forEach(function (el) { dimensions.observe(el); });
         new IntersectionObserver(function (entries) { visible=entries[0].isIntersecting; sync(); }).observe(stage);
         document.fonts.ready.then(resize);
         document.addEventListener('i18n:applied',resize);
@@ -534,13 +551,13 @@
         footer.appendChild(canvas);
 
         var visible = false, frame = 0, last = 0, time = 0;
-        var width, height, pitch, rows, scale, pointer, x, y, spread = 0, velocity = 0;
-        // Matching endpoints make the red and blue highlights wrap seamlessly.
+        var width, height, pitch, rows, scale, pointer, previousPoint, movement = false;
+        var spacing, columns, shifts, speeds;
         var spectrum = [
-            [0, '#ff2449'], [.10, '#ff4561'], [.16, '#ffb6bf'], [.19, '#ff6677'],
-            [.30, '#ff153f'], [.40, '#f11c53'], [.49, '#8142ee'], [.55, '#315fff'],
-            [.66, '#188aff'], [.73, '#9bdfff'], [.76, '#47baff'], [.86, '#345dff'],
-            [.94, '#903bde']
+            [0, '#ff2243'], [.095, '#ff0736'], [.16, '#ff5d77'], [.194, '#ffc2bc'],
+            [.22, '#ff4753'], [.32, '#fa1540'], [.44, '#ab3eaf'], [.51, '#433fff'],
+            [.65, '#006fff'], [.725, '#49c6ff'], [.75, '#aff4ff'], [.79, '#2b9aff'],
+            [.88, '#2854ff'], [.95, '#8938ca']
         ];
         function resize() {
             if (!visible || document.hidden) return;
@@ -563,13 +580,13 @@
             scale = ratio;
             var name = 'PCMS-HRG';
             ctx.font = '700 100px "Space Grotesk", sans-serif';
-            var size = Math.min(h * .86, 100 * w * .914 / ctx.measureText(name).width);
+            var size = Math.min(h * .77, 100 * w * .855 / ctx.measureText(name).width);
             ctx.font = '700 ' + size + 'px "Space Grotesk", sans-serif';
             ctx.textAlign = 'center';
             var metrics = ctx.measureText(name);
             ctx.fillText(name, w/2, (h + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent)/2);
             var pixels = ctx.getImageData(0,0,w,h).data;
-            var step = Math.max(2, Math.round(Math.max(2.55,width/255) * ratio));
+            var step = Math.max(2, Math.round(Math.max(2.35,width/269) * ratio));
             pitch = step / ratio;
             rows = [];
             for (var py = Math.floor(step/2); py < h; py += step) {
@@ -581,13 +598,52 @@
                 }
                 rows.push({y:py/ratio, ranges:ranges});
             }
+            // Neighbouring points share tension; glyph and field sample the same string.
+            columns = Math.min(184, Math.ceil(width/6)) + 1;
+            spacing = width/(columns-1);
+            shifts = new Float32Array(rows.length*columns);
+            speeds = new Float32Array(shifts.length);
+            movement = false;
+            previousPoint = null;
+        }
+        function move(dt) {
+            var reach = Math.min(width*.23,198), radius = Math.min(height*.39,116);
+            var from = previousPoint || pointer;
+            var vx = pointer ? pointer.x-from.x : 0, vy = pointer ? pointer.y-from.y : 0;
+            var travel = vx*vx+vy*vy;
+            var force = Math.min(1.5,1+Math.sqrt(travel)/160);
+            var max = 0;
+            for (var row=0;row<rows.length;row++) {
+                var y = rows[row].y;
+                for (var col=1;col<columns-1;col++) {
+                    var i = row*columns+col;
+                    var offset = shifts[i], speed = speeds[i], target = 0;
+                    if (pointer) {
+                        // Sweep the whole pointer segment, including fast passes between frames.
+                        var x = col*spacing;
+                        var t = travel ? Math.min(1,Math.max(0,((x-from.x)*vx+(y-from.y)*vy)/travel)) : 1;
+                        var dx = (x-from.x-t*vx)/reach, dy = (y-from.y-t*vy)/radius;
+                        if (Math.abs(dx)<1 && Math.abs(dy)<1) {
+                            var sign = dy < 0 ? -1 : 1;
+                            target = sign*force*radius*.54*(1-Math.abs(dy))**1.08*(1-dx*dx)**3;
+                        }
+                    }
+                    var tension = shifts[i-1]+shifts[i+1]-2*offset;
+                    speed += ((target-offset)*(target ? .23 : .083)+tension*.38)*dt;
+                    speeds[i] = speed*Math.pow(target ? .62 : .79,dt);
+                    max = Math.max(max,Math.abs(offset),Math.abs(speed));
+                }
+            }
+            for (var j=0;j<shifts.length;j++) shifts[j]+=speeds[j]*dt;
+            movement = max>.04;
+            if (!movement) { shifts.fill(0); speeds.fill(0); }
         }
         function draw() {
             if (!rows) return;
             ctx.clearRect(0,0,width,height);
-            var tilt = .26 + .12*Math.sin(time*.87);
+            var tilt = .48 + .25*Math.sin(time*.88);
             var length = (width+height*tilt)/(1+tilt*tilt);
-            var phase = (time/10 + .025*Math.sin(time*1.35)) % 1;
+            var phase = (time/11+.023*Math.sin(time*1.31))%1;
             var start = (phase-1)*length;
             var ink = ctx.createLinearGradient(start,0,start+2*length,2*length*tilt);
             spectrum.forEach(function (stop) {
@@ -595,64 +651,64 @@
                 ink.addColorStop(.5+stop[0]/2,stop[1]);
             });
             ink.addColorStop(1,spectrum[0][1]);
-            var reach = Math.min(width*.185,185);
-            var radius = Math.min(height*.32,96);
-            function offset(px) {
-                var t = (px-x)/reach;
-                return t*t >= 1 ? 0 : (1-t*t)**3;
-            }
-            function trace(row, a, b) {
-                var dy = row.y-y, distance = Math.abs(dy)/radius;
-                if (!spread || distance >= 1 || b <= x-reach || a >= x+reach) {
-                    ctx.moveTo(a,row.y); ctx.lineTo(b,row.y);
-                    return;
+            function trace(index, a, b) {
+                var row = rows[index], base = index*columns;
+                if (!movement) { ctx.moveTo(a,row.y); ctx.lineTo(b,row.y); return; }
+                function value(x) {
+                    var c = x/spacing, j = Math.min(columns-2, Math.floor(c));
+                    return row.y+shifts[base+j]*(1-c+j)+shifts[base+j+1]*(c-j);
                 }
-                // Push each side away from the pointer, with a soft falloff at the boundary.
-                var bend = (dy<0 ? -1 : 1)*spread*radius*.43*(1-distance)**2;
-                ctx.moveTo(a,row.y+bend*offset(a));
-                for (var px=Math.max(a,x-reach);px<b && px<=x+reach;px+=reach/27) {
-                    ctx.lineTo(px,row.y+bend*offset(px));
+                ctx.moveTo(a,value(a));
+                // A midpoint spline removes corners even on low resolution screens.
+                for (var k=Math.floor(a/spacing)+1;k*spacing<b;k++) {
+                    var next = Math.min(b,(k+1)*spacing);
+                    var yy = row.y+shifts[base+k];
+                    ctx.quadraticCurveTo(k*spacing,yy,(k*spacing+next)/2,(yy+value(next))/2);
                 }
-                ctx.lineTo(b,row.y+bend*offset(b));
+                ctx.lineTo(b,value(b));
             }
             ctx.strokeStyle = ink;
-            ctx.globalAlpha = .2;
-            ctx.lineWidth = Math.min(1,pitch*.29);
+            ctx.globalAlpha = .26;
+            ctx.lineWidth = Math.min(1.1,pitch*.29);
             ctx.beginPath();
-            rows.forEach(function (row) { trace(row,0,width); });
+            rows.forEach(function (_,i) { trace(i,0,width); });
             ctx.stroke();
             ctx.globalAlpha = 1;
-            ctx.lineWidth = pitch*.64;
+            ctx.lineWidth = pitch*.57;
             ctx.beginPath();
-            rows.forEach(function (row) {
-                for (var i=0; i<row.ranges.length; i+=2) trace(row,row.ranges[i],row.ranges[i+1]);
+            rows.forEach(function (row,index) {
+                for (var i=0;i<row.ranges.length;i+=2) trace(index,row.ranges[i],row.ranges[i+1]);
             });
             ctx.stroke();
+            if (movement) {
+                ctx.globalCompositeOperation = 'source-atop';
+                var streak = ctx.createLinearGradient(width*.35,0,width*.65,height);
+                var shine = .5+.39*Math.sin(time*1.8);
+                streak.addColorStop(shine-.10,'transparent');
+                streak.addColorStop(shine,'#dfedff56');
+                streak.addColorStop(shine+.10,'transparent');
+                ctx.fillStyle = streak;
+                ctx.fillRect(0,0,width,height);
+                ctx.globalCompositeOperation = 'source-over';
+            }
         }
         function tick(now) {
             frame = requestAnimationFrame(tick);
             var dt = last ? Math.min(64,now-last) : 40;
-            if (dt < (pointer || spread ? 16 : 40)) return;
+            if (dt < (pointer || movement ? 15 : 40)) return;
             last = now;
             time += dt/1000;
-            if (pointer) {
-                var follow = 1-Math.exp(-dt/40);
-                x += (pointer.x-x)*follow;
-                y += (pointer.y-y)*follow;
+            if (pointer || movement) {
+                for (var left=dt;left>0;left-=12) move(Math.min(left,12)/16);
+                previousPoint = pointer;
             }
-            // A damped spring closes the gap after a sweep or a touch.
-            for (var left=dt; left>0; left-=12) {
-                var step = Math.min(left,12)/16;
-                velocity = (velocity + ((pointer ? 1 : 0)-spread)*.115*step)*Math.pow(.69,step);
-                spread += velocity*step;
-            }
-            if (!pointer && Math.abs(spread)+Math.abs(velocity)<.002) spread=velocity=0;
             draw();
         }
         function sync() {
             cancelAnimationFrame(frame); frame=last=0;
             if (!visible || document.hidden || !motionEnabled()) {
-                pointer=null; spread=velocity=0;
+                pointer=previousPoint=null; movement=false;
+                if (shifts) { shifts.fill(0); speeds.fill(0); }
                 if (!visible || document.hidden) {
                     if (canvas.width>1) canvas.width=canvas.height=1;
                     return;
@@ -665,10 +721,9 @@
         }
         function point(e) {
             if (!motionEnabled() || !e.isPrimary) return;
-            if (!pointer) { x=e.offsetX; y=e.offsetY; }
             pointer={x:e.offsetX,y:e.offsetY};
         }
-        function leave() { pointer=null; }
+        function leave() { pointer=previousPoint=null; }
         canvas.addEventListener('pointerdown',point);
         canvas.addEventListener('pointermove',point);
         canvas.addEventListener('pointerleave',leave);
@@ -691,7 +746,7 @@
         function visibility() { document.documentElement.classList.toggle('motion-suspended', document.hidden); }
         document.addEventListener('visibilitychange', visibility);
         visibility();
-        var elements = document.querySelectorAll('.honour-card, .activity-loop, .activity-slide');
+        var elements = document.querySelectorAll('.activity-loop, .activity-slide');
         if (!('IntersectionObserver' in window)) return;
         var observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) { entry.target.classList.toggle('is-sweep-visible', entry.isIntersecting); });
@@ -877,16 +932,16 @@
             var a = points[0], b = points[points.length - 1];
             var gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
             gradient.addColorStop(0, branch ? '#8fffee' : 'rgba(68,130,255,0)');
-            gradient.addColorStop(.25, '#688cff'); gradient.addColorStop(.52, '#ca83ff');
-            gradient.addColorStop(.78, '#ff9bdf');
+            gradient.addColorStop(.25, '#3b73ff'); gradient.addColorStop(.52, '#9c6fff');
+            gradient.addColorStop(.78, '#fa80cb');
             gradient.addColorStop(1, branch ? 'rgba(151,190,255,0)' : '#8bfff1');
             ctx.beginPath(); points.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
             ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-            ctx.strokeStyle = gradient; ctx.shadowColor = '#777dff'; ctx.shadowBlur = branch ? 9 : 16;
-            ctx.globalAlpha = strength * .35; ctx.lineWidth = branch ? 2.2 : 4.5; ctx.stroke();
-            ctx.shadowBlur = branch ? 4 : 8; ctx.globalAlpha = strength; ctx.lineWidth = branch ? .85 : 1.5; ctx.stroke();
-            ctx.shadowBlur = 0; ctx.strokeStyle = '#e4faff'; ctx.globalAlpha = strength * (branch ? .34 : .6);
-            ctx.lineWidth = branch ? .25 : .45; ctx.stroke();
+            ctx.strokeStyle = gradient; ctx.shadowColor = '#4e6bff'; ctx.shadowBlur = branch ? 5 : 17;
+            ctx.globalAlpha = strength * .49; ctx.lineWidth = branch ? 2.8 : 7; ctx.stroke();
+            ctx.shadowBlur = 0; ctx.globalAlpha = strength; ctx.lineWidth = branch ? 1.15 : 2.4; ctx.stroke();
+            ctx.strokeStyle = '#f0feff'; ctx.globalAlpha = strength * (branch ? .46 : .9);
+            ctx.lineWidth = branch ? .45 : 1.05; ctx.stroke();
         }
         function discharge(a, b, seed, time, strength, split) {
             var points = [a];
@@ -921,13 +976,13 @@
                 var envelope = Math.sin((distance - start) / (end - start) * Math.PI);
                 var spread = Math.min(1, p.corner / 14) * envelope * (branch ? .6 : 1);
                 // Fine irregular filaments hug the conductor, including at corners.
-                var jitter = (noise(Math.floor(distance / 23), time * 11, seed) * 6
-                    + noise(Math.floor(distance / 5), time * 19, seed + 53) * 3) * spread;
+                var jitter = (noise(Math.floor(distance / 23), time * 10, seed) * 10
+                    + noise(Math.floor(distance / 5), time * 18, seed + 53) * 4.7) * spread;
                 return { x: p.x + p.nx * jitter, y: p.y + p.ny * jitter, distance: distance };
             });
             paintBolt(points, strength, branch);
             if (!branch) {
-                var spacing = width < 768 ? 50 : 80;
+                var spacing = width < 768 ? 45 : 70;
                 for (var anchor = Math.ceil(start / spacing) * spacing; anchor < end; anchor += spacing) {
                     var age = (head - anchor) / tail;
                     var power = Math.sin(Math.min(1, age) * Math.PI) * strength;
@@ -935,7 +990,7 @@
                     var origin = points.find(function (p) { return Math.abs(p.distance - anchor) < .01; });
                     if (!origin) continue;
                     var at = position(path, anchor), key = Math.round(anchor / spacing), side = key % 2 ? 1 : -1;
-                    var reach = Math.min(145, width * .26) * (.55 + Math.abs(hash(seed + key)) * .45);
+                    var reach = Math.min(196, width * .30) * (.55 + Math.abs(hash(seed + key)) * .45);
                     var forward = reach * (.22 + Math.abs(hash(key + 37)) * .35);
                     // Branches leave the moving trunk on both sides, then split again.
                     discharge(origin, { x: origin.x + at.nx * reach * side + at.ny * forward,
@@ -944,6 +999,18 @@
             }
             var b = points[points.length - 1];
             if (head <= path.length) {
+                if (!branch) {
+                    // A moving corona lights only the junction the bolt is crossing.
+                    var size = Math.min(width*.14,90);
+                    var glow = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,size);
+                    glow.addColorStop(0,'#eafcff');
+                    glow.addColorStop(.09,'#70eaffbb');
+                    glow.addColorStop(.36,'#496eff77');
+                    glow.addColorStop(1,'#1b37ff00');
+                    ctx.fillStyle = glow;
+                    ctx.globalAlpha = strength;
+                    ctx.fillRect(b.x-size,b.y-size,2*size,2*size);
+                }
                 ctx.fillStyle = '#cefff6'; ctx.shadowColor = '#65f8ff'; ctx.shadowBlur = 9;
                 ctx.globalAlpha = strength; ctx.beginPath(); ctx.arc(b.x, b.y, branch ? 1 : 1.6, 0, Math.PI * 2); ctx.fill();
             }
@@ -957,11 +1024,18 @@
             ctx.globalCompositeOperation = 'lighter';
             var progress = Math.max(0, Math.min(1, (now - burst.started) / burst.duration));
             var strength = Math.min(1, progress / .08, (1 - progress) / .2);
-            var path = circuits[burst.route], tail = Math.min(520, width * .62);
+            var path = circuits[burst.route], tail = Math.min(610, width * .68);
             var head = progress * (path.length + tail), time = now / 1000;
             filament(path, head, tail, burst.seed, time, strength, false);
             path.branches.forEach(function (spur, branchIndex) {
-                filament(spur, head - spur.junction, tail * .45, burst.seed + branchIndex * 31, time, strength * .55, true);
+                var travel = head - spur.junction;
+                filament(spur, travel, tail*.44, burst.seed + branchIndex*31, time, strength*.9, true);
+                // On arrival the secondary circuit sends a shorter return stroke.
+                var echo = travel - spur.length;
+                if (echo>0 && echo<tail*.64) {
+                    filament(path, spur.junction-echo+tail*.19, tail*.19, burst.seed+7, time,
+                        strength*.8*Math.sin(Math.PI*echo/(tail*.64)), true);
+                }
             });
             ctx.globalAlpha = 1; ctx.shadowBlur = 0;
         }
@@ -1022,6 +1096,7 @@
             cancelAnimationFrame(frame); frame = 0; previous = 0; until = 0; energy = 0;
             root.style.setProperty('--scroll-charge-energy', '0');
             root.style.removeProperty('--scroll-wave');
+            root.style.removeProperty('--scroll-counter');
         }
         function tick(now) {
             frame = 0;
@@ -1032,7 +1107,8 @@
                 var delta = previous ? Math.min(now - previous, 80) : 0;
                 phase = (phase + delta * (.0006 + power*.00045)) % 1;
                 var wave = direction > 0 ? phase : 1 - phase;
-                root.style.setProperty('--scroll-wave', (wave*160-30).toFixed(1) + '%');
+                root.style.setProperty('--scroll-wave', (wave*136-18).toFixed(1)+'%');
+                root.style.setProperty('--scroll-counter', (118-wave*136).toFixed(1)+'%');
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
                 previous = now;
             }

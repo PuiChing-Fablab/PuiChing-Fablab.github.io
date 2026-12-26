@@ -63,5 +63,13 @@
   "Starting Python…",
   "Could not load Python. Try again.",
   "Time limit reached. Check your loops.",
-  "Python stopped. Check your program."
+  "Python stopped. Check your program.",
+  "Move forward one cell in the direction of the arrow.",
+  "Move one cell to the robot’s left without turning.",
+  "Move one cell to the robot’s right without turning.",
+  "Turn left 90° in one second.",
+  "Turn right 90° in one second.",
+  "Pass straight ahead to a teammate. You control the receiver next.",
+  "Shoot to the right from the centre row. Keep the lane clear.",
+  "Repeat the indented line twice to move two cells."
 ]
