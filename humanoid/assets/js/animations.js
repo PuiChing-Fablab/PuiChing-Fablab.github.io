@@ -141,6 +141,15 @@
                     character.style.setProperty('--letter-hue', (178+139*t).toFixed(1));
                     character.style.setProperty('--letter-lightness', (78+6*Math.cos(9*t)).toFixed(1)+'%');
                 });
+                // The About heading keeps the same team colours in all four languages.
+                const name = 'PCMS-HRG';
+                if (visual.textContent.trim().endsWith(name)) {
+                    const inks = ['#ff8291','#ff6376','#ff5369','#ff4865','#d49fe3','#809cff','#619cff','#74c7ff'];
+                    characters.slice(-name.length).forEach(function (character, i) {
+                        character.classList.add('brand-letter');
+                        character.style.setProperty('--brand-ink', inks[i]);
+                    });
+                }
                 title.replaceChildren(visual);
                 title.classList.add('title-type');
                 sync();
@@ -746,10 +755,10 @@
         var width, height, pitch, rows, scale, pointer, previousPoint, movement = false;
         var spacing, columns, shifts, speeds;
         const palette = getComputedStyle(document.documentElement);
-        const inkColour = name=>palette.getPropertyValue('--neon-'+name).trim();
+        const inkColour = name=>palette.getPropertyValue('--hrg-'+name).trim();
         const spectrum = [
-            [0,inkColour('cyan')], [.16,inkColour('blue')], [.32,inkColour('violet')],
-            [.49,inkColour('pink')], [.64,inkColour('peach')], [.82,inkColour('mint')]
+            [0,inkColour('red')], [.16,inkColour('rose')], [.32,inkColour('cherry')],
+            [.46,inkColour('blue')], [.63,inkColour('ice')], [.82,inkColour('azure')]
         ];
         function resize() {
             if (!visible || document.hidden) return;
@@ -1263,7 +1272,7 @@
             cancelAnimationFrame(frame);
             frame = previous = until = phase = energy = 0;
             pulse = null;
-            for (const name of ['--scroll-charge-energy','--scroll-wave','--arc-shift','--strike-y','--contact-y','--contact-glow']) {
+            for (const name of ['--scroll-charge-energy','--scroll-wave','--strike-y','--contact-y','--contact-glow']) {
                 root.style.removeProperty(name);
             }
         }
@@ -1303,7 +1312,6 @@
                         if (hit >= 470) pulse = null;
                     }
                 }
-                root.style.setProperty('--arc-shift', (phase*120).toFixed(1)+'px');
                 root.style.setProperty('--scroll-wave', wave.toFixed(1)+'%');
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
                 previous = now;

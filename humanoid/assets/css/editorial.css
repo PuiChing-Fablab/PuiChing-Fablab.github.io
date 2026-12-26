@@ -1,15 +1,13 @@
 /* Shared ink, type and reading surfaces */
 :root {
+    /* Shared by the header lettering, footer link and interactive strands. */
+    --hrg-red: #ff203c;
     --hrg-rose: #ff4256;
+    --hrg-cherry: #f5315a;
     --hrg-blue: #3254ff;
     --hrg-ice: #409aff;
-    /* Shared by the header lettering, footer link and interactive strands. */
-    --neon-cyan: #37f5ff;
-    --neon-blue: #609bff;
-    --neon-violet: #b883ff;
-    --neon-pink: #ff58cc;
-    --neon-peach: #ffb670;
-    --neon-mint: #57ffbf;
+    --hrg-azure: #2a6bff;
+    --hrg-lettering: linear-gradient(100deg,#ff8390,var(--hrg-rose) 36%,#e29ccf 51%,#7497ff 64%,#73caff);
     --interface-cyan: #67edff;
     --interface-violet: #aa95ff;
     --interface-amber: #ffd06a;
@@ -349,6 +347,8 @@ h1.title-type { color: #eaf8ff; background: none; }
 }
 .title-type.is-title-running .title-character:not(.is-revealed) { color: #e3f2ff; }
 .title-type.is-title-running .title-type__visual { animation: title-spectrum 9s ease-in-out infinite; }
+.title-type.is-title-running .title-type__visual:has(.brand-letter) { animation: none; }
+.title-type .brand-letter { color: var(--brand-ink); }
 .title-type .is-cursor::after {
     content: '';
     position: absolute;
@@ -384,29 +384,34 @@ h1.title-type { color: #eaf8ff; background: none; }
 .hero .hero-inner { z-index: 2; grid-area: 1 / 1; max-width: none; padding: 0; }
 .hero-media { grid-area: 1 / 2; position: relative; z-index: 2; min-width: 0; width: 100%; }
 .hero-kicker {
-    width: clamp(214px,22.5vw,318px); max-width: 83%;
+    width: clamp(194px,18.8vw,266px); max-width: 83%;
     margin-bottom: clamp(1.2rem,1.8vw,1.65rem); perspective: 650px;
 }
 .team-wordmark {
     display: block; width: 100%; height: auto; overflow: visible;
-    filter: drop-shadow(0 0 4px #689fff52) drop-shadow(0 0 14px #955aff38);
 }
+.mark-aura { filter: blur(8px); opacity: .36; pointer-events: none; }
+.mark-spark { opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-    .team-wordmark { transition: transform .35s ease; }
     .mark-letter { transform-box: fill-box; transform-origin: center; animation: mark-arrive .72s cubic-bezier(.16,.82,.2,1) calc(var(--i)*.063s) backwards; }
+    .mark-aura { transition: opacity .4s ease; }
+    .team-wordmark:hover .mark-aura { opacity: .72; }
     .team-wordmark:hover .mark-glint { animation: none; }
-    .mark-colour { animation: team-spectrum 13s linear infinite; }
-    @keyframes team-spectrum { to { transform: translateX(-390px); } }
-    .mark-glint { animation: mark-sheen 6.2s .38s ease-in-out infinite; }
-    .hero-kicker:hover .team-wordmark { transform: rotateX(8deg) rotateY(-4deg); }
-    .motion-suspended :is(.mark-glint,.mark-colour) { animation-play-state: paused; }
+    .mark-glint { animation: mark-sheen 9s 1.4s ease-in-out infinite; }
+    .mark-spark { animation: mark-sparkle 9s 1.72s ease-out infinite; }
+    .mark-spark:last-child { animation-delay: 2.65s; }
+    .motion-suspended :is(.mark-glint,.mark-spark) { animation-play-state: paused; }
+    @keyframes mark-sparkle {
+        0%,9%,100% { opacity: 0; transform: scale(.15) rotate(-15deg); }
+        3% { opacity: .96; transform: scale(.88) rotate(0); }
+    }
     @keyframes mark-arrive {
         from { opacity: .4; transform: perspective(145px) rotateX(-82deg) translateY(-5px); }
         to { opacity: 1; transform: none; }
     }
     @keyframes mark-sheen {
         0% { transform: translateX(0) skewX(-25deg); }
-        29%,100% { transform: translateX(555px) skewX(-25deg); }
+        22%,100% { transform: translateX(555px) skewX(-25deg); }
     }
 }
 @media (forced-colors: active) {
@@ -521,7 +526,7 @@ h1.title-type { color: #eaf8ff; background: none; }
     .hero-media { grid-area: 1 / 1; }
     .hero .hero-inner { grid-area: 2 / 1; }
     .hero-title { font-size: clamp(1.93rem, 9.35vw, 3.65rem); margin-bottom: 1rem; }
-    .hero-kicker { width: clamp(184px,52vw,268px); }
+    .hero-kicker { width: clamp(164px,43vw,225px); }
     .hero-actions { gap: .55rem; }
     #page-main .hero-sub { margin-bottom: 1.25rem; }
 }
@@ -1854,36 +1859,38 @@ html.motion-suspended .robot-stage img { animation-play-state: paused !important
 ::-webkit-scrollbar-thumb:hover { background-color: #85ceeb; }
 :root::-webkit-scrollbar:vertical, body::-webkit-scrollbar:vertical { width: 16px; }
 :root::-webkit-scrollbar-track:vertical, body::-webkit-scrollbar-track:vertical {
-    /* A passing discharge exposes the forked filament underneath the dark glass. */
+    /* A single recessed track. The contact point and travelling light share
+       their positions with the canvas discharge, in viewport pixels. */
     --tip: var(--strike-y,-200px);
     background:
         radial-gradient(ellipse 16px 30px at 10% var(--contact-y,-100px),
             rgb(203 255 255 / var(--contact-glow,0)),rgb(45 186 255 / calc(var(--contact-glow,0) * .6)) 42%,transparent),
-        radial-gradient(ellipse 10px 18px at 50% var(--tip),#efffff,#66ffff73 42%,transparent),
-        radial-gradient(ellipse 22px 115px at 50% var(--tip),transparent 10%,#08112baa 56%,#060d1ae6),
-        url('../img/brand/charge-arc.svg') center top / 11px 160px repeat-y,
-        linear-gradient(90deg,#06102b,#2771b2 50%,#100f36);
-    box-shadow: inset 1px 0 #7db2ff21;
+        radial-gradient(ellipse 2px 24px at 50% var(--tip),white 12%,#75f6ff 43%,transparent),
+        radial-gradient(ellipse 8px 78px at 50% var(--tip),#1abfffaa,#486cff40 50%,transparent),
+        linear-gradient(#19394d,#18243e 60%,#292748) center / 2px 100% no-repeat,
+        #060d19;
 }
 :root::-webkit-scrollbar-thumb:vertical, body::-webkit-scrollbar-thumb:vertical {
     --power: var(--scroll-charge-energy,0);
-    min-height: 58px; border: 2px solid transparent;
-    border-radius: 13px 4px 13px 4px / 21px 6px 21px 6px;
+    --wave: var(--scroll-wave,50%);
+    --facet: 10px;
+    min-height: 58px; border: 0; border-radius: 0;
     background:
-        linear-gradient(126deg,#edffff 3px,#57edff 8px,transparent 14px calc(100% - 14px),#be87ff calc(100% - 8px),#fff),
-        radial-gradient(ellipse 90% 33px at 50% var(--scroll-wave,50%),
-            rgb(245 255 255 / var(--power)),rgb(67 245 255 / calc(var(--power) * .68)) 36%,transparent),
-        url('../img/brand/charge-arc.svg') center var(--arc-shift,0px) / 100% 120px repeat-y,
-        linear-gradient(rgb(0 216 255 / var(--power)),rgb(97 77 255 / var(--power)),rgb(226 87 255 / var(--power))),
-        linear-gradient(#087897,#102c66 31%,#291d64 72%,#8237cb);
-    background-clip: padding-box;
-    box-shadow: inset 0 0 0 1px #a8f4ff99, inset 0 0 4px #65a7ff;
+        radial-gradient(ellipse 6px 11px at center,rgb(255 255 255 / var(--power)),transparent),
+        url('../img/brand/scroll-core.svg') center / 16px 32px no-repeat,
+        radial-gradient(ellipse 4px 31% at 50% var(--wave),
+            rgb(255 255 255 / var(--power)),rgb(128 252 255 / calc(var(--power)*.82)) 42%,transparent),
+        url('../img/brand/scroll-prism.svg') center / var(--facet) calc(100% - 6px) no-repeat,
+        radial-gradient(ellipse 9px 44% at 50% var(--wave),rgb(91 184 255 / var(--power)),transparent);
+    box-shadow: none;
 }
 :root::-webkit-scrollbar-thumb:vertical:hover, body::-webkit-scrollbar-thumb:vertical:hover {
-    border-inline-width: 1px; box-shadow: inset 0 0 0 1px #adffff, inset 0 0 7px #45dfff;
+    --facet: 13px;
+    --power: max(.52,var(--scroll-charge-energy,0));
 }
 :root::-webkit-scrollbar-thumb:vertical:active, body::-webkit-scrollbar-thumb:vertical:active {
-    box-shadow: inset 0 0 0 1px white, inset 0 0 6px #c5faff;
+    --facet: 15px;
+    --power: 1;
 }
 @supports not selector(::-webkit-scrollbar) {
     :root { scrollbar-color: #64dbff #091426; }
@@ -2024,9 +2031,8 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 .site-footer .footer-identity:hover { color: #93cdff; }
 @media screen and (forced-colors: none) {
     @supports (background-clip: text) or (-webkit-background-clip: text) {
-        .site-footer .footer-identity span, .home-intro-title strong {
-            background-image: linear-gradient(105deg,var(--neon-cyan),var(--neon-blue) 16%,var(--neon-violet) 32%,
-                var(--neon-pink) 49%,var(--neon-peach) 64%,var(--neon-mint) 82%,var(--neon-cyan));
+        .site-footer .footer-identity span, .home-intro-title strong, .kick-brand span {
+            background-image: var(--hrg-lettering);
             -webkit-background-clip: text; background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 0 .65em #7897ff35;

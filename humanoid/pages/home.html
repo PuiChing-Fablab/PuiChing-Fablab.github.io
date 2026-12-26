@@ -141,7 +141,7 @@
                             <span class="visually-hidden">PCMS-HRG</span>
                             <svg class="team-wordmark" viewBox="0 0 390 48" width="390" height="48" aria-hidden="true" focusable="false">
                                 <defs>
-                                    <!-- Each letter turns around its own centre. The colour field spans the word. -->
+                                    <!-- One iridescent finish spans the letters and their soft reflection. -->
                                     <clipPath id="mark-face">
                                         <path clip-rule="evenodd" d="M1 2H36L45 11V23L36 32H12V42H1Z M12 11V23H31L34 20V14L31 11Z"/>
                                         <path clip-rule="evenodd" d="M60 2H95V11H65L62 14V30L65 33H95V42H60L51 33V11Z"/>
@@ -153,13 +153,12 @@
                                         <path clip-rule="evenodd" d="M354 2H389V11H359L356 14V30L359 33H378V26H365V18H389V42H354L345 33V11Z"/>
                                     </clipPath>
                                     <linearGradient id="mark-colour" gradientUnits="userSpaceOnUse" x1="0" x2="390" spreadMethod="repeat">
-                                        <stop stop-color="var(--neon-cyan)"/>
-                                        <stop offset=".16" stop-color="var(--neon-blue)"/>
-                                        <stop offset=".32" stop-color="var(--neon-violet)"/>
-                                        <stop offset=".49" stop-color="var(--neon-pink)"/>
-                                        <stop offset=".64" stop-color="var(--neon-peach)"/>
-                                        <stop offset=".82" stop-color="var(--neon-mint)"/>
-                                        <stop offset="1" stop-color="var(--neon-cyan)"/>
+                                        <stop stop-color="var(--hrg-red)"/>
+                                        <stop offset=".18" stop-color="var(--hrg-rose)"/>
+                                        <stop offset=".46" stop-color="var(--hrg-cherry)"/>
+                                        <stop offset=".62" stop-color="var(--hrg-blue)"/>
+                                        <stop offset=".84" stop-color="var(--hrg-ice)"/>
+                                        <stop offset="1" stop-color="var(--hrg-azure)"/>
                                     </linearGradient>
                                     <linearGradient id="mark-metal" x2="0" y2="1">
                                         <stop stop-color="#fff" stop-opacity=".26"/>
@@ -170,15 +169,17 @@
                                     <linearGradient id="mark-glint">
                                         <stop stop-color="#dcffff" stop-opacity="0"/>
                                         <stop offset=".42" stop-color="white" stop-opacity=".18"/>
-                                        <stop offset=".56" stop-color="white" stop-opacity=".95"/>
+                                        <stop offset=".56" stop-color="white" stop-opacity=".78"/>
                                         <stop offset="1" stop-color="#b1ebff" stop-opacity="0"/>
                                     </linearGradient>
                                     <g id="mark-finish" clip-path="url(#mark-face)">
-                                        <rect class="mark-colour" width="780" height="48" fill="url(#mark-colour)"/>
+                                        <rect width="390" height="48" fill="url(#mark-colour)"/>
                                         <rect width="390" height="48" fill="url(#mark-metal)"/>
                                         <rect class="mark-glint" x="-110" width="100" height="48" fill="url(#mark-glint)"/>
                                     </g>
+                                    <path id="mark-spark" d="M0-10Q.6-1 12 0Q.6 1 0 10Q-.6 1-12 0Q-.6-1 0-10Z" fill="#efffff"/>
                                 </defs>
+                                <use class="mark-aura" href="#mark-finish"/>
                                 <svg x="0" width="48" height="48" overflow="hidden" viewBox="0 0 48 48">
                                     <g class="mark-letter" style="--i:0">
                                         <path d="M1 2H36L45 11V23L36 32H12V42H1Z M12 11V23H31L34 20V14L31 11Z" fill-rule="evenodd" fill="#274e86" transform="translate(0 3)"/>
@@ -227,6 +228,8 @@
                                         <use href="#mark-finish"/>
                                     </g>
                                 </svg>
+                                <use class="mark-spark" href="#mark-spark" x="36" y="2"/>
+                                <use class="mark-spark" href="#mark-spark" x="338" y="12"/>
                             </svg>
                         </div>
                         <h1 class="hero-title" data-i18n="683e64be">Humanoid Robots,<br><span>Driven by Students</span></h1>
