@@ -8,7 +8,6 @@ TEMPLATES = {
 }
 
 T = {
-    "Drag to rotate": "Zum Drehen ziehen",
     "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG-Teamkugel. Durch Ziehen oder mit den Pfeiltasten drehen.",
     # ---------- navigation & chrome ----------
     "Home": "Startseite",
@@ -31,9 +30,7 @@ T = {
         "PCMS-HRG — Humanoid Robot Group der Pui Ching Middle School (Macau)",
     "Pui Ching Middle School (Macau) Humanoid Robot Group":
         "Humanoid Robot Group der Pui Ching Middle School (Macau)",
-    "From our school lab in Macau to the world stage.": "Aus unserem Schullabor in Macau auf die Weltbühne.",
     "We are the <strong>Pui Ching Middle School (Macau) Humanoid Robot Group</strong> — a student team that programmes autonomous humanoid robots.": "Wir sind die <strong>Humanoid Robot Group der Pui Ching Middle School (Macau)</strong> — ein Schülerteam, das autonome humanoide Roboter programmiert.",
-    "On the pitch, our robots decide when to pass. On stage, we time their movements to the music.": "Auf dem Spielfeld entscheiden unsere Roboter selbst, wann sie passen. Auf der Bühne stimmen wir ihre Bewegungen auf die Musik ab.",
     "Meet PCMS-HRG, the student team at Pui Ching Middle School in Macau that programmes autonomous humanoid robots.": "Lernen Sie PCMS-HRG kennen, das Schülerteam der Pui Ching Middle School in Macau, das autonome humanoide Roboter programmiert.",
     "Home — PCMS-HRG-Website": "Startseite — PCMS-HRG-Website",
     "About — PCMS-HRG-Website": "Über uns — PCMS-HRG-Website",
@@ -896,7 +893,6 @@ T.update({"Read the event story": "Zum Veranstaltungsbericht"})
 
 # Homepage: people and structure before the activity log.
 T.update({
-    "Seventeen students and three coaches, working across the T1 and K1 programme lines.": "17 Schüler und drei Trainer arbeiten gemeinsam in den Programmlinien T1 und K1.",
     "We train with the K1 for 3v3 football, OnStage performances and the half marathon.": "Mit dem K1 trainieren wir für 3-gegen-3-Fußball, OnStage und den Halbmarathon.",
     "We welcome partners for workshops, joint projects and competition sponsorship.": "Wir freuen uns über Partner für Workshops, gemeinsame Projekte und Wettbewerbssponsoring."
 })
@@ -937,7 +933,6 @@ T.update({
     "<i class=\"bi bi-geo-alt\"></i>Cotai Expo, The Venetian Macao": "<i class=\"bi bi-geo-alt\"></i>Cotai Expo, The Venetian Macao",
     "In 2026 we finished <strong>fifth worldwide at RoboCup</strong>, won the RCAP Beijing Masters and reached the WHRG quarter-finals. Our K1 teams took <strong>second and third at GDTE</strong> and met in the <strong>AIE Macau final</strong>, where Beta beat Alpha.": "2026 belegten wir beim <strong>RoboCup weltweit Platz fünf</strong>, gewannen das RCAP Beijing Masters und erreichten das WHRG-Viertelfinale. Unsere K1-Teams holten <strong>Platz zwei und drei beim GDTE</strong> und trafen im <strong>Finale der AIE Macau</strong> aufeinander. Beta gewann gegen Alpha.",
     "At the invitation of the AIE organisers, Pui Ching hosted eight teams from the Greater Bay Area and Beijing. On 2 December, the school ran a training session so teams could review the rules and test their code before the three days of matches.": "Auf Einladung der AIE richtete Pui Ching das Turnier mit acht Teams aus der Greater Bay Area und Peking aus. Beim Training am 2. Dezember konnten die Teams vor den drei Spieltagen die Regeln durchgehen und ihre Programme testen.",
-    "Browse competitions, training and outreach by activity or programme line.": "Wettbewerbe, Training und Austausch nach Aktivität oder Programmlinie filtern.",
     "Pui Ching and Booster Robotics sign the agreement": "Pui Ching und Booster Robotics unterzeichnen die Vereinbarung",
     "<i class=\"bi bi-calendar3\"></i>3–5 Dec 2026": "<i class=\"bi bi-calendar3\"></i>3.–5. Dez. 2026",
     "Students checking a K1 before kick-off": "Schüler prüfen einen K1 vor dem Anpfiff",
@@ -990,7 +985,6 @@ T.update({
     "Epsilon receives the Humanoid OnStage U19 runner-up award": "Epsilon bei der Preisverleihung für den zweiten Platz bei Humanoid OnStage U19",
     "Eight awards at RCAP-MOI 2026": "Acht Auszeichnungen beim RCAP-MOI 2026",
     "27–29 Nov 2026": "27.–29. Nov. 2026",
-    "Students prepare the robot and props for Humanoid OnStage": "Vorbereitung des Roboters und der Requisiten für Humanoid OnStage",
     "Delta — Best Team Description Paper": "Delta — Beste technische Teamdokumentation",
     "RCAP-MOI 2026": "RCAP-MOI 2026",
     "RCAP-MOI — Humanoid OnStage U19": "RCAP-MOI — Humanoid OnStage U19",
@@ -1122,7 +1116,6 @@ T.update({
     "Code Kick": "Code Kick",
     "Code Kick — PCMS-HRG": "Code Kick — PCMS-HRG",
     "<i class=\"bi bi-robot me-1\"></i>Code Kick": "<i class=\"bi bi-robot me-1\"></i>Code Kick",
-    "Program a virtual K1 in Python to score in five football challenges.": "Programmiere einen virtuellen K1 in Python und schieße in fünf Fußballaufgaben Tore.",
     "Choose a challenge": "Aufgabe wählen",
     "Program": "Programm",
     "Starter code": "Startcode",
@@ -1139,7 +1132,6 @@ T.update({
     "05 · Speed and stopping": "05 · Tempo und Anhalten",
     "28 · Robot coordinates": "28 · Roboterkoordinaten",
     "30 · Free kicks": "30 · Freistöße",
-    "Explore the robotics terms behind the game.": "Entdecke die Robotikbegriffe aus dem Spiel.",
     "Python helpers": "Python-Hilfsfunktionen",
     "These functions run before your program. The simulated robot uses the course movement interface. Passing is a game extension.": "Diese Definitionen werden vor deinem Programm geladen. Der simulierte Roboter nutzt die Bewegungsschnittstelle des Kurses. Passen ist eine Spielfunktion.",
     "CPython runs locally with a selection of standard modules. K1, the clock and the pitch are simulated. No hardware is connected.": "CPython läuft lokal mit ausgewählten Standardmodulen. K1, Uhr und Spielfeld werden simuliert. Es ist keine Hardware angeschlossen."
@@ -1177,19 +1169,11 @@ T.update({
 
 # Team stories, gallery and contact actions.
 T.update({
-    "Email the team about visits or joint projects. For training questions, contact a coach directly.": "Für Besuche oder gemeinsame Projekte schreiben Sie uns eine E-Mail. Bei Fragen zum Training wenden Sie sich direkt an die Trainer.",
-    "We started in November 2025 with three Booster T1 robots. Our first challenge was getting them to walk. Today we work on what a robot should do when it loses sight of the ball.": "Im November 2025 begannen wir mit drei Booster T1. Zuerst mussten wir ihnen das Gehen beibringen. Heute überlegen wir, wie ein Roboter reagieren soll, wenn er den Ball aus den Augen verliert.",
-    "We test tactics in simulation, then run the same plays on the pitch.": "Wir testen Spielzüge in der Simulation und erproben sie dann auf dem Platz.",
-    "Meet the people who build, test and refine our robots’ skills.": "Lerne das Team kennen, das unseren Robotern neue Fähigkeiten beibringt und sie im Training erprobt.",
     "21 km": "21 km",
-    "From pitch to stage": "Vom Spielfeld auf die Bühne",
     "Previous member": "Vorheriges Mitglied",
     "Our three coaches guide students in programming, robot maintenance and match strategy.": "Unsere drei Trainer unterstützen uns bei der Programmierung, der Wartung der Roboter und der Spielstrategie.",
     "Beijing": "Peking",
     "Booster": "Booster",
-    "Our <strong>training journals</strong> tell the rest of the story. One team studied how three robots share roles. Another traced communication failures in the robot logs.": "Unsere <strong>Trainingstagebücher</strong> zeigen, woran wir arbeiten. Ein Team untersuchte die Rollenverteilung unter drei Robotern. Ein anderes suchte in den Protokollen nach Ursachen für Verbindungsabbrüche.",
-    "Our K1 teams practise passing and shooting on the pitch. For Humanoid OnStage, we time the robot’s movements to a live performance.": "Auf dem Feld üben wir mit den K1 das Passen und Schießen. Für Humanoid OnStage stimmen wir die Bewegungen der Roboter auf unseren Live-Auftritt ab.",
-    "At <strong>AIE Macau</strong>, the exhibition lights made the ball hard to spot. We adjusted the vision code right beside the pitch.": "Bei der <strong>AIE in Macau</strong> erschwerte das Hallenlicht die Ballerkennung. Wir passten den Code für die Bilderkennung direkt am Spielfeldrand an.",
     "Gallery": "Galerie",
     "Back on its feet": "Wieder auf den Beinen",
     "After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.": "Nach einem Sturz muss der T1 selbst aufstehen und weiterspielen. Wir optimieren den Gang und das Aufstehen und testen dann das Zusammenspiel mit den anderen Robotern.",
@@ -1200,4 +1184,26 @@ T.update({
     "Copy email address": "E-Mail-Adresse kopieren",
     "Copied": "Kopiert",
     "Select the address to copy it.": "Adresse zum Kopieren markieren."
+})
+
+T.update({
+    "Our students take humanoid robots from the school lab in Macau to competitions around the world.": "Unsere Schülerinnen und Schüler bringen humanoide Roboter aus dem Schullabor in Macau zu Wettbewerben auf der ganzen Welt.",
+    "We write code together, test it on real robots and compare notes after each run.": "Wir schreiben gemeinsam Code, testen ihn an echten Robotern und vergleichen nach jedem Versuch unsere Beobachtungen.",
+    "Our 17 students and three coaches train on two robot platforms, the Booster T1 and K1.": "Unsere 17 Schüler und drei Trainer trainieren mit zwei Robotermodellen, dem Booster T1 und dem K1.",
+    "Follow the team through training camps, school performances and match days.": "Begleiten Sie das Team ins Trainingslager, zu Schulaufführungen und zu Spielen.",
+    "Meet the students and coaches behind PCMS-HRG and see how we train together in Macau.": "Lernen Sie die Schüler und Trainer von PCMS-HRG kennen und erfahren Sie, wie wir in Macau gemeinsam trainieren.",
+    "We started with three Booster T1 robots in November 2025. Today, <strong>17 students and three coaches</strong> work together at Pui Ching Middle School in Macau.": "Im November 2025 begannen wir mit drei Booster T1. Heute arbeiten <strong>17 Schüler und drei Trainer</strong> an der Pui Ching Middle School in Macau zusammen.",
+    "We share the work of programming and testing. When a robot loses track of the ball, some of us check what the camera sees while others trace the decisions in the code.": "Wir teilen uns die Programmierung und die Tests. Verliert ein Roboter den Ball aus dem Blick, prüfen einige die Kamerabilder, während andere seine Entscheidungen im Code nachvollziehen.",
+    "Our <strong>training journals</strong> record what we tried and what changed. They give the next group a place to start.": "In unseren <strong>Trainingstagebüchern</strong> halten wir Versuche und Ergebnisse fest. So kann die nächste Gruppe daran anknüpfen.",
+    "We test a play in simulation, then see how the robots handle it on the pitch.": "Wir testen einen Spielzug in der Simulation und beobachten dann, wie die Roboter ihn auf dem Feld umsetzen.",
+    "Three robots, one ball": "Drei Roboter, ein Ball",
+    "In 3v3 football, which K1 should go for the ball? We test how the robots use their teammates’ positions to decide who attacks and who stays back.": "Welcher K1 soll im Drei-gegen-drei zum Ball gehen? Wir testen, wie die Roboter anhand der Positionen ihrer Mitspieler entscheiden, wer angreift und wer absichert.",
+    "Our team and the wider Design and Technology programme during the 2025–26 school year.": "Unser Team und die gesamte Gruppe des Schulprogramms für Design und Technik im Schuljahr 2025/26.",
+    "Browse match reports, training sessions and outreach events by activity type or programme line.": "Entdecken Sie Spielberichte, Trainingseinheiten und öffentliche Veranstaltungen nach Kategorie oder Trainingsgruppe.",
+    "Watch our robots in action and see how the team prepares for each match.": "Sehen Sie unsere Roboter im Einsatz und unser Team bei der Spielvorbereitung.",
+    "In our first season, we reached the RoboCup quarter-finals and won titles in humanoid football and OnStage.": "In unserer ersten Saison erreichten wir das RoboCup-Viertelfinale und gewannen Titel im humanoiden Roboterfußball und bei OnStage.",
+    "Follow our season from the first training camp in Beijing to the final in Macau.": "Verfolgen Sie unsere Saison vom ersten Trainingslager in Peking bis zum Finale in Macau.",
+    "Contact our team to arrange a visit, workshop or joint project. For questions about training, email a coach directly.": "Kontaktieren Sie uns für einen Besuch, einen Workshop oder ein gemeinsames Projekt. Bei Fragen zum Training schreiben Sie direkt an einen Trainer.",
+    "Write Python to guide a virtual K1 past defenders and score in five football challenges.": "Programmiere einen virtuellen K1 in Python, um die Abwehr zu überwinden und in fünf Fußballaufgaben Tore zu erzielen.",
+    "Look up the terms we use to describe robot movement, sensors and control.": "Hier findest du Begriffe zu Roboterbewegung, Sensoren und Steuerung.",
 })

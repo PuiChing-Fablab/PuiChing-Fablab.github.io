@@ -3,11 +3,13 @@
     'use strict';
 
     var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var reducedMotion = preference.matches;
     var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     var motionListeners = [];
 
-    function motionEnabled() { return !preference.matches; }
+    function motionEnabled() { return !reducedMotion; }
     function syncMotion() {
+        reducedMotion = preference.matches;
         document.documentElement.classList.toggle('effects-paused', !motionEnabled());
         motionListeners.forEach(function (listener) { listener(); });
     }
@@ -258,220 +260,54 @@
         });
     }
 
-    // The static links double as the accessible controls on a rotating double helix.
-    function initPortraits() {
-        const track = document.querySelector('.team-portraits');
-        if (!track || !window.IntersectionObserver || !window.ResizeObserver || !CSS.supports('width','1cqw')) return;
-        const people = Array.from(track.querySelectorAll('.team-portrait'));
-        if (!people.length) return;
-        const controls = document.querySelector('.portrait-controls');
-        const position = controls.querySelector('.portrait-position');
-        const focus = document.querySelector('.portrait-focus');
-        const canvas = document.createElement('canvas');
+    // Both views use the same projection and collision bounds. About keeps
+    // real profile links, while the home globe uses translated name labels.
+    function initOrbit() {
+        const directory = document.querySelector('.team-portraits');
+        const stage = directory || document.querySelector('.team-orbit');
+        if (!stage || !window.ResizeObserver || !window.IntersectionObserver) return;
+        const canvas = directory ? document.createElement('canvas') : stage.querySelector('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
-        canvas.setAttribute('aria-hidden','true');
-        track.prepend(canvas);
-        // Coordinates are percentages of the track width. A half turn advances
-        // one member. Recycle links only when they have faded out at the ends.
-        const count = people.length, slots = Math.min(count,17);
-        const stride = 90 / slots, pitch = Math.PI / (4*stride), radius = 17.6;
-        let angle = 0, target = 0, selected = -1, frame = 0, last = 0, hold = 0, resume = 0;
-        let drag, hover = -1, visible = false, moved = false, reading = false;
-        const wrap = i => (i % count + count) % count;
-        const height = (x,phase) => radius * Math.sin(phase) - .115*x;
-
-        function drawHelix() {
-            const spin = angle * Math.PI;
-            ctx.clearRect(-50,-28,100,56);
-            ctx.lineCap='round';
-            // Cross-links join opposite points. Depth controls stroke and light.
-            ctx.lineWidth=.19;
-            for (let x=-49; x<=49; x+=2) {
-                const phase = pitch*x+spin;
-                const y = height(x,phase), opposite = height(x,phase+Math.PI);
-                ctx.strokeStyle='rgba(126,192,255,'+(.1+.24*Math.abs(Math.sin(phase)))+')';
-                ctx.beginPath();
-                ctx.moveTo(x,y);
-                ctx.lineTo(x,opposite);
-                ctx.stroke();
-            }
-            const colours = ['102,243,252','187,153,255'];
-            for (const front of [false,true]) {
-                for (let side=0; side<2; side++) {
-                    const colour = colours[side];
-                    const phase = spin + side*Math.PI;
-                    ctx.beginPath();
-                    let pen=false;
-                    for (let x=-50; x<=50; x+=.5) {
-                        const t=pitch*x+phase;
-                        if ((Math.cos(t)>=0)!==front) {pen=false;continue;}
-                        if (pen) ctx.lineTo(x,height(x,t));
-                        else ctx.moveTo(x,height(x,t));
-                        pen=true;
-                    }
-                    ctx.lineWidth=front ? 1.8 : .88;
-                    ctx.strokeStyle='rgba('+colour+','+(front ? .14 : .075)+')';
-                    ctx.stroke();
-                    ctx.lineWidth=front ? .48 : .27;
-                    ctx.strokeStyle='rgba('+colour+','+(front ? 1 : .53)+')';
-                    ctx.stroke();
-                }
-            }
-        }
-        function resize() {
-            const width = Math.round(track.clientWidth * Math.min(2,devicePixelRatio));
-            if (!width) return;
-            canvas.width=width;
-            canvas.height=Math.round(width*.55);
-            ctx.setTransform(width/100,0,0,width/100,width/2,canvas.height/2);
-            drawHelix();
-        }
-        function paint() {
-            const highlighted = hover < 0 ? wrap(Math.round(angle)) : hover;
-            if (highlighted !== selected) {
-                selected = highlighted;
-                const link = people[highlighted];
-                focus.href = link.getAttribute('href');
-                focus.querySelector('.portrait-caption').replaceChildren(link.querySelector('.team-portrait__name').cloneNode(true));
-                position.textContent = String(selected+1).padStart(2,'0')+' / '+count;
-                people.forEach((node,i)=>node.classList.toggle('is-current',i===highlighted));
-            }
-            drawHelix();
-            people.forEach((node,i)=>{
-                const offset = wrap(i-angle+count/2)-count/2;
-                // Stagger neighbours along the curve so the faces separate at crossings.
-                const phase = offset*(pitch*stride-Math.PI);
-                const shift = 2.7*Math.sin(4*phase);
-                const x = stride*offset+shift;
-                const t = phase+pitch*shift;
-                const depth = Math.cos(t);
-                const fade = Math.max(0,Math.min(1,(slots/2-Math.abs(offset))*2));
-                const size = (.84+.17*depth+(i===highlighted ? .11 : 0))*fade;
-                node.style.transform = 'translate(-50%,-50%) translate('+x.toFixed(2)+'cqw,'+height(x,t).toFixed(2)+'cqw) scale('+size.toFixed(3)+')';
-                node.style.opacity = fade*(i===highlighted ? 1 : .86+.14*depth);
-                node.style.zIndex = i===highlighted ? 10 : Math.round(4+depth*3);
-            });
-        }
-        function tick(now) {
-            frame = 0;
-            const elapsed = last ? Math.min(75,now-last) : 40;
-            if (elapsed >= (Math.abs(target-angle)>.003 ? 15 : 40)) {
-                last = now;
-                if (Math.abs(target-angle)>.002) {
-                    angle += (target-angle)*(1-Math.exp(-elapsed/115));
-                } else if (hover>=0 || reading || panel.querySelector(':focus-visible') || now<hold) {
-                    angle = target;
-                    paint();
-                    if (now<hold) resume=setTimeout(sync,hold-now);
-                    return;
-                } else angle = target = angle + elapsed/4600;
-                paint();
-            }
-            frame = requestAnimationFrame(tick);
-        }
-        function sync() {
-            cancelAnimationFrame(frame);
-            clearTimeout(resume);
-            frame=last=0;
-            if (!visible || document.hidden || drag) return;
-            if (!motionEnabled()) angle=target;
-            else frame=requestAnimationFrame(tick);
-            paint();
-        }
-        function choose(i) {
-            hover = -1;
-            target = i;
-            hold = performance.now()+3500;
-            sync();
-        }
-        people.forEach((node,i)=>{
-            node.querySelector('img').draggable = node.draggable = false;
-            node.addEventListener('pointerenter',e=>{
-                if (drag || e.pointerType==='touch') return;
-                hover=i;
-                paint();
-            });
-            node.addEventListener('pointerleave',e=>{
-                if (e.pointerType==='touch' || drag || hover!==i) return;
-                hover=-1;
-                sync();
-            });
-            node.addEventListener('focus',()=>{
-                if (drag) return;
-                choose(i+count*Math.round((angle-i)/count));
-            });
-        });
-        controls.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
-            choose(Math.round(target)+Number(button.dataset.direction));
-        }));
-        const panel=track.closest('.team-console');
-        focus.addEventListener('pointerenter',()=>{reading=true;});
-        focus.addEventListener('pointerleave',()=>{reading=false;sync();});
-        focus.addEventListener('dragstart',e=>e.preventDefault());
-        panel.addEventListener('keydown',e=>{
-            if (!e.target.closest('.team-portraits,.portrait-controls,.portrait-focus') ||
-                !['ArrowRight','ArrowLeft'].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
-            e.preventDefault();
-            choose(Math.round(target)+(e.key==='ArrowLeft'?-1:1));
-            if (e.target.closest('.team-portraits .team-portrait')) people[wrap(target)].focus({preventScroll:true});
-        });
-        panel.addEventListener('focusout',sync);
-        track.addEventListener('pointerdown',e=>{
-            if (!e.isPrimary || e.button!==0) return;
-            moved=false;
-            drag={id:e.pointerId,x:e.clientX,start:angle,unit:track.clientWidth/6,velocity:0,time:e.timeStamp};
-            hover=-1;
-            sync();
-        });
-        track.addEventListener('pointermove',e=>{
-            if (!drag || drag.id!==e.pointerId) return;
-            const delta=e.clientX-drag.x;
-            if (!moved && Math.abs(delta)<6) return;
-            if (!moved) track.setPointerCapture(e.pointerId);
-            moved=true;
-            const next = drag.start-delta/drag.unit;
-            drag.velocity=(next-angle)/Math.max(12,e.timeStamp-drag.time);
-            drag.time=e.timeStamp;
-            angle=target=next;
-            paint();
-        });
-        function release(e) {
-            if (!drag || drag.id!==e.pointerId) return;
-            const extra = moved && motionEnabled() && e.type==='pointerup' && e.timeStamp-drag.time<85
-                ? Math.max(-1,Math.min(1,drag.velocity*65)) : 0;
-            drag=null;
-            choose(Math.round(angle+extra));
-        }
-        track.addEventListener('pointerup',release);
-        track.addEventListener('pointercancel',release);
-        track.addEventListener('lostpointercapture',release);
-        track.addEventListener('pointerleave',e=>{if(!moved)release(e);});
-        track.addEventListener('click',e=>{if(moved && e.detail) e.preventDefault();},true);
-        track.classList.add('is-helix');
-        new ResizeObserver(resize).observe(track);
-        resize();
-        controls.hidden=focus.hidden=false;
-        paint();
-        new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(track);
-        motionListeners.push(sync);
-    }
-
-    // A Fibonacci sphere distributes names evenly for any roster size. The same
-    // projection drives the latitude lines, so dragging never detaches the labels.
-    function initOrbit() {
-        var stage = document.querySelector('.team-orbit');
-        var roster = window.HRGRoster;
-        if (!stage || !roster || !roster.length) return;
-        var canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        var names = stage.querySelector('.orbit-names');
-        var badge = stage.querySelector('.orbit-emblem');
+        const names = stage.querySelector('.orbit-names');
+        const badge = directory ? document.querySelector('.portrait-focus') : stage.querySelector('.orbit-emblem');
+        const controls = document.querySelector('.portrait-controls');
+        let selected = -1, moved = false, hold = 0;
         var width, height, radius, frame = 0, last = 0, visible = false;
         var crest = {x:0, cy:0, weight:0};
         var yaw = .45, pitch = -.18, vx = 0, vy = 0, drag = null, hover = false;
         var coaches = [], people = [], coachAngle = 0;
-        roster.forEach(function (pair) {
+        if (directory) {
+            canvas.setAttribute('aria-hidden','true');
+            directory.prepend(canvas);
+            directory.classList.add('portrait-orbit');
+            directory.appendChild(badge);
+            badge.hidden=controls.hidden=false;
+            directory.querySelectorAll('.team-portrait').forEach(el=>{
+                const i=people.length;
+                people.push({el});
+                el.draggable=el.querySelector('img').draggable=false;
+                function preview() {
+                    if (drag || selected===i) return;
+                    highlight(i);
+                    draw(true);
+                }
+                el.addEventListener('pointerenter',e=>{
+                    if (e.pointerType==='mouse') preview();
+                });
+                el.addEventListener('focus',preview);
+            });
+            controls.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+                choose(selected+Number(button.dataset.direction));
+            }));
+            controls.addEventListener('keydown',e=>{
+                if (e.ctrlKey || e.altKey || e.metaKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+                e.preventDefault();
+                choose(selected+(e.key==='ArrowRight' ? 1 : -1));
+            });
+            highlight(0);
+            hold=performance.now()+3800;
+        } else (window.HRGRoster || []).forEach(function (pair) {
             var el = document.createElement('span');
             el.className = 'orbit-name';
             ['en','zh-Hant'].forEach(function (lang,index) {
@@ -491,11 +327,48 @@
             person.a = i*2.399963;
             person.r = Math.sqrt(1-person.y*person.y);
         });
+        function highlight(i) {
+            if (selected===i) return;
+            if (selected>=0) people[selected].el.classList.remove('is-current');
+            selected=i;
+            const el=people[i].el;
+            el.classList.add('is-current');
+            badge.href=el.getAttribute('href');
+            badge.querySelector('.portrait-caption').replaceChildren(el.querySelector('.team-portrait__name').cloneNode(true));
+            controls.querySelector('.portrait-position').textContent=String(i+1).padStart(2,'0')+' / '+people.length;
+        }
+        function choose(i) {
+            highlight((i+people.length)%people.length);
+            hold=performance.now()+3800;
+            vx=vy=0;
+            const person=people[selected];
+            yaw=-person.a;
+            pitch=Math.max(-1.5,Math.min(1.5,.52-Math.asin(person.y)));
+            draw();
+        }
         function drawGlobe(cs, sn, cx, cy) {
             ctx.clearRect(0,0,width,height);
             ctx.save();
             ctx.translate(cx,cy);
             ctx.scale(radius,radius);
+            if (directory) {
+                // Two oblique paths carry bright points around the portrait field.
+                for (const side of [-1,1]) {
+                    ctx.save();
+                    ctx.rotate(side*.36);
+                    ctx.lineWidth=1/radius;
+                    ctx.strokeStyle=side===1?'#62edff75':'#ac93ff78';
+                    ctx.beginPath();
+                    ctx.ellipse(0,0,1.32,.53,0,0,2*Math.PI);
+                    ctx.stroke();
+                    const phase=yaw*side*3;
+                    ctx.fillStyle=side===1?'#8fffff':'#d0baff';
+                    ctx.beginPath();
+                    ctx.arc(1.32*Math.sin(phase),.53*Math.cos(phase),2.9/radius,0,2*Math.PI);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
             // Parallel projection keeps the wireframe circular at every angle.
             ctx.lineWidth = .8/radius;
             var glow = ctx.createLinearGradient(-1,-1,1,1);
@@ -547,6 +420,12 @@
             var cx = width/2, cy = height/2;
             if (!labelsOnly) drawGlobe(cs, sn, cx, cy);
 
+            if (directory && !drag && !hover && performance.now()>=hold && !stage.matches(':focus-within')) {
+                // Prefer a near-side student, and keep a stable caption between rotations.
+                const depth = p=>p.r*Math.cos(p.a+yaw)*cs-p.y*sn;
+                const front=people.reduce((best,p,i)=>depth(p)>depth(people[best])?i:best,selected);
+                if (depth(people[front])>depth(people[selected])+.05) highlight(front);
+            }
             // Round the corners of the inner orbit while keeping each two-line
             // name outside the crest. Students avoid these moving bounds.
             coaches.forEach(function (coach, i) {
@@ -564,13 +443,13 @@
             people.forEach(function (person) {
                 var a = person.a+yaw, z = person.r*Math.cos(a);
                 person.z = z*cs-person.y*sn;
-                person.scale = .87 + person.z*.18;
+                person.scale = directory ? (person===people[selected] ? 1.08 : .85+person.z*.16) : .87+person.z*.18;
                 person.weight = 1-person.z*.57;
                 person.hw = person.w*person.scale/2 + (width<360 ? 2 : 3);
                 person.hh = person.h*person.scale/2 + 2;
                 var distance = Math.sqrt(Math.max(.0001,1-person.z*person.z));
                 var orbit = radius*(.65+.35*distance)/distance;
-                var targetX = orbit*person.r*Math.sin(a);
+                var targetX = orbit*person.r*Math.sin(a)*(directory ? 1.16 : 1);
                 var targetY = orbit*(person.y*cs+z*sn);
                 // Keep neighbours on the same side of each other during slow rotation.
                 var ease = person.x===undefined || drag || !motionEnabled() ? 1 : .32;
@@ -637,10 +516,10 @@
                     }
                     p.x=bx; p.cy=by;
                 }
-                p.el.style.opacity = (.76 + .24*p.z).toFixed(2);
+                p.el.style.opacity = directory && index===selected ? 1 : (.78 + .22*p.z).toFixed(2);
                 p.el.style.transform = 'translate3d('+p.x.toFixed(1)+'px,'+p.cy.toFixed(1)+'px,0) translate(-50%,-50%) scale('+p.scale.toFixed(3)+')';
             });
-            badge.style.transform = 'perspective(740px) rotateX('+ (-pitch*12) +'deg) rotateY('+
+            (directory ? badge.querySelector('img') : badge).style.transform = 'perspective(740px) rotateX('+ (-pitch*12) +'deg) rotateY('+
                 (11*Math.sin(yaw*2)) +'deg)';
         }
         function tick(now) {
@@ -658,7 +537,7 @@
                 yaw += (vx+(hover ? 0 : .18))*dt;
                 pitch = Math.max(-1.5,Math.min(1.5,pitch+vy*dt));
             }
-            draw(held);
+            if (!held || !directory) draw(held);
             frame=requestAnimationFrame(tick);
         }
         function sync() {
@@ -670,11 +549,12 @@
         function resize() {
             var dpr = Math.min(devicePixelRatio || 1,1.5);
             width = stage.clientWidth; height = stage.clientHeight;
-            radius = Math.min(width*.404,height*.438);
+            radius = directory ? Math.min(width*.363,height*.408) : Math.min(width*.404,height*.438);
             canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
             ctx.setTransform(dpr,0,0,dpr,0,0);
             // Keep the coaches next to the crest even when the sphere is dragged.
-            crest.hw = crest.hh = badge.offsetWidth/2 + 5;
+            crest.hw = badge.offsetWidth/2 + 5;
+            crest.hh = badge.offsetHeight/2 + 5;
             coaches.forEach(function (coach) {
                 coach.hw = coach.el.offsetWidth/2 + 5;
                 coach.hh = coach.el.offsetHeight/2 + 4;
@@ -697,36 +577,51 @@
         stage.addEventListener('pointerleave',function () { hover=false; sync(); });
         stage.addEventListener('pointerdown',function (e) {
             if (!e.isPrimary || e.button!==0 || !radius) return;
-            stage.setPointerCapture(e.pointerId);
+            moved=false;
             drag=e;
+            vx=vy=0;
             sync();
         });
         stage.addEventListener('pointermove',function (e) {
             if (!drag || drag.pointerId!==e.pointerId) return;
-            var dx=(e.clientX-drag.clientX)/radius, dy=(e.clientY-drag.clientY)/radius;
-            var dt=Math.max(12,e.timeStamp-drag.timeStamp)/1000;
+            const dx=(e.clientX-drag.clientX)/radius, dy=(e.clientY-drag.clientY)/radius;
+            if (!moved && Math.hypot(dx,dy)*radius<6) return;
+            if (!moved) stage.setPointerCapture(e.pointerId);
+            moved=true;
+            const dt=Math.max(12,e.timeStamp-drag.timeStamp)/1000;
             vx=Math.max(-4,Math.min(4,dx/dt));
             vy=Math.max(-3,Math.min(3,dy/dt));
             rotate(dx,dy);
             drag=e;
         });
-        stage.addEventListener('lostpointercapture',function (e) {
+        function release(e) {
             if (!drag || drag.pointerId!==e.pointerId) return;
-            if (e.timeStamp-drag.timeStamp>90) vx=vy=0;
+            if (e.timeStamp-drag.timeStamp>90 || e.type==='pointercancel') vx=vy=0;
             drag=null;
             sync();
-        });
+        }
+        stage.addEventListener('pointerup',release);
+        stage.addEventListener('pointercancel',release);
+        stage.addEventListener('pointerleave',e=>{if(!moved)release(e);});
+        stage.addEventListener('lostpointercapture',release);
+        stage.addEventListener('click',e=>{if(moved && e.detail)e.preventDefault();},true);
         stage.addEventListener('keydown',function (e) {
             var steps={ArrowLeft:[-.34,0],ArrowRight:[.34,0],ArrowUp:[0,-.24],ArrowDown:[0,.24]};
-            if (!Object.hasOwn(steps,e.key)) return;
+            if (!Object.hasOwn(steps,e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
             e.preventDefault();
+            if (directory && steps[e.key][0]) {
+                choose(selected+Math.sign(steps[e.key][0]));
+                if (e.target!==badge) people[selected].el.focus({preventScroll:true});
+                return;
+            }
             vx=vy=0;
             rotate(steps[e.key][0],steps[e.key][1]);
         });
         var dimensions = new ResizeObserver(resize);
         dimensions.observe(stage);
         // Re-measure if a late webfont changes an individual name.
-        names.querySelectorAll('.orbit-name').forEach(function (el) { dimensions.observe(el); });
+        if (directory) dimensions.observe(badge);
+        else names.querySelectorAll('.orbit-name').forEach(function (el) { dimensions.observe(el); });
         new IntersectionObserver(function (entries) { visible=entries[0].isIntersecting; sync(); }).observe(stage);
         document.fonts.ready.then(resize);
         document.addEventListener('i18n:applied',resize);
@@ -1047,30 +942,7 @@
         var width = 0, height = 0, frame = 0, previous = 0, timer = 0, suspended = false;
         var burst = null, burstNumber = 0;
         var circuits = [];
-        function hash(n) { var value = Math.sin(n * 127.1 + 311.7) * 43758.5453; return (value - Math.floor(value)) * 2 - 1; }
-        function noise(index, time, seed) {
-            var step = Math.floor(time), blend = time - step;
-            blend = blend * blend * (3 - 2 * blend);
-            return hash(index + step * 97 + seed) * (1 - blend) + hash(index + (step + 1) * 97 + seed) * blend;
-        }
-        function route(points) {
-            var segments = [], stops = [0], length = 0;
-            for (var i = 1; i < points.length; i++) {
-                var a = points[i - 1], b = points[i];
-                var distance = Math.hypot(b[0] - a[0], b[1] - a[1]);
-                segments.push({ a: a, dx: b[0] - a[0], dy: b[1] - a[1], start: length, length: distance });
-                length += distance; stops.push(length);
-            }
-            return { points: points, segments: segments, stops: stops, length: length, branches: [] };
-        }
-        function position(path, distance) {
-            var segment = path.segments.find(function (part) { return distance <= part.start + part.length; }) || path.segments[path.segments.length - 1];
-            var along = Math.max(0, Math.min(segment.length, distance - segment.start));
-            var fraction = along / segment.length;
-            return { x: segment.a[0] + segment.dx * fraction, y: segment.a[1] + segment.dy * fraction,
-                nx: -segment.dy / segment.length, ny: segment.dx / segment.length,
-                corner: Math.min(along, segment.length - along) };
-        }
+        function route(points) { return {points,branches:[]}; }
         function drawTrace(path, branch) {
             ctx.strokeStyle = branch ? 'rgba(127,151,226,.17)' : 'rgba(108,191,246,.26)';
             ctx.lineWidth = .9;
@@ -1117,143 +989,94 @@
                     var spur = route([p, [p[0], p[1] - direction * bevel],
                         [p[0] + direction * bevel, p[1] - direction * bevel * 2],
                         [p[0] + direction * bevel + reach, p[1] - direction * bevel * 2]]);
-                    spur.junction = path.stops[joint];
                     path.branches.push(spur);
                 });
             });
         }
-        function paintBolt(points, strength, branch) {
-            var a = points[0], b = points[points.length - 1];
-            var gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-            gradient.addColorStop(0, branch ? '#8fffee' : 'rgba(68,130,255,0)');
-            gradient.addColorStop(.25, '#3b73ff'); gradient.addColorStop(.52, '#9c6fff');
-            gradient.addColorStop(.78, '#fa80cb');
-            gradient.addColorStop(1, branch ? 'rgba(151,190,255,0)' : '#8bfff1');
-            ctx.beginPath(); points.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
-            ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-            ctx.strokeStyle = gradient; ctx.shadowColor = '#4e6bff'; ctx.shadowBlur = branch ? 0 : 18;
-            ctx.globalAlpha = strength * .42; ctx.lineWidth = branch ? 4 : 10; ctx.stroke();
-            ctx.shadowBlur = 0; ctx.globalAlpha = strength; ctx.lineWidth = branch ? 1.6 : 3.4; ctx.stroke();
-            ctx.strokeStyle = '#f0feff'; ctx.globalAlpha = strength * (branch ? .65 : .97);
-            ctx.lineWidth = branch ? .65 : 1.45; ctx.stroke();
-        }
-        function discharge(a, b, seed, time, strength, split) {
-            var points = [a];
-            function subdivide(from, to, roughness, depth, key) {
-                if (!depth) { points.push(to); return; }
-                var dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy) || 1;
-                var offset = noise(key, time * 12, seed) * roughness;
-                var middle = { x: (from.x + to.x) / 2 - dy / length * offset,
-                    y: (from.y + to.y) / 2 + dx / length * offset };
-                subdivide(from, middle, roughness * .56, depth - 1, key * 2 + 1);
-                subdivide(middle, to, roughness * .56, depth - 1, key * 2 + 2);
+        // Generate a fixed discharge tree once. The return stroke illuminates
+        // the same ionised channel, instead of dragging a comb of moving forks.
+        const leaderMs=60;
+        function makeBurst(circuit) {
+            const forks=[];
+            function channel(points) {
+                const bolts=[points[0]];
+                function split(a,b,amount) {
+                    const dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy);
+                    if (length<8) { bolts.push(b); return; }
+                    const t=.35+Math.random()*.3;
+                    const offset=(Math.random()-.5)*2*Math.min(amount,length*.28);
+                    const m=[a[0]+dx*t-dy*offset/length,a[1]+dy*t+dx*offset/length];
+                    split(a,m,amount*.59);
+                    split(m,b,amount*.59);
+                }
+                for (let i=1;i<points.length;i++) {
+                    const a=points[i-1], b=points[i];
+                    split(a,b,Math.min(70,.24*Math.hypot(a[0]-b[0],a[1]-b[1])));
+                }
+                return bolts;
             }
-            subdivide(a, b, Math.hypot(b.x - a.x, b.y - a.y) * .24, 4, 1);
-            paintBolt(points, strength, true);
-            if (split) {
-                var root = points[6], dx = b.x - a.x, dy = b.y - a.y;
-                var side = hash(seed + 17) > 0 ? 1 : -1;
-                discharge(root, { x: root.x + dx * .4 - dy * side * .36,
-                    y: root.y + dy * .4 + dx * side * .36 }, seed + 71, time, strength * .65, false);
-            }
-        }
-        function filament(path, head, tail, seed, time, strength, branch) {
-            var start = Math.max(0, head - tail), end = Math.min(path.length, head);
-            if (end - start < 2) return;
-            var samples = [start, end];
-            for (var d = Math.ceil(start / 5) * 5; d < end; d += 5) samples.push(d);
-            // Include every corner so a bolt cannot cut diagonally across a bend.
-            path.stops.forEach(function (stop) { if (stop > start && stop < end) samples.push(stop); });
-            samples.sort(function (a, b) { return a - b; });
-            var points = samples.map(function (distance) {
-                var p = position(path, distance);
-                var envelope = Math.sin((distance - start) / (end - start) * Math.PI);
-                var spread = Math.min(1, p.corner / 14) * envelope * (branch ? .6 : 1);
-                // Fine irregular filaments hug the conductor, including at corners.
-                var jitter = (noise(Math.floor(distance / 23), time * 10, seed) * 10
-                    + noise(Math.floor(distance / 5), time * 18, seed + 53) * 4.7) * spread;
-                return { x: p.x + p.nx * jitter, y: p.y + p.ny * jitter, distance: distance };
-            });
-            paintBolt(points, strength, branch);
-            if (!branch) {
-                var spacing = width < 768 ? 45 : 70;
-                for (var anchor = Math.ceil(start / spacing) * spacing; anchor < end; anchor += spacing) {
-                    var age = (head - anchor) / tail;
-                    var power = Math.sin(Math.min(1, age) * Math.PI) * strength;
-                    if (power < .08) continue;
-                    var origin = points.find(function (p) { return Math.abs(p.distance - anchor) < .01; });
-                    if (!origin) continue;
-                    var at = position(path, anchor), key = Math.round(anchor / spacing), side = key % 2 ? 1 : -1;
-                    var reach = Math.min(196, width * .30) * (.55 + Math.abs(hash(seed + key)) * .45);
-                    var forward = reach * (.22 + Math.abs(hash(key + 37)) * .35);
-                    // Branches leave the moving trunk on both sides, then split again.
-                    discharge(origin, { x: origin.x + at.nx * reach * side + at.ny * forward,
-                        y: origin.y + at.ny * reach * side - at.nx * forward }, seed + key * 29, time, power * .88, true);
+            function fork(start,angle,length,depth,onset) {
+                const end=[start[0]+length*Math.cos(angle),start[1]+length*Math.sin(angle)];
+                const points=channel([start,end]);
+                forks.push({points,onset,depth});
+                if (depth>1 && length>42) {
+                    const joint=points[Math.floor(points.length*(.46+.27*Math.random()))];
+                    fork(joint,angle+(Math.random()>.5?1:-1)*(.34+Math.random()*.5),
+                        length*(.36+.26*Math.random()),depth-1,onset+12);
                 }
             }
-            var b = points[points.length - 1];
-            if (head <= path.length) {
-                if (!branch) {
-                    // A moving corona lights only the junction the bolt is crossing.
-                    var size = Math.min(width*.14,90);
-                    var glow = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,size);
-                    glow.addColorStop(0,'#eafcff');
-                    glow.addColorStop(.09,'#70eaffbb');
-                    glow.addColorStop(.36,'#496eff77');
-                    glow.addColorStop(1,'#1b37ff00');
-                    ctx.fillStyle = glow;
-                    ctx.globalAlpha = strength;
-                    ctx.fillRect(b.x-size,b.y-size,2*size,2*size);
-                }
-                ctx.fillStyle = '#cefff6'; ctx.shadowColor = '#65f8ff'; ctx.shadowBlur = 9;
-                ctx.globalAlpha = strength; ctx.beginPath(); ctx.arc(b.x, b.y, branch ? 1 : 1.6, 0, Math.PI * 2); ctx.fill();
+            const trunk=channel(circuit.points);
+            for (const spur of circuit.branches) {
+                const i=trunk.indexOf(spur.points[0]);
+                forks.push({points:channel(spur.points),onset:leaderMs*i/trunk.length,depth:2});
             }
+            for (let k=0;k<4;k++) {
+                const i=Math.floor((.09+Math.random()*.8)*(trunk.length-1));
+                const a=trunk[i], b=trunk[i+1];
+                const heading=Math.atan2(b[1]-a[1],b[0]-a[0]);
+                const angle=heading+(Math.random()<.5?-1:1)*(.38+.71*Math.random());
+                fork(a,angle,Math.min(270,width*.32)*(.46+.54*Math.random()),3,leaderMs*i/trunk.length);
+            }
+            const light=ctx.createLinearGradient(0,0,width,height*.3);
+            light.addColorStop(0,'#75fff8');
+            light.addColorStop(.34,'#428fff');
+            light.addColorStop(.71,'#c582ff');
+            light.addColorStop(1,'#76eaff');
+            return {trunk,forks,light,started:0,duration:390+Math.random()*80};
         }
         function render(now) {
-            ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-            ctx.clearRect(0, 0, width, height);
-            // These short paths cost less to redraw than a second viewport buffer.
-            circuits.forEach(function (path) { drawTrace(path, false); });
+            ctx.globalCompositeOperation='source-over';
+            ctx.globalAlpha=1;
+            ctx.clearRect(0,0,width,height);
+            circuits.forEach(path=>drawTrace(path,false));
             if (!burst || !burst.started) return;
-            ctx.globalCompositeOperation = 'lighter';
-            var progress = Math.max(0, Math.min(1, (now - burst.started) / burst.duration));
-            var strength = Math.min(1, progress / .08, (1 - progress) / .21);
-            var path = circuits[burst.route], tail = Math.min(680, width * .72);
-            var head = progress * (path.length + tail), time = now / 1000;
-            // A thin leader reaches each junction just before the main stroke.
-            var lead = Math.min(145, width*.18);
-            filament(path,head+lead,lead*1.3,burst.seed+17,time,strength*.75,true);
-            filament(path,head,tail,burst.seed,time,strength,false);
-            path.branches.forEach(function (spur, branchIndex) {
-                var travel = head - spur.junction;
-                var key = burst.seed + branchIndex*31;
-                filament(spur, travel, tail*.44, key, time, strength*.9, true);
-                // Discharge into the junction, then send a fan of forks back along the circuit.
-                var echo = (travel-spur.length)/(tail*.8);
-                if (echo>0 && echo<1) {
-                    var power = strength * Math.min(1,echo*6) * (1-echo*echo);
-                    var length = tail*.36;
-                    filament(path,spur.junction-echo*tail*.77+length,length,key+7,time,power,true);
-                    var joint = position(path,spur.junction);
-                    var reach = Math.min(238,width*.34) * (1-Math.pow(1-echo,6));
-                    for (var ray=0;ray<5;ray++) {
-                        var angle = ray*1.257 + hash(key+ray)*.46;
-                        var r = reach*(.78+.22*hash(key+ray+12));
-                        discharge(joint,{x:joint.x+Math.cos(angle)*r,y:joint.y+Math.sin(angle)*r},
-                            key+41*ray,time,power,true);
-                    }
-                    var radius = reach*.52 + 7;
-                    var flash = ctx.createRadialGradient(joint.x,joint.y,0,joint.x,joint.y,radius);
-                    flash.addColorStop(0,'#ecffff');
-                    flash.addColorStop(.12,'#80faffac');
-                    flash.addColorStop(.48,'#763cff62');
-                    flash.addColorStop(1,'#540aff00');
-                    ctx.globalAlpha = power;
-                    ctx.fillStyle = flash;
-                    ctx.fillRect(joint.x-radius,joint.y-radius,radius*2,radius*2);
+            const age=now-burst.started;
+            // A brief leader, a sharp strike and a weaker echo. Only the lines brighten.
+            const hit=Math.max(0,age-leaderMs);
+            const power=age<leaderMs ? .26 : Math.exp(-hit/76)+.43*Math.exp(-(((hit-119)/30)**2));
+            ctx.globalCompositeOperation='lighter';
+            ctx.lineJoin=ctx.lineCap='round';
+            function stroke(points,fraction,gain,size) {
+                if (fraction<=0 || gain<.008) return;
+                const n=Math.min(points.length,Math.ceil(points.length*fraction));
+                ctx.beginPath();
+                for(let i=0;i<n;i++) ctx.lineTo(points[i][0],points[i][1]);
+                ctx.strokeStyle=burst.light;
+                for (const [width,alpha] of [[18,.09],[7,.22],[3,.64]]) {
+                    ctx.lineWidth=width*size;
+                    ctx.globalAlpha=gain*alpha;
+                    ctx.stroke();
                 }
-            });
-            ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+                ctx.strokeStyle='#f4ffff';
+                ctx.lineWidth=1.48*size;
+                ctx.globalAlpha=Math.min(1,gain);
+                ctx.stroke();
+            }
+            for (const branch of burst.forks) {
+                stroke(branch.points,(age-branch.onset)/39,power*.78*Math.exp(-hit/151),branch.depth*.18);
+            }
+            stroke(burst.trunk,age/leaderMs,power,age<leaderMs ? .48 : 1);
+            ctx.globalAlpha=1;
         }
         function canRun() { return motionEnabled() && !document.hidden && !suspended; }
         function schedule(delay) {
@@ -1261,8 +1084,7 @@
             timer = setTimeout(function () {
                 timer = 0;
                 if (!canRun()) return;
-                burst = { route: burstNumber++ % circuits.length, seed: 13 + burstNumber * 71,
-                    started: 0, duration: 1350 + Math.random() * 300 };
+                burst = makeBurst(circuits[burstNumber++ % circuits.length]);
                 frame = requestAnimationFrame(tick);
             }, delay);
         }
@@ -1275,7 +1097,7 @@
                 schedule(6800 + Math.random() * 4800);
                 return;
             }
-            if (!previous || now - previous >= 40) { previous = now; render(now); }
+            if (!previous || now-previous >= (now-burst.started<150 ? 16 : 33)) { previous=now; render(now); }
             frame = requestAnimationFrame(tick);
         }
         function sync() {
@@ -1295,7 +1117,9 @@
             var ratio = Math.min(devicePixelRatio || 1, 1.15, Math.sqrt(1350000 / (width * height || 1)));
             canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
             buildCircuits();
-            ctx.setTransform(ratio, 0, 0, ratio, 0, 0); render(performance.now());
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            if (burst) burst=makeBurst(circuits[(burstNumber-1)%circuits.length]);
+            render(performance.now());
         }
         window.addEventListener('resize', resize);
         window.addEventListener('pagehide', function () { suspended = true; sync(); });
@@ -1312,7 +1136,6 @@
             cancelAnimationFrame(frame); frame = 0; previous = 0; until = 0; energy = 0;
             root.style.setProperty('--scroll-charge-energy', '0');
             root.style.removeProperty('--scroll-wave');
-            root.style.removeProperty('--scroll-counter');
         }
         function tick(now) {
             frame = 0;
@@ -1324,7 +1147,6 @@
                 phase = (phase + delta * (.0006 + power*.00045)) % 1;
                 var wave = direction > 0 ? phase : 1 - phase;
                 root.style.setProperty('--scroll-wave', (wave*136-18).toFixed(1)+'%');
-                root.style.setProperty('--scroll-counter', (118-wave*136).toFixed(1)+'%');
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
                 previous = now;
             }
@@ -1359,7 +1181,6 @@
         initPointerDepth();
         formatNames();
         document.addEventListener('i18n:applied',formatNames);
-        initPortraits();
         initOrbit();
         initSignature();
         initHeroCarousel();

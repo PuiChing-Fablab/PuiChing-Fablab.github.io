@@ -41,6 +41,16 @@ test('all published event photos have a preview and an original', () => {
     for (const [,w,h] of photos) assert.ok(w>0 && h>0 && Math.max(w,h)<=960);
 });
 
+test('About training stories use photos from the published activity albums', () => {
+    const published = new Set(generated('photos','HRGPhotos').map(([path])=>path));
+    const stories = Array.from(about.matchAll(/<article class="training-story">([\s\S]*?)<\/article>/g));
+    assert.ok(stories.length);
+    for (const [,story] of stories) {
+        const photo = story.match(/<img [^>]*?src="\.\.\/assets\/img\/events\/([^"]+)"/);
+        assert.ok(photo && published.has(photo[1]), photo?.[1]);
+    }
+});
+
 test('filmstrips have one tile per photo in the published order', () => {
     const albums = new Map();
     for (const [path] of generated('photos','HRGPhotos')) {

@@ -20,7 +20,6 @@ window.HRGPhotos = [
     ["2026-11-rcap-moi/thumb/onstage.webp",960,640],
     ["2026-11-rcap-moi/thumb/influencer.webp",960,640],
     ["2026-11-rcap-moi/thumb/pitch-prep.webp",960,640],
-    ["2026-11-rcap-moi/thumb/stage-prep.webp",960,640],
     ["2026-09-gdte/thumb/gdte2026_1.webp",960,640],
     ["2026-09-gdte/thumb/gdte2026_2.webp",960,640],
     ["2026-09-gdte/thumb/gdte2026_3.webp",960,720],

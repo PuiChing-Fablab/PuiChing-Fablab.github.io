@@ -8,7 +8,6 @@ TEMPLATES = {
 }
 
 T = {
-    "Drag to rotate": "拖曳旋轉",
     "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG 成員姓名球。拖曳或使用方向鍵旋轉。",
     # ---------- navigation & chrome ----------
     "Home": "首頁",
@@ -32,9 +31,7 @@ T = {
         "PCMS-HRG — 澳門培正中學人形機器人實驗小組",
     "Pui Ching Middle School (Macau) Humanoid Robot Group":
         "澳門培正中學人形機器人實驗小組",
-    "From our school lab in Macau to the world stage.": "從澳門的校園實驗室走向世界舞台。",
     "We are the <strong>Pui Ching Middle School (Macau) Humanoid Robot Group</strong> — a student team that programmes autonomous humanoid robots.": "我們是<strong>澳門培正中學人形機器人實驗小組</strong>，一支為自主人形機器人編寫程式的學生隊伍。",
-    "On the pitch, our robots decide when to pass. On stage, we time their movements to the music.": "在球場上，機器人自行判斷何時傳球。到了舞台上，我們讓它們的動作配合音樂節拍。",
     "Meet PCMS-HRG, the student team at Pui Ching Middle School in Macau that programmes autonomous humanoid robots.": "認識澳門培正中學人形機器人實驗小組，了解學生如何為自主人形機器人編寫程式。",
     "Home — PCMS-HRG-Website": "首頁 — PCMS-HRG-Website",
     "About — PCMS-HRG-Website": "關於我們 — PCMS-HRG-Website",
@@ -881,7 +878,6 @@ T.update({"Read the event story": "查看活動紀錄"})
 
 # Homepage: people and structure before the activity log.
 T.update({
-    "Seventeen students and three coaches, working across the T1 and K1 programme lines.": "17 名學生、3 位指導老師，攜手發展 T1 與 K1 兩條路線。",
     "We train with the K1 for 3v3 football, OnStage performances and the half marathon.": "我們用 K1 備戰三人足球、舞台表演及半程馬拉松。",
     "We welcome partners for workshops, joint projects and competition sponsorship.": "歡迎與我們合辦工作坊、合作研究或贊助賽事。"
 })
@@ -922,7 +918,6 @@ T.update({
     "<i class=\"bi bi-geo-alt\"></i>Cotai Expo, The Venetian Macao": "<i class=\"bi bi-geo-alt\"></i>澳門威尼斯人金光會展中心",
     "In 2026 we finished <strong>fifth worldwide at RoboCup</strong>, won the RCAP Beijing Masters and reached the WHRG quarter-finals. Our K1 teams took <strong>second and third at GDTE</strong> and met in the <strong>AIE Macau final</strong>, where Beta beat Alpha.": "2026 年，我們在 <strong>RoboCup 取得世界第五</strong>，奪得 RCAP 北京大師賽冠軍，並打入世界人形機器人運動會八強。兩支 K1 隊伍先在<strong>數貿賽取得亞軍及季軍</strong>，再會師 <strong>AIE 澳門站決賽</strong>，由 Beta 擊敗 Alpha 奪冠。",
     "At the invitation of the AIE organisers, Pui Ching hosted eight teams from the Greater Bay Area and Beijing. On 2 December, the school ran a training session so teams could review the rules and test their code before the three days of matches.": "培正應 AIE 組委會邀請承辦賽事，來自粵港澳大灣區及北京的八支隊伍同場競技。12 月 2 日，學校安排賽前培訓，讓各隊熟習賽例、測試程式，為一連三日的比賽作準備。",
-    "Browse competitions, training and outreach by activity or programme line.": "按活動類別或組別瀏覽賽事、訓練與交流紀錄。",
     "Pui Ching and Booster Robotics sign the agreement": "培正與加速進化簽署合作協議",
     "<i class=\"bi bi-calendar3\"></i>3–5 Dec 2026": "<i class=\"bi bi-calendar3\"></i>2026 年 12 月 3 至 5 日",
     "Students checking a K1 before kick-off": "學生在開賽前檢查 K1 機器人",
@@ -975,7 +970,6 @@ T.update({
     "Epsilon receives the Humanoid OnStage U19 runner-up award": "Epsilon 領取 U19 人形機器人舞臺表演亞軍獎項",
     "Eight awards at RCAP-MOI 2026": "RCAP-MOI 獲八個獎項",
     "27–29 Nov 2026": "2026 年 11 月 27 至 29 日",
-    "Students prepare the robot and props for Humanoid OnStage": "學生在舞臺上準備機器人和道具",
     "Delta — Best Team Description Paper": "Delta — 最佳技術文件獎",
     "RCAP-MOI 2026": "RCAP-MOI 2026",
     "RCAP-MOI — Humanoid OnStage U19": "RCAP-MOI — U19 人形機器人舞臺表演",
@@ -1107,7 +1101,6 @@ T.update({
     "Code Kick": "程式足球",
     "Code Kick — PCMS-HRG": "程式足球 — PCMS-HRG",
     "<i class=\"bi bi-robot me-1\"></i>Code Kick": "<i class=\"bi bi-robot me-1\"></i>程式足球",
-    "Program a virtual K1 in Python to score in five football challenges.": "用 Python 編寫程式，讓模擬 K1 在五關足球挑戰中射門得分。",
     "Choose a challenge": "選擇關卡",
     "Program": "程式",
     "Starter code": "復原起始程式",
@@ -1124,7 +1117,6 @@ T.update({
     "05 · Speed and stopping": "05 · 速度與停止",
     "28 · Robot coordinates": "28 · 機械人座標",
     "30 · Free kicks": "30 · 自由球",
-    "Explore the robotics terms behind the game.": "認識遊戲中的機械人技術詞彙。",
     "Python helpers": "Python 輔助函式",
     "These functions run before your program. The simulated robot uses the course movement interface. Passing is a game extension.": "以下定義會在你的程式之前載入。模擬機械人沿用課程的移動介面，傳球是遊戲附加功能。",
     "CPython runs locally with a selection of standard modules. K1, the clock and the pitch are simulated. No hardware is connected.": "CPython 在本機執行，附有部分標準模組。K1、時鐘及球場均為模擬，不會連接實體機械人。"
@@ -1162,19 +1154,11 @@ T.update({
 
 # Team stories, gallery and contact actions.
 T.update({
-    "Email the team about visits or joint projects. For training questions, contact a coach directly.": "參觀或合作事宜，歡迎電郵聯絡小組。訓練方面的問題，可直接向教練查詢。",
-    "We started in November 2025 with three Booster T1 robots. Our first challenge was getting them to walk. Today we work on what a robot should do when it loses sight of the ball.": "2025 年 11 月，我們迎來了三台 Booster T1。當時的第一道難題是讓機器人走起來。現在，我們要考慮的是，機器人看不見足球時該怎麼辦。",
-    "We test tactics in simulation, then run the same plays on the pitch.": "我們先在模擬環境測試戰術，再到球場上用真機演練。",
-    "Meet the people who build, test and refine our robots’ skills.": "認識寫程式、做測試，讓機器人學會新動作的隊員和教練。",
     "21 km": "半馬",
-    "From pitch to stage": "從球場到舞台",
     "Previous member": "上一位隊員",
     "Our three coaches guide students in programming, robot maintenance and match strategy.": "三位教練指導學生編寫程式、保養機器人和制定比賽策略。",
     "Beijing": "北京",
     "Booster": "Booster",
-    "Our <strong>training journals</strong> tell the rest of the story. One team studied how three robots share roles. Another traced communication failures in the robot logs.": "翻開<strong>訓練日誌</strong>，可以看到各隊研究的問題。有一隊研究三台機器人如何分工，另一隊則從系統紀錄追查通訊中斷的原因。",
-    "Our K1 teams practise passing and shooting on the pitch. For Humanoid OnStage, we time the robot’s movements to a live performance.": "在球場上，我們讓 K1 練習傳球和射門。到了人形機器人舞台賽，就要讓機器人配合隊員的表演，準時做出每個動作。",
-    "At <strong>AIE Macau</strong>, the exhibition lights made the ball hard to spot. We adjusted the vision code right beside the pitch.": "在<strong>澳門 AIE 賽事</strong>中，展館燈光讓機器人難以辨認足球。我們就在場邊修改視覺程式。",
     "Gallery": "相片展示",
     "Back on its feet": "跌倒後，怎樣重新投入比賽？",
     "After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.": "T1 跌倒後，要自己站起來繼續比賽。我們反覆調整步態和起身動作，再測試它能否跟上隊友的走位。",
@@ -1185,4 +1169,26 @@ T.update({
     "Copy email address": "複製電郵地址",
     "Copied": "已複製",
     "Select the address to copy it.": "請選取地址後複製。"
+})
+
+T.update({
+    "Our students take humanoid robots from the school lab in Macau to competitions around the world.": "從澳門的校園實驗室出發，我們帶着人形機器人走上世界各地的賽場。",
+    "We write code together, test it on real robots and compare notes after each run.": "我們一起寫程式，在實機上測試，再交流每次測試的發現。",
+    "Our 17 students and three coaches train on two robot platforms, the Booster T1 and K1.": "17 位學生和 3 位教練使用 Booster T1 和 K1 兩款人形機器人進行訓練。",
+    "Follow the team through training camps, school performances and match days.": "從集訓、校園表演到比賽日，看看我們近期的活動。",
+    "Meet the students and coaches behind PCMS-HRG and see how we train together in Macau.": "認識 PCMS-HRG 的隊員和教練，了解我們在澳門如何一起訓練。",
+    "We started with three Booster T1 robots in November 2025. Today, <strong>17 students and three coaches</strong> work together at Pui Ching Middle School in Macau.": "2025 年 11 月，我們從三台 Booster T1 起步。如今，<strong>17 位學生和 3 位教練</strong>在澳門培正中學一起訓練。",
+    "We share the work of programming and testing. When a robot loses track of the ball, some of us check what the camera sees while others trace the decisions in the code.": "我們分工編寫程式和測試。機器人跟丟足球時，有人查看鏡頭拍到的畫面，有人循着程式找出機器人作出判斷的原因。",
+    "Our <strong>training journals</strong> record what we tried and what changed. They give the next group a place to start.": "我們把試過的方法和觀察到的變化寫進<strong>訓練日誌</strong>，讓其他隊員可以接着試。",
+    "We test a play in simulation, then see how the robots handle it on the pitch.": "我們先在模擬環境中測試戰術，再到球場觀察機器人的實際表現。",
+    "Three robots, one ball": "三台機器人，一個足球",
+    "In 3v3 football, which K1 should go for the ball? We test how the robots use their teammates’ positions to decide who attacks and who stays back.": "三對三比賽中，哪台 K1 應該上前搶球？我們測試機器人如何根據隊友的位置，判斷誰進攻、誰留守。",
+    "Our team and the wider Design and Technology programme during the 2025–26 school year.": "2025–26 學年的小組合照及設科聯課大合照。",
+    "Browse match reports, training sessions and outreach events by activity type or programme line.": "按活動類別或訓練路線，瀏覽比賽紀錄、日常訓練及校內外推廣活動。",
+    "Watch our robots in action and see how the team prepares for each match.": "觀看機器人比賽片段，看看隊員如何在場邊備戰。",
+    "In our first season, we reached the RoboCup quarter-finals and won titles in humanoid football and OnStage.": "首個賽季，我們打入 RoboCup 八強，並在人形機器人足球及舞台賽奪得冠軍。",
+    "Follow our season from the first training camp in Beijing to the final in Macau.": "由北京的首次集訓到澳門的決賽，回顧整個賽季。",
+    "Contact our team to arrange a visit, workshop or joint project. For questions about training, email a coach directly.": "如想安排參觀、工作坊或合作計劃，歡迎聯絡我們。查詢訓練事宜，可直接電郵教練。",
+    "Write Python to guide a virtual K1 past defenders and score in five football challenges.": "編寫 Python 程式，帶領虛擬 K1 突破防守，在五個足球關卡中射門得分。",
+    "Look up the terms we use to describe robot movement, sensors and control.": "查閱與機器人運動、感測器及控制相關的常用術語。",
 })

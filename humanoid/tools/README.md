@@ -73,6 +73,7 @@ The Latin WOFF2 files come from the following Fontsource packages.
 | --- | --- |
 | `@fontsource-variable/source-serif-4@5.3.2` | `source-serif-4-latin-standard-normal.woff2` |
 | `@fontsource-variable/source-serif-4@5.3.2` | `source-serif-4-latin-standard-italic.woff2` |
+| `@fontsource-variable/ibm-plex-sans@6.0.0` | `ibm-plex-sans-latin-wght-normal.woff2` |
 | `@fontsource-variable/inter@5.3.2` | `inter-latin-wght-normal.woff2` |
 | `@fontsource-variable/space-grotesk@5.3.1` | `space-grotesk-latin-wght-normal.woff2` |
 
