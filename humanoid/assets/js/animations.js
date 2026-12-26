@@ -746,11 +746,10 @@
         var width, height, pitch, rows, scale, pointer, previousPoint, movement = false;
         var spacing, columns, shifts, speeds;
         const palette = getComputedStyle(document.documentElement);
-        const inkColour = name=>palette.getPropertyValue('--hrg-'+name).trim();
-        const red=inkColour('red'), blue=inkColour('blue');
+        const inkColour = name=>palette.getPropertyValue('--neon-'+name).trim();
         const spectrum = [
-            [0,red], [.16,inkColour('rose')], [.32,inkColour('cherry')], [.46,blue],
-            [.63,inkColour('ice')], [.82,inkColour('azure')]
+            [0,inkColour('cyan')], [.16,inkColour('blue')], [.32,inkColour('violet')],
+            [.49,inkColour('pink')], [.64,inkColour('peach')], [.82,inkColour('mint')]
         ];
         function resize() {
             if (!visible || document.hidden) return;
@@ -1036,7 +1035,7 @@
         schedule();
     }
 
-    function initLightning() {
+    function initLightning(rail) {
         var canvas = document.createElement('canvas');
         canvas.className = 'science-lightning';
         canvas.setAttribute('aria-hidden', 'true');
@@ -1045,40 +1044,46 @@
         document.body.prepend(canvas);
         var width = 0, height = 0, frame = 0, previous = 0, timer = 0, suspended = false;
         var burst = null, burstNumber = 0;
-        var circuits = [];
         function route(points) { return {points,branches:[]}; }
-        function buildCircuits() {
-            var w = width, h = height, bevel = Math.min(36, w * .04, h * .055);
-            // Route the intermittent bursts without drawing permanent lines over the horizon.
-            circuits = [
+        function buildCircuit(outgoing) {
+            const w = width, h = height, bevel = Math.min(36, w * .04, h * .055);
+            const handle = rail.centre();
+            // Keep the terminal below the sticky menu, even for short handles at the top.
+            const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anchor-top'));
+            const clear = Math.min(h * .63, (header || 134) + 24);
+            const port = handle !== null && handle < h * .4 ? h * .48 : h * .21;
+            const contactY = Math.max(clear, outgoing ? (handle ?? h * .43) : port);
+            const turn = Math.sign(contactY - h * .30) * Math.min(bevel, Math.abs(contactY - h * .30));
+            const path = !outgoing ?
                 route([[-24, h * .84], [w * .08, h * .84], [w * .08 + bevel, h * .84 - bevel],
                     [w * .08 + bevel, h * .55 + bevel], [w * .08 + bevel * 2, h * .55],
                     [w * .30, h * .55], [w * .30 + bevel, h * .55 - bevel],
                     [w * .30 + bevel, h * .30 + bevel], [w * .30 + bevel * 2, h * .30],
-                    [w * .84, h * .30], [w * .84 + bevel, h * .30 - bevel],
-                    [w * .84 + bevel, h * .16], [w + 24, h * .16]]),
-                route([[w + 24, h * .43], [w * .78, h * .43], [w * .78 - bevel, h * .43 + bevel],
+                    [w * .84, h * .30], [w * .84 + bevel, h * .30 + turn],
+                    [w * .84 + bevel, contactY], [w, contactY]]) :
+                route([[w, contactY], [w * .96, contactY], [w * .84, h * .43],
+                    [w * .78, h * .43], [w * .78 - bevel, h * .43 + bevel],
                     [w * .78 - bevel, h * .72 - bevel], [w * .78 - bevel * 2, h * .72],
                     [w * .45, h * .72], [w * .45 - bevel, h * .72 + bevel],
                     [w * .45 - bevel, h * .86 - bevel], [w * .45 - bevel * 2, h * .86],
                     [w * .17, h * .86], [w * .17 - bevel, h * .86 - bevel],
-                    [w * .17 - bevel, h * .65 + bevel], [w * .17 - bevel * 2, h * .65], [-24, h * .65]])
-            ];
-            circuits.forEach(function (path, index) {
-                [4, 8].forEach(function (joint, branchIndex) {
-                    var p = path.points[joint], direction = index ? -1 : 1;
-                    var reach = Math.min(100, w * .13) * (branchIndex ? -1 : 1);
-                    var spur = route([p, [p[0], p[1] - direction * bevel],
-                        [p[0] + direction * bevel, p[1] - direction * bevel * 2],
-                        [p[0] + direction * bevel + reach, p[1] - direction * bevel * 2]]);
-                    path.branches.push(spur);
-                });
+                    [w * .17 - bevel, h * .65 + bevel], [w * .17 - bevel * 2, h * .65], [-24, h * .65]]);
+            const joints = outgoing ? [6, 10] : [4, 8];
+            joints.forEach(function (joint, branchIndex) {
+                const p = path.points[joint], direction = outgoing ? -1 : 1;
+                const reach = Math.min(100, w * .13) * (branchIndex ? -1 : 1);
+                const spur = route([p, [p[0], p[1] - direction * bevel],
+                    [p[0] + direction * bevel, p[1] - direction * bevel * 2],
+                    [p[0] + direction * bevel + reach, p[1] - direction * bevel * 2]]);
+                path.branches.push(spur);
             });
+            return { ...path, contactY };
         }
         // Generate a fixed discharge tree once. The return stroke illuminates
         // the same ionised channel, instead of dragging a comb of moving forks.
         const leaderMs=60;
-        function makeBurst(circuit) {
+        function makeBurst(outgoing) {
+            const circuit=buildCircuit(outgoing);
             const forks=[];
             function channel(points) {
                 const bolts=[points[0]];
@@ -1124,7 +1129,8 @@
             light.addColorStop(.34,'#428fff');
             light.addColorStop(.71,'#c582ff');
             light.addColorStop(1,'#76eaff');
-            return {trunk,forks,light,started:0,duration:390+Math.random()*80};
+            return {trunk,forks,light,outgoing,contactY:circuit.contactY,
+                started:0,duration:390+Math.random()*80};
         }
         function render(now) {
             ctx.globalCompositeOperation='source-over';
@@ -1132,6 +1138,10 @@
             ctx.clearRect(0,0,width,height);
             if (!burst || !burst.started) return;
             const age=now-burst.started;
+            if (age>=leaderMs && !burst.connected) {
+                burst.connected=true;
+                rail.strike(burst.contactY,now,false);
+            }
             // A brief leader, a sharp strike and a weaker echo. Only the lines brighten.
             const hit=Math.max(0,age-leaderMs);
             const power=age<leaderMs ? .26 : Math.exp(-hit/76)+.43*Math.exp(-(((hit-119)/30)**2));
@@ -1157,6 +1167,17 @@
                 stroke(branch.points,(age-branch.onset)/39,power*.78*Math.exp(-hit/151),branch.depth*.18);
             }
             stroke(burst.trunk,age/leaderMs,power,age<leaderMs ? .48 : 1);
+            if (burst.connected) {
+                const y=burst.contactY;
+                const spark=ctx.createRadialGradient(width,y,0,width,y,42);
+                spark.addColorStop(0,'#f3ffff');
+                spark.addColorStop(.16,'#41f4ffac');
+                spark.addColorStop(.5,'#7662ff45');
+                spark.addColorStop(1,'transparent');
+                ctx.fillStyle=spark;
+                ctx.globalAlpha=Math.min(1,power);
+                ctx.fillRect(width-42,y-42,42,84);
+            }
             ctx.globalAlpha=1;
         }
         function canRun() { return motionEnabled() && !document.hidden && !suspended; }
@@ -1165,14 +1186,18 @@
             timer = setTimeout(function () {
                 timer = 0;
                 if (!canRun()) return;
-                burst = makeBurst(circuits[burstNumber++ % circuits.length]);
+                burst = makeBurst(burstNumber++ % 2 === 1);
                 frame = requestAnimationFrame(tick);
             }, delay);
         }
         function tick(now) {
             frame = 0;
             if (!canRun()) return;
-            if (!burst.started) burst.started = now;
+            if (!burst.started) {
+                burst.connected=burst.outgoing;
+                burst.started=now+(burst.outgoing ? rail.strike(burst.contactY,now,true) : 0);
+            }
+            if (now < burst.started) { frame=requestAnimationFrame(tick); return; }
             if (now - burst.started >= burst.duration) {
                 burst = null; previous = 0; render(now);
                 schedule(6800 + Math.random() * 4800);
@@ -1193,13 +1218,13 @@
         }
         function resize() {
             if (!canRun()) return;
-            if (width === document.documentElement.clientWidth && Math.abs(innerHeight-height) < 100) return;
+            if (width === document.documentElement.clientWidth &&
+                (height === innerHeight || (!finePointer.matches && Math.abs(innerHeight-height) < 100))) return;
             width = document.documentElement.clientWidth; height = innerHeight;
             var ratio = Math.min(devicePixelRatio || 1, 1.15, Math.sqrt(1350000 / (width * height || 1)));
             canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-            buildCircuits();
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-            if (burst) burst=makeBurst(circuits[(burstNumber-1)%circuits.length]);
+            if (burst) burst=makeBurst(burst.outgoing);
             render(performance.now());
         }
         window.addEventListener('resize', resize);
@@ -1209,38 +1234,91 @@
     }
 
     function initScrollCharge() {
-        var root = document.documentElement;
-        var frame = 0, previous = 0, phase = 0, energy = 0, direction = 1;
-        var lastY = scrollY, lastInput = performance.now(), until = 0, suspended = false;
-        function canRun() { return motionEnabled() && finePointer.matches && !document.hidden && !suspended; }
+        const root = document.documentElement;
+        const styled = CSS.supports('selector(::-webkit-scrollbar)');
+        const contrast = matchMedia('(forced-colors: active)');
+        let frame = 0, previous = 0, phase = 0, energy = 0, direction = 1;
+        let lastY = scrollY, lastInput = performance.now(), until = 0, suspended = false, pulse = null;
+        function canRun() {
+            return styled && motionEnabled() && finePointer.matches && !contrast.matches && !document.hidden && !suspended;
+        }
+        // Read geometry at contact (and when the user moves the target), not on every frame.
+        function centre() {
+            if (!canRun()) return null;
+            const height = root.clientHeight, range = root.scrollHeight - height;
+            if (range <= 0 || !height) return null;
+            const size = Math.min(height, Math.max(58, height * height / root.scrollHeight));
+            return size / 2 + Math.min(1, Math.max(0, scrollY / range)) * (height - size);
+        }
+        function strike(y, now, outgoing) {
+            const target = centre();
+            if (target === null) return 0;
+            const distance = Math.abs(target - y);
+            pulse = { y, target, outgoing, start: now, flight: distance < 8 ? 0 : Math.min(310, 85 + distance * .28) };
+            previous = 0;
+            if (!frame) frame = requestAnimationFrame(tick);
+            return pulse.flight;
+        }
         function rest() {
-            cancelAnimationFrame(frame); frame = 0; previous = 0; until = 0; energy = 0;
-            root.style.setProperty('--scroll-charge-energy', '0');
-            root.style.removeProperty('--scroll-wave');
+            cancelAnimationFrame(frame);
+            frame = previous = until = phase = energy = 0;
+            pulse = null;
+            for (const name of ['--scroll-charge-energy','--scroll-wave','--arc-shift','--strike-y','--contact-y','--contact-glow']) {
+                root.style.removeProperty(name);
+            }
         }
         function tick(now) {
             frame = 0;
-            if (!canRun() || now >= until) { rest(); return; }
-            if (!previous || now - previous >= 40) {
-                var fade = Math.min(1, (until - now) / 1200);
-                var power = energy * fade * fade * (3 - 2 * fade);
-                var delta = previous ? Math.min(now - previous, 80) : 0;
-                phase = (phase + delta * (.0006 + power*.00045)) % 1;
-                var wave = direction > 0 ? phase : 1 - phase;
-                root.style.setProperty('--scroll-wave', (wave*136-18).toFixed(1)+'%');
+            if (!canRun() || (!pulse && now >= until)) { rest(); return; }
+            if (!previous || now - previous >= (pulse ? 16 : 40)) {
+                const fade = Math.max(0, Math.min(1, (until - now) / 850));
+                let power = energy * fade * fade * (3 - 2 * fade);
+                const delta = previous ? Math.min(now - previous, 80) : 0;
+                phase = (phase + direction * delta * power * .0011 + 1) % 1;
+                let wave = phase * 130 - 15;
+                if (pulse) {
+                    const age = now - pulse.start, hit = pulse.outgoing ? age : age - pulse.flight;
+                    // Hold a short afterglow at the junction while the tip travels.
+                    const contact = age - (pulse.outgoing ? pulse.flight : 0);
+                    if (contact >= 0 && contact < 280) {
+                        root.style.setProperty('--contact-y',pulse.y.toFixed(1)+'px');
+                        root.style.setProperty('--contact-glow',Math.min(1,(280-contact)/180).toFixed(2));
+                    } else {
+                        root.style.removeProperty('--contact-y');
+                        root.style.removeProperty('--contact-glow');
+                    }
+                    if (age < pulse.flight) {
+                        const t = pulse.outgoing ? 1 - age / pulse.flight : age / pulse.flight;
+                        const tip = pulse.y + (pulse.target - pulse.y) * t;
+                        root.style.setProperty('--strike-y',tip.toFixed(1)+'px');
+                    } else {
+                        root.style.removeProperty('--strike-y');
+                    }
+                    if (hit >= 0) {
+                        // Mirror the main bolt's bright return and one smaller echo.
+                        const glow = Math.exp(-hit/117) + .43*Math.exp(-(((hit-119)/30)**2));
+                        power = Math.min(1,Math.max(power,glow));
+                        const travel = pulse.outgoing ? pulse.y - pulse.target : pulse.target - pulse.y;
+                        wave = 50 + Math.sign(travel) * hit * .27;
+                        if (hit >= 470) pulse = null;
+                    }
+                }
+                root.style.setProperty('--arc-shift', (phase*120).toFixed(1)+'px');
+                root.style.setProperty('--scroll-wave', wave.toFixed(1)+'%');
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
                 previous = now;
             }
             frame = requestAnimationFrame(tick);
         }
         function charge() {
-            var delta = scrollY - lastY;
+            const delta = scrollY - lastY;
             lastY = scrollY;
             if (!canRun() || Math.abs(delta) < .5) return;
-            var now = performance.now(), speed = Math.abs(delta) / Math.max(16, Math.min(80, now - lastInput));
-            energy = Math.min(1, Math.max(energy, .38 + speed * .32));
+            const now = performance.now(), speed = Math.abs(delta) / Math.max(16, Math.min(80, now - lastInput));
+            if (pulse && now < pulse.start + pulse.flight) pulse.target = centre() ?? pulse.target;
+            energy = Math.min(1, Math.max(now < until ? energy : 0, .38 + speed * .32));
             direction = delta < 0 ? -1 : 1; lastInput = now;
-            until = now + 1800;
+            until = now + 1150;
             if (!frame) { phase = .22; previous = 0; frame = requestAnimationFrame(tick); }
         }
         function sync() { if (!canRun()) rest(); lastY = scrollY; }
@@ -1248,7 +1326,9 @@
         window.addEventListener('pagehide', function () { suspended = true; rest(); });
         window.addEventListener('pageshow', function () { suspended = false; sync(); });
         finePointer.addEventListener('change', sync);
+        contrast.addEventListener('change', sync);
         motionListeners.push(sync); sync();
+        return { centre, strike };
     }
 
     function init() {
@@ -1267,8 +1347,7 @@
         initHeroCarousel();
         // site.js adds a seamless second group to the activity reel.
         requestAnimationFrame(initVisibleEffects);
-        initLightning();
-        initScrollCharge();
+        initLightning(initScrollCharge());
     }
 
     if (document.readyState === 'loading') {
