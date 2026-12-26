@@ -49,6 +49,126 @@
         gallery.append(slide);
         return slide;
     });
+    // Project a tilted disc of stars around the photos. Keep the centre
+    // clear of dust, including while two photographs trade places.
+    function createGalaxy() {
+        if (!window.IntersectionObserver || !window.ResizeObserver) return ()=>{};
+        const sky=document.createElement('canvas');
+        const ctx=sky.getContext('2d');
+        if (!ctx) return ()=>{};
+        sky.className='honour-galaxy';
+        sky.setAttribute('aria-hidden','true');
+        gallery.prepend(sky);
+        const stars=Array.from({length:2350},(_,i)=>{
+            const a=Math.random()*Math.PI*2;
+            const scatter=(Math.random()+Math.random()-1);
+            const radius=i%5===0 ? .12+.53*Math.random() : .49+scatter*.066;
+            return {a,radius,arm:i%3-1,phase:i*2.4,depth:Math.random(),size:Math.random()**5};
+        });
+        // Reuse a small, feathered light sprite instead of blurring every particle.
+        function glow(colour) {
+            const c=document.createElement('canvas'), g=c.getContext('2d');
+            c.width=c.height=56;
+            const gradient=g.createRadialGradient(28,28,0,28,28,28);
+            gradient.addColorStop(0,colour);
+            gradient.addColorStop(.25,colour+'94');
+            gradient.addColorStop(1,colour+'00');
+            g.fillStyle=gradient;
+            g.fillRect(0,0,56,56);
+            return c;
+        }
+        let sprites=[], palette=[], width=0, height=0, visible=false;
+        let raf=0, lastTime=0, clock=0, pulse=0, direction=1, turn=0;
+        function render() {
+            if (!width || !height || !sprites.length) return;
+            ctx.clearRect(0,0,width,height);
+            ctx.globalCompositeOperation='lighter';
+            const size=Math.min(1.18,Math.max(.64,width/1150));
+            const margin=width<600 ? .30 : .245;
+            const bright=Math.sin(pulse*Math.PI);
+            const angle=clock*.13+turn+look*.085;
+            const total=width<560 ? 1100 : stars.length;
+            for (let i=0;i<total;i++) {
+                const p=stars[i], a=p.a+angle*(1.3-p.radius)+p.arm*.22;
+                const sin=Math.sin(a), cos=Math.cos(a);
+                const r=p.radius+.026*p.arm*Math.cos(a*3+clock*.15)-bright*.097*p.depth;
+                const x=r*cos;
+                const y=r*.86*sin-.245*x+.081*Math.sin(2*a+p.arm*.45+angle)+.086*(p.depth-.5);
+                const edge=Math.max(Math.abs(x)-margin, Math.abs(y)-.334);
+                if (edge<=0 || Math.abs(x)>.52 || Math.abs(y)>.54) continue;
+                const fade=Math.min(1,edge*12)*(1-Math.max(0,(Math.abs(y)-.42)*8));
+                const px=(x+.5)*width, py=(y+.47)*height;
+                const tint=(p.arm===0 ? x<0 : sin<0) ? 0 : 1;
+                const power=(.52+.43*Math.sin(p.phase+clock*1.6))*(.6+.4*p.depth);
+                if (i%7===0) {
+                    const fog=height*(.052+.14*p.depth);
+                    ctx.globalAlpha=fade*(.075+bright*.08);
+                    ctx.drawImage(sprites[tint],px-fog,py-fog*.56,2*fog,fog*1.12);
+                }
+                const dot=(.7+1.65*p.size)*size;
+                ctx.globalAlpha=fade*Math.min(1,.25+power+bright*.4);
+                ctx.fillStyle=i%4===0 ? palette[tint] : '#f4faff';
+                if (bright>.03 && i%4===0) {
+                    ctx.strokeStyle=palette[tint];
+                    ctx.lineWidth=dot*.68;
+                    ctx.beginPath();
+                    ctx.moveTo(px,py);
+                    ctx.lineTo(px+sin*bright*width*.019*direction,py-cos*bright*height*.023*direction);
+                    ctx.stroke();
+                } else ctx.fillRect(px,py,dot,dot);
+                if (p.size>.74) {
+                    const flare=dot*(2.4+power*3);
+                    ctx.drawImage(sprites[tint],px-flare,py-flare,2*flare,2*flare);
+                    if (power>.62) {
+                        ctx.fillStyle='#fff';
+                        ctx.fillRect(px-flare*.48,py,flare,.9);
+                        ctx.fillRect(px,py-flare*.48,.9,flare);
+                    }
+                }
+            }
+            ctx.globalAlpha=1;
+        }
+        function step(now) {
+            raf=requestAnimationFrame(step);
+            const elapsed=now-lastTime;
+            if (elapsed < (pulse>0 ? 22 : 39)) return;
+            const dt=Math.min(.06,elapsed/1000);
+            lastTime=now;
+            clock+=dt;
+            turn+=direction*Math.sin(pulse*Math.PI)*dt*1.45;
+            pulse=Math.max(0,pulse-dt);
+            render();
+        }
+        function sync() {
+            cancelAnimationFrame(raf);
+            if (expanded || !visible || document.hidden || !width) return;
+            if (reducedMotion) { pulse=0; render(); return; }
+            lastTime=performance.now();
+            raf=requestAnimationFrame(step);
+        }
+        new ResizeObserver(()=>{
+            width=gallery.clientWidth;
+            height=gallery.clientHeight;
+            if (!width || !height) return;
+            const pixelRatio=Math.min(devicePixelRatio,1.5,Math.sqrt(850000/(width*height)));
+            sky.width=Math.round(width*pixelRatio);
+            sky.height=Math.round(height*pixelRatio);
+            ctx.setTransform(sky.width/width,0,0,sky.height/height,0,0);
+            sync();
+        }).observe(gallery);
+        new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(gallery);
+        document.addEventListener('visibilitychange',sync);
+        return delta=>{
+            if (palette!==colours[index]) {
+                palette=colours[index];
+                sprites=palette.map(glow);
+            }
+            if (delta && !reducedMotion) { direction=Math.sign(delta); pulse=1; }
+            sync();
+        };
+    }
+    const updateGalaxy=createGalaxy();
+
     function draw() {
         for (let i=0;i<count;i++) {
             const slide=slides[i], delta=distance(i-position), d=Math.abs(delta);
@@ -174,6 +294,7 @@
     });
     reduce.addEventListener('change',event=>{
         reducedMotion=event.matches;
+        updateGalaxy(0);
         stopEntrance();
         centre();
         settle();
@@ -197,6 +318,7 @@
     }
     function select(i,all=false) {
         stopEntrance();
+        const delta=distance(i-index);
         index=wrap(i);
         goal=position+distance(index-position);
         expanded = all;
@@ -213,6 +335,7 @@
         });
         controls.querySelector('.honour-count').textContent = number(index+1)+' / '+number(items.length);
         settle();
+        updateGalaxy(delta);
         if (all) return;
         const selected = buttons[index];
         stage.style.setProperty('--selection',colours[index][0]);

@@ -527,8 +527,6 @@ T.update({
     "Full record": "Vollständige Bilanz",
     "2026 Season": "Saison 2026",
     "Context": "Zusammenhang",
-    "Looking ahead": "Ausblick",
-    "What Comes Next": "Wie es weitergeht",
     "Eight months after forming in Macau, PCMS-HRG reached the RoboCup quarter-finals in Incheon.":
         "Acht Monate nach der Gründung in Macau erreichte PCMS-HRG in Incheon das Viertelfinale des RoboCup.",
     "Every event PCMS-HRG entered, in chronological order.": "Alle Wettbewerbe, an denen PCMS-HRG teilgenommen hat, in zeitlicher Reihenfolge.",
@@ -580,9 +578,7 @@ T.update({
     "RCAP Asia-Pacific Robot World Cup — Beijing Masters": "RCAP Asia-Pacific Robot World Cup — Beijing Masters",
     "RCAP Asia-Pacific Beijing Masters": "RCAP Asia-Pacific Beijing Masters",
     "Booster Champion Night, Season 1": "Booster Champion Night, Staffel 1",
-    "Back to RoboCup": "Zurück zum RoboCup",
     "Deeper Partnerships": "Engere Partnerschaften",
-    "Passing It On": "Weitergeben",
     "We are improving gait stability, recovery after falls and coordination between robots.":
         "Wir verbessern die Gangstabilität, das Aufstehen nach Stürzen und das Zusammenspiel der Roboter.",
     "Continuing the joint-team model with Macau University of Science and Technology and partners in Portugal and Brazil, and widening it further.":
@@ -1170,7 +1166,6 @@ T.update({
 # Team stories, gallery and contact actions.
 T.update({
     "21 km": "21 km",
-    "Previous member": "Vorheriges Mitglied",
     "Our three coaches guide students in programming, robot maintenance and match strategy.": "Unsere drei Trainer unterstützen uns bei der Programmierung, der Wartung der Roboter und der Spielstrategie.",
     "Beijing": "Peking",
     "Booster": "Booster",
@@ -1178,7 +1173,6 @@ T.update({
     "Back on its feet": "Wieder auf den Beinen",
     "After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.": "Nach einem Sturz muss der T1 selbst aufstehen und weiterspielen. Wir optimieren den Gang und das Aufstehen und testen dann das Zusammenspiel mit den anderen Robotern.",
     "All 17 students train on K1. Eight also work on T1.": "Alle 17 Mitglieder trainieren mit dem K1. Acht von ihnen arbeiten auch mit dem T1.",
-    "Next member": "Nächstes Mitglied",
     "Robot specifications and results": "Technische Daten und Ergebnisse",
     "How We Train": "So trainieren wir",
     "Copy email address": "E-Mail-Adresse kopieren",
@@ -1206,4 +1200,15 @@ T.update({
     "Contact our team to arrange a visit, workshop or joint project. For questions about training, email a coach directly.": "Kontaktieren Sie uns für einen Besuch, einen Workshop oder ein gemeinsames Projekt. Bei Fragen zum Training schreiben Sie direkt an einen Trainer.",
     "Write Python to guide a virtual K1 past defenders and score in five football challenges.": "Programmiere einen virtuellen K1 in Python, um die Abwehr zu überwinden und in fünf Fußballaufgaben Tore zu erzielen.",
     "Look up the terms we use to describe robot movement, sensors and control.": "Hier findest du Begriffe zu Roboterbewegung, Sensoren und Steuerung.",
+})
+
+# Programme overview and training reports
+T.update({
+    "Full-size robots compete in the RoboCup Humanoid Soccer League’s Large Division.": "Unsere großen Roboter spielen in der Large Division der RoboCup Humanoid Soccer League.",
+    "Our compact robots play 3v3 football, perform on stage and run a half marathon.": "Unsere kompakten Roboter spielen Fußball zu dritt, treten auf der Bühne auf und laufen einen Halbmarathon.",
+    "At RoboCup in Incheon, we spent five days testing tactics and adjusting the robots’ hardware and software between matches.": "Beim RoboCup in Incheon haben wir fünf Tage lang zwischen den Spielen Taktiken erprobt und die Hard- und Software der Roboter angepasst.",
+    "At AIE in Macau, the exhibition lights made the ball hard to spot. We adjusted the vision code at the side of the pitch.": "Bei der AIE in Macau erschwerte die Hallenbeleuchtung die Ballerkennung. Wir passten die Bildverarbeitung direkt am Spielfeldrand an.",
+    "RoboCup 2026 in Incheon": "RoboCup 2026 in Incheon",
+    "AIE Macau 2026": "AIE Macau 2026",
+    "PCMS-HRG joined the Pui Ching delegation in Incheon, where the school placed in every event it entered. As a secondary school, Pui Ching competed in RoboCup@Home and the Humanoid Soccer League, two Major events usually contested by universities and research institutes.": "PCMS-HRG reiste mit der Schuldelegation nach Incheon. Pui Ching erreichte in allen gemeldeten Disziplinen eine Platzierung. Als Sekundarschule trat Pui Ching auch bei RoboCup@Home und in der Humanoid Soccer League an, zwei Major-Wettbewerben, in denen meist Universitäten und Forschungsinstitute antreten.",
 })

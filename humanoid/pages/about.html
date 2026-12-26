@@ -211,10 +211,6 @@
                                     <img src="../assets/img/brand/PCMS-HRG_Logo.svg" width="1600" height="1600" draggable="false" alt="">
                                     <span class="portrait-caption" aria-live="off"></span>
                                 </a>
-                                <div class="portrait-controls" hidden>
-                                    <button type="button" data-direction="-1" aria-label="Previous member" data-i18n-aria-label="4c8991a8"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
-                                    <button type="button" data-direction="1" aria-label="Next member" data-i18n-aria-label="ce6bbf38"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -240,7 +236,7 @@
                                 <p class="member-cn">劉冠華</p>
                             </div>
                             <div class="mail-line">
-                                <a href="mailto:thomaslao@gmail.com" class="coach-email" data-i18n-skip><i class="bi bi-envelope" aria-hidden="true"></i>thomaslao@gmail.com</a>
+                                <a href="mailto:thomaslao@gmail.com" class="coach-email" data-i18n-skip><i class="bi bi-envelope" aria-hidden="true"></i><span class="mail-address"><b>thomaslao</b><span>@</span>gmail.com</span></a>
                             </div>
                         </article>
                         <article id="coach-lam-kin-un" class="mentor">
@@ -251,7 +247,7 @@
                                 <p class="member-cn">林建源</p>
                             </div>
                             <div class="mail-line">
-                                <a href="mailto:lamkinun@gmail.com" class="coach-email" data-i18n-skip><i class="bi bi-envelope" aria-hidden="true"></i>lamkinun@gmail.com</a>
+                                <a href="mailto:lamkinun@gmail.com" class="coach-email" data-i18n-skip><i class="bi bi-envelope" aria-hidden="true"></i><span class="mail-address"><b>lamkinun</b><span>@</span>gmail.com</span></a>
                             </div>
                         </article>
                         <article id="coach-lei-mou-hong" class="mentor">
@@ -262,7 +258,7 @@
                                 <p class="member-cn">李武鴻</p>
                             </div>
                             <div class="mail-line">
-                                <a href="mailto:mhlei@g.puiching.edu.mo" class="coach-email" data-i18n-skip><i class="bi bi-envelope" aria-hidden="true"></i>mhlei@g.puiching.edu.mo</a>
+                                <a href="mailto:mhlei@g.puiching.edu.mo" class="coach-email" data-i18n-skip><i class="bi bi-envelope" aria-hidden="true"></i><span class="mail-address"><b>mhlei</b><span>@</span>g.puiching.edu.mo</span></a>
                             </div>
                         </article>
                     </div>
@@ -414,23 +410,27 @@
                 <section class="section" id="lines">
                     <div class="section-head">
                         <div>
-                            <span class="section-eyebrow" data-i18n-skip>T1 + K1</span>
+                            <span class="section-eyebrow" data-i18n="9137637e">Two Programme Lines</span>
                             <h2 class="section-title" data-i18n="f437ac99">How We Train</h2>
                         </div>
                         <p class="section-intro" data-i18n="f9b5a2ff">We test a play in simulation, then see how the robots handle it on the pitch.</p>
                     </div>
 
                     <div class="training-stories" id="platform">
-                        <article class="training-story">
-                            <img src="../assets/img/events/2026-07-robocup/thumb/202607_RoboCup_場邊賽前調試.webp" alt="Pitch-side adjustments before a Humanoid Soccer match" loading="lazy" decoding="async" data-i18n-alt="84852cbb">
+                        <article class="training-story" id="t1-training">
+                            <a class="training-report" href="activities.html#act-robocup">
+                                <img src="../assets/img/events/2026-07-robocup/thumb/202607_RoboCup_場邊賽前調試.webp" alt="Pitch-side adjustments before a Humanoid Soccer match" loading="lazy" decoding="async" data-i18n-alt="84852cbb">
+                                <span data-i18n="81c0ddf4">RoboCup 2026 in Incheon</span>
+                            </a>
                             <div>
                                 <span class="section-eyebrow" data-i18n-skip>Booster T1</span>
                                 <h3 data-i18n="a3811b59">Back on its feet</h3>
                                 <p data-i18n="b16e7031">After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.</p>
+                                <p data-i18n="cead6a0b">At RoboCup in Incheon, we spent five days testing tactics and adjusting the robots’ hardware and software between matches.</p>
                                 <details>
                                     <summary data-i18n="e8e503ba">Robot specifications and results</summary>
                                     <ul class="line-facts">
-                                        <li><span class="fact-key" data-i18n="123a7f2f">Platform</span><span class="fact-val" data-i18n="46be4d8c">Booster T1</span></li>
+                                        <li><span class="fact-key" data-i18n="e1991511">Fleet</span><span class="fact-val" data-i18n="b7bbdea7">3 &times; Booster T1</span></li>
                                         <li><span class="fact-key" data-i18n="3f608b49">Height</span><span class="fact-val" data-i18n="6c8181fe">1.18&nbsp;m</span></li>
                                         <li><span class="fact-key" data-i18n="69c0b815">Weight</span><span class="fact-val" data-i18n="aea29ec2">30&nbsp;kg</span></li>
                                         <li><span class="fact-key" data-i18n="98d5fb7a">Main competition</span><span class="fact-val" data-i18n="d160d46f">RoboCup HSL &mdash; Large Division</span></li>
@@ -441,16 +441,20 @@
                             </div>
                         </article>
 
-                        <article class="training-story">
-                            <img src="../assets/img/events/2026-09-gdte/thumb/gdte2026_4.webp" alt="Students tuning the robots beside the pitch" loading="lazy" decoding="async" data-i18n-alt="c77bece8">
+                        <article class="training-story" id="k1-training">
+                            <a class="training-report" href="activities.html#act-aie">
+                                <img src="../assets/img/events/2026-12-aie/thumb/preparation.webp" alt="Students checking a K1 before kick-off" loading="lazy" decoding="async" width="960" height="640" data-i18n-alt="3a8cb735">
+                                <span data-i18n="cd6d0fa2">AIE Macau 2026</span>
+                            </a>
                             <div>
                                 <span class="section-eyebrow" data-i18n-skip>Booster K1</span>
                                 <h3 data-i18n="a875b927">Three robots, one ball</h3>
                                 <p data-i18n="fdefbe2b">In 3v3 football, which K1 should go for the ball? We test how the robots use their teammates’ positions to decide who attacks and who stays back.</p>
+                                <p data-i18n="3cc2216b">At AIE in Macau, the exhibition lights made the ball hard to spot. We adjusted the vision code at the side of the pitch.</p>
                                 <details>
                                     <summary data-i18n="e8e503ba">Robot specifications and results</summary>
                                     <ul class="line-facts">
-                                        <li><span class="fact-key" data-i18n="123a7f2f">Platform</span><span class="fact-val" data-i18n="c777843f">Booster K1</span></li>
+                                        <li><span class="fact-key" data-i18n="e1991511">Fleet</span><span class="fact-val" data-i18n="2c8466ba">8 &times; K1 &mdash; 7 Education, 1 Geek</span></li>
                                         <li><span class="fact-key" data-i18n="3f608b49">Height</span><span class="fact-val" data-i18n="8be0da7a">0.95&nbsp;m</span></li>
                                         <li><span class="fact-key" data-i18n="69c0b815">Weight</span><span class="fact-val" data-i18n="1ec8bf75">19.5&nbsp;kg</span></li>
                                         <li><span class="fact-key" data-i18n="db2d05e2">Main competitions</span><span class="fact-val" data-i18n="974809c5">Soccer 3v3 U19 · Humanoid OnStage · half marathon</span></li>
@@ -582,8 +586,10 @@
             <div class="container">
                 <div class="row align-items-center gy-3">
                     <div class="col-md-4 text-center text-md-start">
-                        <img src="../assets/img/brand/PCMS-HRG_Logo.svg" width="1600" height="1600"
-                             alt="PCMS-HRG" class="footer-logo">
+                        <a class="footer-identity" href="home.html" data-i18n-skip>
+                            <img src="../assets/img/brand/PCMS-HRG_Logo.svg" width="1600" height="1600" alt="" class="footer-logo">
+                            <span>PCMS-HRG</span>
+                        </a>
                     </div>
                     <div class="col-md-4 text-center">
                         <ul class="footer-nav">

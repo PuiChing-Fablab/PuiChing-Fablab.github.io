@@ -538,8 +538,6 @@ T.update({
     "Full record": "完整紀錄",
     "2026 Season": "2026 年度",
     "Context": "背景",
-    "Looking ahead": "展望",
-    "What Comes Next": "下一步",
     "Eight months after forming in Macau, PCMS-HRG reached the RoboCup quarter-finals in Incheon.":
         "成軍八個月後，PCMS-HRG 在仁川舉行的 RoboCup 晉身八強。",
     "Every event PCMS-HRG entered, in chronological order.": "PCMS-HRG 參加過的所有賽事，按時間排列。",
@@ -591,9 +589,7 @@ T.update({
     "RCAP Asia-Pacific Robot World Cup — Beijing Masters": "RCAP 亞太機器人世界盃 — 北京大師賽",
     "RCAP Asia-Pacific Beijing Masters": "RCAP 亞太機器人世界盃北京大師賽",
     "Booster Champion Night, Season 1": "Booster 冠軍之夜第一季",
-    "Back to RoboCup": "重返 RoboCup",
     "Deeper Partnerships": "深化合作",
-    "Passing It On": "薪火相傳",
     "We are improving gait stability, recovery after falls and coordination between robots.":
         "我們正改善步態穩定性、跌倒後的起身動作和多機協作。",
     "Continuing the joint-team model with Macau University of Science and Technology and partners in Portugal and Brazil, and widening it further.":
@@ -1155,7 +1151,6 @@ T.update({
 # Team stories, gallery and contact actions.
 T.update({
     "21 km": "半馬",
-    "Previous member": "上一位隊員",
     "Our three coaches guide students in programming, robot maintenance and match strategy.": "三位教練指導學生編寫程式、保養機器人和制定比賽策略。",
     "Beijing": "北京",
     "Booster": "Booster",
@@ -1163,7 +1158,6 @@ T.update({
     "Back on its feet": "跌倒後，怎樣重新投入比賽？",
     "After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.": "T1 跌倒後，要自己站起來繼續比賽。我們反覆調整步態和起身動作，再測試它能否跟上隊友的走位。",
     "All 17 students train on K1. Eight also work on T1.": "17 位學生都參與 K1 訓練，其中 8 位亦參與 T1 訓練。",
-    "Next member": "下一位隊員",
     "Robot specifications and results": "機器人規格及成績",
     "How We Train": "我們如何訓練",
     "Copy email address": "複製電郵地址",
@@ -1191,4 +1185,15 @@ T.update({
     "Contact our team to arrange a visit, workshop or joint project. For questions about training, email a coach directly.": "如想安排參觀、工作坊或合作計劃，歡迎聯絡我們。查詢訓練事宜，可直接電郵教練。",
     "Write Python to guide a virtual K1 past defenders and score in five football challenges.": "編寫 Python 程式，帶領虛擬 K1 突破防守，在五個足球關卡中射門得分。",
     "Look up the terms we use to describe robot movement, sensors and control.": "查閱與機器人運動、感測器及控制相關的常用術語。",
+})
+
+# Programme overview and training reports
+T.update({
+    "Full-size robots compete in the RoboCup Humanoid Soccer League’s Large Division.": "全尺寸機器人出戰 RoboCup 人形機器人足球聯賽大型組。",
+    "Our compact robots play 3v3 football, perform on stage and run a half marathon.": "小型機器人踢三人足球、參與舞台演出，也跑半程馬拉松。",
+    "At RoboCup in Incheon, we spent five days testing tactics and adjusting the robots’ hardware and software between matches.": "在仁川的 RoboCup 賽事中，我們利用五天賽程中的比賽空檔測試戰術，調整機器人的硬件和程式。",
+    "At AIE in Macau, the exhibition lights made the ball hard to spot. We adjusted the vision code at the side of the pitch.": "在澳門 AIE 賽事中，展館燈光令機器人難以辨認足球。我們就在場邊調整視覺識別程式。",
+    "RoboCup 2026 in Incheon": "2026 仁川 RoboCup",
+    "AIE Macau 2026": "2026 澳門 AIE 邀請賽",
+    "PCMS-HRG joined the Pui Ching delegation in Incheon, where the school placed in every event it entered. As a secondary school, Pui Ching competed in RoboCup@Home and the Humanoid Soccer League, two Major events usually contested by universities and research institutes.": "PCMS-HRG 隨培正代表團到仁川參賽，學校在所有參賽項目中均取得名次。培正更以中學身份出戰 RoboCup@Home 及人形機器人足球聯賽，這兩項 Major 組賽事的參賽者通常是大學及研究機構。",
 })

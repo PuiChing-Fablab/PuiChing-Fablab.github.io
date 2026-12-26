@@ -91,7 +91,7 @@ class Tokenizer(HTMLParser):
         self.tokens.append(("startend", tag, attrs, self.get_starttag_text()))
 
     def handle_endtag(self, tag):
-        name = "linearGradient" if tag == "lineargradient" else tag
+        name = {"lineargradient": "linearGradient", "clippath": "clipPath"}.get(tag, tag)
         self.tokens.append(("end", tag, None, f"</{name}>"))
 
     def handle_data(self, data):

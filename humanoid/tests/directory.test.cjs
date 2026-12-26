@@ -25,7 +25,7 @@ test('About links each coach to their profile and introduces coaches before stud
     assert.deepEqual(links, profiles);
     assert.match(about, /<section [^>]*id="coaches"[\s\S]*?<section [^>]*id="members"/);
     assert.match(about, /<nav class="section-jumps"[^>]*>\s*<a href="#coaches"[^>]*>Coaches<\/a>\s*<a href="#members"/);
-    assert.doesNotMatch(about, /class="portrait-position"/);
+    assert.doesNotMatch(about, /class="portrait-(position|controls)"/);
 });
 
 test('About and Contact publish the same coaching staff, roles and contacts', () => {
@@ -33,7 +33,6 @@ test('About and Contact publish the same coaching staff, roles and contacts', ()
     const staff = mentors(about);
     assert.ok(staff.length);
     assert.deepEqual(mentors(read('contact.html')), staff);
-    for (const entry of staff) assert.match(entry, /href="mailto:([^"]+)"[^>]+><i [^>]+><\/i>\1<\/a>/);
 });
 
 test('the footer marks the same current destination as the header wherever listed', () => {
@@ -48,6 +47,7 @@ test('the footer marks the same current destination as the header wherever liste
         assert.match(doc, /href="contact.html" class="tab-btn[^"]*"[^>]*><i [^>]+><\/i>Contact<\/a>/);
         const current = doc.match(/<a href="([^"]+)" class="tab-btn active" aria-current="page"/)[1];
         assert.equal(current, page);
+        assert.match(doc, /<a class="footer-identity" href="home.html"[^>]*>\s*<img [^>]*class="footer-logo">\s*<span>PCMS-HRG<\/span>\s*<\/a>/);
         const footer = doc.match(/<ul class="footer-nav">([\s\S]+?)<\/ul>/)[1];
         for (const [, href, attrs] of footer.matchAll(/<a href="([^"]+)"([^>]*)>/g)) {
             assert.equal(attrs.includes('aria-current="page"'), href === current, page + ' ' + href);
@@ -55,8 +55,16 @@ test('the footer marks the same current destination as the header wherever liste
     }
 });
 
-test('the team mailbox is a mail link, separate from personal contacts', () => {
-    assert.match(read('contact.html'), /href="mailto:(contact@pcms-hrg\.com)"[^>]*><i [^>]+><\/i>\1<\/a>/);
+test('the displayed address matches the mail link and the value used for copying', () => {
+    const contact = read('contact.html');
+    assert.match(contact, /class="team-email" href="mailto:contact@pcms-hrg\.com"/);
+    for (const [html, count] of [[about,3],[contact,4]]) {
+        const links = Array.from(html.matchAll(/href="mailto:([^"]+)"[^>]*>(.*?)<\/a>/g));
+        assert.equal(links.length,count);
+        for (const [,address,label] of links) {
+            assert.equal(label.replace(/<[^>]*>/g,''),address);
+        }
+    }
 });
 
 test('honours open with RoboCup and link each competition to its activity', () => {
@@ -74,6 +82,20 @@ test('honours open with RoboCup and link each competition to its activity', () =
     }
     assert.equal(groups.length, 9);
     assert.equal(honours.match(/class="honour-rank"/g).length, 13);
+});
+
+test('each result has a distinct emblem and the two record tables retain their context', () => {
+    const html = read('achievements.html');
+    const results = html.split('<div class="honour-result ').slice(1);
+    const icons = results.map(block => {
+        const icon = block.match(/<svg class="honour-insignia"[^>]*aria-hidden="true"[^>]*>([\s\S]*?)<\/svg>/)[1];
+        for (const [,id] of icon.matchAll(/<use href="#([^"]+)"/g)) assert.ok(html.includes('id="'+id+'"'));
+        return icon;
+    });
+    assert.equal(new Set(icons).size, 13);
+    assert.doesNotMatch(html, /What Comes Next|href="#next"|id="next"/);
+    assert.equal(html.match(/<table class="result-table/g).length, 2);
+    assert.match(html, /id="robocup-delegation"[\s\S]*?<p class="section-intro"[^>]*>[^<]*Incheon[^<]*RoboCup@Home[^<]*Humanoid Soccer League[^<]*<\/p>/);
 });
 
 test('the site entry points and each page identify the same website and offer both icon formats', () => {

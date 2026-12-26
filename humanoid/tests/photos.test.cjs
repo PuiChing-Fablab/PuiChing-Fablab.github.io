@@ -43,9 +43,13 @@ test('all published event photos have a preview and an original', () => {
 
 test('About training stories use photos from the published activity albums', () => {
     const published = new Set(generated('photos','HRGPhotos').map(([path])=>path));
-    const stories = Array.from(about.matchAll(/<article class="training-story">([\s\S]*?)<\/article>/g));
-    assert.ok(stories.length);
-    for (const [,story] of stories) {
+    const stories = Array.from(about.matchAll(/<article class="training-story" id="([^"]+)">([\s\S]*?)<\/article>/g));
+    assert.equal(stories.length, 2);
+    const activities = read('pages/activities.html');
+    for (const [,id,story] of stories) {
+        assert.ok(home.includes('href="about.html#'+id+'"'));
+        const report = story.match(/href="activities\.html#(act-[^"]+)"/)[1];
+        assert.ok(activities.includes('id="'+report+'"'));
         const photo = story.match(/<img [^>]*?src="\.\.\/assets\/img\/events\/([^"]+)"/);
         assert.ok(photo && published.has(photo[1]), photo?.[1]);
     }

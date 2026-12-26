@@ -5,9 +5,9 @@
 
 /* Local variable fonts. Chinese prose uses a subset of Noto Serif TC. */
 @font-face {
-    font-family: 'IBM Plex Sans';
-    src: url('../fonts/ibm-plex-sans.woff2') format('woff2');
-    font-weight: 100 700;
+    font-family: Fraunces;
+    src: url('../fonts/fraunces.woff2') format('woff2');
+    font-weight: 100 900;
     font-display: swap;
 }
 @font-face {
@@ -197,16 +197,6 @@ a:hover { color: #67e8f9; text-decoration: none; }
     0%   { background-position: 0 0, 0 0, 0 0, 0 0; }
     100% { background-position: 30px 30px, -30px -30px, 60px 0, 0 60px; }
 }
-@keyframes glowBreathe {
-    0%, 100% {
-        box-shadow: 0 0 5px rgba(0, 240, 255, 0.1), 0 0 15px rgba(0, 240, 255, 0.05);
-        border-color: rgba(0, 240, 255, 0.15);
-    }
-    50% {
-        box-shadow: 0 0 12px rgba(0, 240, 255, 0.25), 0 0 30px rgba(0, 240, 255, 0.1);
-        border-color: rgba(0, 240, 255, 0.35);
-    }
-}
 @keyframes dotPulse {
     0%, 100% { box-shadow: 0 0 6px rgba(0, 240, 255, 0.4); }
     50% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.8), 0 0 30px rgba(0, 240, 255, 0.3); }
@@ -360,11 +350,6 @@ a:hover { color: #67e8f9; text-decoration: none; }
 .tab-btn.active::before { width: 100%; left: 0; }
 
 /* ---- CIRCUIT BOARD HERO BACKGROUND ---- */
-
-/* ---- GLOW BREATHING ----
-   Reserved for the two programme-line cards. Running it on every coach and
-   connect card at once made the page feel restless. */
-.line-card { animation: glowBreathe 5s ease-in-out infinite; }
 
 /* ---- TIMELINE DOT PULSE ---- */
 
@@ -674,27 +659,6 @@ h1.section-title::before { width: min(100%, 8rem); }
 }
 .about-list li .bi { color: var(--neon-cyan) !important; }
 
-.robot-showcase {
-    background: var(--bg-card);
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    text-align: center;
-    border: 1px solid var(--border-color);
-    position: relative;
-    overflow: hidden;
-}
-.robot-showcase::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
-}
-
-
 /* ---------- Activities Page ---------- */
 
 /* Timeline overview */
@@ -879,42 +843,6 @@ button:focus-visible,
     margin-bottom: 1.5rem;
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-
-/* ---------- Generic tech card ---------- */
-.tech-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--r-lg);
-    padding: 1.5rem;
-    height: 100%;
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-.tech-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(0, 240, 255, 0.4);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.4), var(--glow-cyan);
-}
-.tech-card-title {
-    font-family: var(--font-tech);
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    letter-spacing: 0.6px;
-    margin-bottom: 0.6rem;
-}
-.tech-card-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 11px;
-    display: grid;
-    place-items: center;
-    font-size: 1.35rem;
-    color: var(--neon-cyan);
-    background: rgba(0, 240, 255, 0.08);
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    margin-bottom: 0.9rem;
-}
-.tech-card p { font-size: 1rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 0; text-align: left; }
 
 /* ---------- Tag pills ---------- */
 .pill-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
@@ -1241,125 +1169,7 @@ button:focus-visible,
    PCMS-HRG v3 — Programme lines, fleet and competition rosters
    ============================================================ */
 
-/* ---------- Programme line cards (T1 / K1) ---------- */
-.line-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-    gap: 1.25rem;
-}
-.line-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background:
-        linear-gradient(160deg, rgba(0, 240, 255, 0.055), transparent 55%),
-        var(--bg-card);
-    border: 1px solid var(--accent-t1-dim);
-    border-radius: var(--r-lg);
-    padding: 1.75rem 1.5rem;
-    overflow: hidden;
-    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-}
-.line-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent-t1), transparent);
-}
-.line-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-2), var(--glow-cyan);
-}
-.line-card.is-k1 {
-    background:
-        linear-gradient(160deg, rgba(251, 191, 36, 0.06), transparent 55%),
-        var(--bg-card);
-    border-color: var(--accent-k1-dim);
-    animation-name: glowBreatheAmber;
-}
-.line-card.is-k1::before { background: linear-gradient(90deg, var(--accent-k1), transparent); }
-.line-card.is-k1:hover { box-shadow: var(--shadow-2), var(--glow-amber); }
-
-@keyframes glowBreatheAmber {
-    0%, 100% {
-        box-shadow: 0 0 5px rgba(251, 191, 36, 0.08), 0 0 15px rgba(251, 191, 36, 0.04);
-        border-color: rgba(251, 191, 36, 0.22);
-    }
-    50% {
-        box-shadow: 0 0 12px rgba(251, 191, 36, 0.2), 0 0 30px rgba(251, 191, 36, 0.08);
-        border-color: rgba(251, 191, 36, 0.42);
-    }
-}
-
-.line-head {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin-bottom: 0.35rem;
-}
-.line-robot-thumb {
-    width: 74px;
-    height: 112px;
-    margin-left: auto;
-    flex-shrink: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-}
-.line-robot-thumb img {
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.22));
-}
-.line-card.is-k1 .line-robot-thumb img {
-    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.24));
-}
-.line-badge {
-    flex-shrink: 0;
-    width: 54px;
-    height: 54px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--r-md);
-    font-family: var(--font-tech);
-    font-size: 1.1rem;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    color: var(--accent-t1);
-    background: rgba(0, 240, 255, 0.09);
-    border: 1px solid var(--accent-t1-dim);
-}
-.line-card.is-k1 .line-badge {
-    color: var(--accent-k1);
-    background: rgba(251, 191, 36, 0.09);
-    border-color: var(--accent-k1-dim);
-}
-.line-name {
-    font-family: var(--font-tech);
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    letter-spacing: 0.5px;
-    margin: 0;
-}
-.line-focus {
-    font-size: 0.78rem;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--accent-t1);
-    margin: 0.15rem 0 0;
-}
-.line-card.is-k1 .line-focus { color: var(--accent-k1); }
-.line-card > p {
-    font-size: 0.98rem;
-    line-height: 1.7;
-    color: var(--text-secondary);
-    text-align: left;
-    margin: 0.9rem 0 0;
-}
+/* ---------- Robot specifications ---------- */
 .line-facts {
     list-style: none;
     padding: 0;
@@ -1451,9 +1261,6 @@ button:focus-visible,
 }
 
 @media (max-width: 575.98px) {
-    .line-card { padding: 1.35rem 1.1rem; }
-    .line-badge { width: 46px; height: 46px; font-size: 0.95rem; }
-    .line-robot-thumb { width: 58px; height: 88px; }
     .roster { padding: 1rem 1rem; }
 }
 
@@ -1477,10 +1284,6 @@ button:focus-visible,
     color: var(--accent-k1);
     box-shadow: var(--glow-amber);
 }
-
-/* Line cards used as links keep their body text colour. */
-a.line-card { color: inherit; }
-a.line-card:hover { color: inherit; }
 
 @media (max-width: 575.98px) {
     .filter-sep { display: none; }
@@ -1510,68 +1313,6 @@ a.line-card:hover { color: inherit; }
         clip-path: inset(50%);
         white-space: nowrap;
     }
-}
-
-/* ---------- Robot line-up: T1 and K1 on a shared ground line ---------- */
-.robot-duo {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 0.35rem;
-}
-.robot-item {
-    flex: 1 1 0;
-    min-width: 0;
-    margin: 0;
-    text-align: center;
-}
-/* Fixed-height stage: the renders sit on its floor, so the two robots share a
-   baseline and their relative heights read correctly. */
-.robot-stage {
-    height: 280px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-}
-.robot-stage img {
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 0 15px rgba(0, 240, 255, 0.2));
-}
-.robot-stage .robot-t1 { height: 100%; }
-.robot-stage .robot-k1 { height: 80%; filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.22)); }
-.robot-item figcaption {
-    margin-top: 0.85rem;
-    padding-top: 0.7rem;
-    border-top: 1px solid var(--hairline);
-}
-.robot-label {
-    display: block;
-    font-family: var(--font-tech);
-    font-size: 0.92rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--accent-t1);
-}
-.robot-item.is-k1 .robot-label { color: var(--accent-k1); }
-.robot-role {
-    display: block;
-    margin-top: 0.15rem;
-    font-size: 0.78rem;
-    line-height: 1.45;
-    color: var(--text-muted);
-}
-
-@media (max-width: 991.98px) {
-    .robot-stage { height: 230px; }
-}
-@media (min-width: 992px) {
-    .robot-showcase-column { padding-top: 2.25rem; }
-}
-@media (max-width: 575.98px) {
-    .robot-stage { height: 190px; }
-    .robot-role { font-size: 0.72rem; }
 }
 
 /* ---------- Feature photo: full-width, click to enlarge ---------- */

@@ -191,7 +191,7 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
-        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .mentor, .journey-item, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
+        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .programme-link, .member-card, .mentor, .journey-item, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
             if (el.tagName !== 'H1') observer.observe(el);
         });
 
@@ -203,6 +203,17 @@
     }
 
     function initPointerDepth() {
+        const wordmark = document.querySelector('.team-wordmark');
+        if (wordmark) {
+            const shine = wordmark.querySelector('.mark-glint');
+            wordmark.addEventListener('pointermove',e=>{
+                if (!motionEnabled() || e.pointerType==='touch') return;
+                const box = wordmark.getBoundingClientRect();
+                const x = (e.clientX-box.left)/box.width;
+                shine.style.transform='translateX('+(x*390+68)+'px) skewX(-25deg)';
+            });
+            wordmark.addEventListener('pointerleave',()=>shine.style.removeProperty('transform'));
+        }
         document.querySelectorAll('.robot-showcase').forEach(function (el) {
             var frame = 0;
             var point;
@@ -252,210 +263,180 @@
         });
     }
 
-    // Portraits keep fixed neighbours on two concentric paths. Depth changes
-    // their size and brightness without pushing other faces out of the way.
+    // A tilted star field around the crest. Reserve space for each portrait so
+    // that depth, drift and focus never depend on a frame-by-frame layout search.
     function initPortraits(stage) {
         if (!window.IntersectionObserver || !window.ResizeObserver) return;
-        const panel = stage.closest('.team-console');
-        const controls = panel.querySelector('.portrait-controls');
-        const badge = panel.querySelector('.portrait-focus');
-        const caption = badge.querySelector('.portrait-caption');
-        const coachRow = panel.querySelector('.team-coach-portraits');
-        const tracks = [coachRow, stage].map(row=>Array.from(row.querySelectorAll('.team-portrait')));
-        const faces = tracks.flat();
-        if (tracks.some(row=>!row.length)) return;
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const panel=stage.closest('.team-console');
+        const badge=panel.querySelector('.portrait-focus');
+        const logo=badge.querySelector('img');
+        const caption=badge.querySelector('.portrait-caption');
+        const faces=Array.from(panel.querySelectorAll('.team-portrait'));
+        // Coordinates in hundredths of the panel width, followed by depth.
+        // The three coaches lead the roster. Unmapped rosters keep the static directory.
+        const slots=[
+            [50,16,.72],[32,26,.85],[68,25,.82],
+            [17,16,.42],[35,8,.07],[65,8,.19],[83,15,.37],
+            [8,32,.22],[20,40,.9],[80,39,.92],[92,31,.18],
+            [8,52,.68],[23,56,.47],[77,55,.52],[92,50,.54],
+            [15,69,.28],[32,72,.35],[50,68,1],[67,72,.3],[85,68,.62]
+        ];
+        if (faces.length!==slots.length) return;
+        const canvas=document.createElement('canvas');
+        const ctx=canvas.getContext('2d');
         if (!ctx) return;
         canvas.setAttribute('aria-hidden','true');
-        stage.prepend(canvas,...tracks[0]);
-        stage.append(badge);
+        stage.replaceChildren(canvas,...faces,badge);
+        panel.classList.add('has-cloud');
+        stage.classList.add('portrait-cloud');
+        badge.hidden=false;
         badge.draggable=false;
-        stage.classList.add('portrait-orbit');
-        panel.classList.add('has-orbit');
-        controls.hidden = badge.hidden = false;
-        const tau = Math.PI*2;
-        const angles = [-Math.PI,.08];
-        const turns = [0,0], rates = [0,0];
-        const orb = badge.querySelector('img');
-        let active = -1, nextPreview = 0, dragging = null, moved = false;
-        let centreX = 0, centreY = 0;
-        let hovered = false, visible = false, frame = 0, last = 0, speed = 0, tilt = 0;
-        let size = 0, autoSpeed = 0, previews = 0;
-        const cloud = Array.from({length: 280},(_,i)=>{
-            const y = (2*i+1)/280-1;
-            return {y,r:Math.sqrt(1-y*y),a:2.399963*i};
+        const team=faces.map((el,i)=>{
+            el.draggable=el.querySelector('img').draggable=false;
+            const [x,y,z]=slots[i];
+            return {el,x,y,z,focus:0,px:x,py:y,phase:i*2.39996};
         });
-        function highlight(index) {
+        let active=-1, near=-1, keyboard=-1, pointer=null;
+        let visible=false, frame=0, last=0, time=0, size=0, height=0, next=0;
+        let panX=0, panY=0, starsAt=-1;
+        // Give the two dust lanes different radii and speeds. Only the depth
+        // projection changes between frames, so the stars do not flicker.
+        const dust=Array.from({length:1050},(_,i)=>{
+            const r=9+Math.sqrt(Math.random())*48;
+            const angle=r*.052+Math.random()*2.3+(i%2)*Math.PI;
+            return {r,angle,lift:(Math.random()+Math.random()-1)*10,weight:.27+Math.random()*.73};
+        });
+        const sparks=Array.from({length:18},(_,i)=>({
+            angle:i*2.39996, radius:6.6+(i%6)*.75, size:i%4===0?.48:.27
+        }));
+        function select(index) {
             if (index===active) return;
             if (active>=0) faces[active].classList.remove('is-current');
-            active = index;
-            const el = faces[index];
+            active=index;
+            const el=faces[index];
             el.classList.add('is-current');
-            badge.href = el.getAttribute('href');
-            badge.classList.toggle('is-coach',index<tracks[0].length);
+            badge.href=el.getAttribute('href');
+            badge.classList.toggle('is-coach',index<3);
             caption.replaceChildren(el.querySelector('.team-portrait__name').cloneNode(true));
-            nextPreview = performance.now()+3600;
+            next=time+4;
         }
-        function choose(index) {
-            index = (index+faces.length)%faces.length;
-            const ring = index<tracks[0].length ? 0 : 1;
-            const angle = angles[ring]+tau*tracks[ring].indexOf(faces[index])/tracks[ring].length;
-            // Always take the short arc, even when the selection wraps around.
-            turns[ring] = Math.atan2(-Math.sin(angle),Math.cos(angle));
-            speed = autoSpeed = 0;
-            highlight(index);
-            sync();
-        }
-        function paint() {
-            if (!size) return;
-            const centre = size/2;
-            const spin = angles[1], pitch = .35+tilt;
-            const cp = Math.cos(pitch), sp = Math.sin(pitch);
-            ctx.clearRect(-centre,-centre,size,size);
-            // A rotating volume of points gives the emblem depth. The portrait
-            // paths and the projected points use the same phase during a drag.
-            for (const p of cloud) {
-                const a = p.a+spin;
-                const x = p.r*Math.sin(a), z = p.r*Math.cos(a);
-                const depth = z*cp-p.y*sp;
-                const scale = size*.37/(1-depth*.24);
-                const dot = (1.15+depth*.66)*size/460;
-                ctx.globalAlpha = .37+.32*depth;
-                ctx.fillStyle = x>0 ? '#abafff' : '#68f4ff';
-                ctx.fillRect(x*scale,(p.y*cp+z*sp)*scale,dot,dot);
+        function stars() {
+            ctx.clearRect(0,0,100,height);
+            ctx.save();
+            ctx.translate(50+panX,40+panY);
+            ctx.rotate(-.24+panX*.05);
+            for (const p of dust) {
+                const a=p.angle+time*(.048+1.05/p.r);
+                const depth=Math.sin(a);
+                const scale=1+depth*.16;
+                const x=p.r*Math.cos(a)*scale, y=p.r*depth*.46+p.lift;
+                const dot=(.13+.36*p.weight)*scale;
+                ctx.fillStyle=x<0 ? (p.weight>.75?'#ffd2dc':'#ff426d') : (p.weight>.75?'#baeaff':'#529bff');
+                ctx.globalAlpha=(.65+depth*.22)*p.weight*Math.min(1,(57-p.r)/10);
+                ctx.fillRect(x,y,dot,dot);
             }
-            for (const [k,row] of tracks.entries()) {
-                const radius = size*(k ? .427 : .265);
-                const squash = .968+.021*Math.sin(tilt*3);
-                for (let i=0;i<row.length;i++) {
-                    const a = angles[k]+tau*i/row.length;
-                    const z = Math.cos(a);
-                    const x = radius*Math.sin(a), y = radius*z*squash;
-                    const scale = k ? .9+.105*z : .96+.055*z;
-                    const el = row[i];
-                    el.style.transform = 'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
-                    el.style.opacity = (k ? .86+.14*z : .96+.04*z).toFixed(3);
+            ctx.restore();
+            for (const p of team) {
+                ctx.fillStyle=p.x<50?'#ff94a7':'#80d2ff';
+                ctx.globalAlpha=.3+p.focus*.58;
+                for (const star of sparks) {
+                    const a=star.angle+p.phase+time*.24;
+                    const r=star.radius*(.88+.23*p.z+p.focus*.45);
+                    const dot=star.size*(.8+p.z*.35+p.focus*.5);
+                    ctx.beginPath();
+                    ctx.arc(p.px+r*Math.cos(a),p.py+r*Math.sin(a)*.77,dot,0,Math.PI*2);
+                    ctx.fill();
                 }
             }
-            orb.style.transform = 'perspective(500px) rotateY('+(13*Math.sin(spin))+'deg) rotateX('+(-tilt*18)+'deg)';
+            ctx.globalAlpha=1;
+            starsAt=time;
         }
-        function step(now) {
-            frame = 0;
-            const dt = last ? Math.min(.05,(now-last)/1000) : 0;
-            last = now;
-            const paused = hovered || stage.matches(':focus-within');
-            autoSpeed += ((paused ? 0 : .132)-autoSpeed)*(1-Math.exp(-dt*9));
-            speed *= Math.exp(-dt*4.4);
-            tilt *= Math.exp(-dt*4);
-            for (let k=0;k<2;k++) {
-                // A critically damped turn accelerates from rest and carries
-                // momentum through successive clicks without overshooting.
-                const omega = k ? 13 : 9;
-                const damping = Math.exp(-omega*dt);
-                const v = rates[k]+omega*turns[k];
-                const remaining = (turns[k]+v*dt)*damping;
-                const shift = turns[k]-remaining;
-                rates[k] = (rates[k]-omega*v*dt)*damping;
-                turns[k] = remaining;
-                angles[k] += shift+dt*(speed+autoSpeed*(k ? 1 : -.75));
-                if (Math.abs(turns[k])<.0002 && Math.abs(rates[k])<.002) rates[k]=turns[k]=0;
+        function paint(dt) {
+            if (!size) return;
+            const motion=motionEnabled();
+            const ease=motion ? 1-Math.exp(-dt*10) : 1;
+            panX+=((motion && pointer ? pointer.x/50-1 : 0)-panX)*ease;
+            panY+=((motion && pointer ? pointer.y/41-1 : 0)-panY)*ease;
+            let closest=-1, distance=10;
+            if (pointer) team.forEach((p,i)=>{
+                const d=Math.hypot(pointer.x-p.px,pointer.y-p.py);
+                if (d<distance) { closest=i; distance=d; }
+            });
+            const target=keyboard>=0 ? keyboard : closest;
+            if (target!==near) {
+                near=target;
+                next=time+4;
+                if (near>=0) select(near);
             }
-            if (!paused && now>=nextPreview && Math.abs(speed)<.03) {
-                // Rotate the name spotlight between the two rings.
-                const k = ++previews%5===0 ? 0 : 1;
-                const row = tracks[k];
-                const nearest = Math.round(-angles[k]*row.length/tau);
-                const i = (nearest%row.length+row.length)%row.length;
-                const index = faces.indexOf(row[i]);
-                if (index!==active) highlight(index);
-                else nextPreview=now+1000;
+            if (near<0 && !pointer && time>=next) select((active+1)%faces.length);
+            team.forEach((p,i)=>{
+                p.focus+=((i===near?1:0)-p.focus)*ease;
+                const phase=p.phase+time*.58;
+                const depth=p.z-.5;
+                p.px=p.x+Math.cos(phase)*.88+depth*panX*2.1;
+                p.py=p.y+Math.sin(phase*.84)*1.04+depth*panY*1.85;
+                const scale=.84+p.z*.17+.023*Math.cos(phase)+p.focus*.2;
+                p.el.style.transform='translate3d('+(p.px-50).toFixed(2)+'cqw,'+(p.py-height/2).toFixed(2)+'cqw,0) translate(-50%,-50%) scale('+scale.toFixed(3)+')';
+                p.el.style.opacity=(i===active?1:.7+.29*p.z-(near>=0?.13:0)).toFixed(2);
+            });
+            logo.style.transform='perspective(420px) rotateY('+(13*panX+10*Math.sin(time*.7))+'deg) rotateX('+(-panY*12+6*Math.cos(time*.7))+'deg)';
+            if (!motion || time-starsAt>=.031) stars();
+        }
+        function tick(now) {
+            // Avoid recomputing the full roster at 120 Hz on high-refresh screens.
+            if (last && now-last < (pointer || keyboard>=0 ? 15 : 31)) {
+                frame=requestAnimationFrame(tick);
+                return;
             }
-            paint();
-            if (!paused || turns.some(Boolean) || Math.abs(speed)+autoSpeed+Math.abs(tilt)>.002)
-                frame = requestAnimationFrame(step);
+            const dt=last?Math.min(.05,(now-last)/1000):0;
+            last=now;
+            time+=dt;
+            paint(dt);
+            frame=requestAnimationFrame(tick);
         }
         function sync() {
             cancelAnimationFrame(frame);
-            last = frame = 0;
-            if (!motionEnabled()) {
-                speed = autoSpeed = tilt = 0;
-                angles[0]+=turns[0]; angles[1]+=turns[1];
-                turns.fill(0); rates.fill(0);
-                paint();
-            } else if (visible && !document.hidden && !dragging) frame = requestAnimationFrame(step);
+            last=frame=0;
+            if (!visible || document.hidden) return;
+            if (motionEnabled()) frame=requestAnimationFrame(tick);
+            else paint(0);
         }
         function resize() {
-            size = stage.clientWidth;
-            const ratio = Math.min(devicePixelRatio||1,1.5);
-            canvas.width = canvas.height = Math.round(size*ratio);
-            ctx.setTransform(ratio,0,0,ratio,canvas.width/2,canvas.height/2);
-            paint();
+            size=stage.clientWidth;
+            if (!size) return;
+            height=stage.clientHeight*100/size;
+            const ratio=Math.min(1.5,devicePixelRatio||1);
+            canvas.width=Math.round(size*ratio);
+            canvas.height=Math.round(stage.clientHeight*ratio);
+            ctx.setTransform(canvas.width/100,0,0,canvas.height/height,0,0);
+            starsAt=-1;
+            paint(0);
         }
-        faces.forEach((el,i)=>{
-            el.draggable=el.querySelector('img').draggable=false;
-            el.addEventListener('pointerenter',e=>{
-                if (e.pointerType==='mouse' && !dragging && !turns.some(Boolean) && Math.abs(speed)<.05) highlight(i);
-            });
-            el.addEventListener('focus',()=>{ if (!dragging) highlight(i); });
-        });
-        controls.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
-            choose(active+Number(button.dataset.direction));
-        }));
-        panel.addEventListener('keydown',e=>{
-            if (e.ctrlKey || e.altKey || e.metaKey || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
-            e.preventDefault();
-            choose(active+(['ArrowRight','ArrowDown'].includes(e.key) ? 1 : -1));
-            if (faces.includes(e.target)) faces[active].focus({preventScroll:true});
-        });
-        stage.addEventListener('focusin',sync);
-        stage.addEventListener('focusout',sync);
-        stage.addEventListener('pointerenter',e=>{if (e.pointerType==='mouse') { hovered=true; sync(); }});
-        stage.addEventListener('pointerleave',()=>{hovered=false;sync();});
-        stage.addEventListener('pointerdown',e=>{
-            if (!e.isPrimary || e.button!==0 || !size) return;
-            const rect=stage.getBoundingClientRect();
-            centreX=rect.x+rect.width/2;
-            centreY=rect.y+rect.height/2;
-            moved=false;
-            dragging=e;
-            turns.fill(0); rates.fill(0);
-            speed=autoSpeed=0;
-            sync();
-        });
+        function refresh() { if (!motionEnabled()) paint(0); }
         stage.addEventListener('pointermove',e=>{
-            if (dragging?.pointerId!==e.pointerId) return;
-            const dx=e.clientX-dragging.clientX, dy=e.clientY-dragging.clientY;
-            if (!moved && Math.hypot(dx,dy)<6) return;
-            if (!moved) stage.setPointerCapture(e.pointerId);
-            moved=true;
-            // Follow the tangent where the user grabs the ring. Near the
-            // centre a horizontal swipe is more stable than a polar angle.
-            const x=dragging.clientX-centreX, y=dragging.clientY-centreY;
-            const radius2=x*x+y*y;
-            const delta=radius2>size*size*.04 ? Math.atan2(y*dx-x*dy,radius2+x*dx+y*dy) : (dx+dy*.45)*3/size;
-            const velocity=delta*1000/Math.max(10,e.timeStamp-dragging.timeStamp);
-            speed=.6*speed+.4*Math.max(-3,Math.min(3,velocity));
-            tilt=Math.max(-.6,Math.min(.6,tilt+dy/size*2));
-            angles[0]+=delta;
-            angles[1]+=delta;
-            dragging=e;
-            paint();
+            if (e.pointerType==='touch' || !size) return;
+            const b=stage.getBoundingClientRect();
+            pointer={x:(e.clientX-b.left)*100/b.width,y:(e.clientY-b.top)*100/b.width};
+            keyboard=-1;
+            refresh();
         });
-        function release(e) {
-            if (dragging?.pointerId!==e.pointerId) return;
-            if (e.timeStamp-dragging.timeStamp>90 || e.type==='pointercancel') speed=0;
-            dragging=null;
-            sync();
-        }
-        stage.addEventListener('pointerup',release);
-        stage.addEventListener('pointercancel',release);
-        stage.addEventListener('pointerleave',e=>{if (!moved) release(e);});
-        stage.addEventListener('lostpointercapture',release);
-        stage.addEventListener('click',e=>{if(moved && e.detail)e.preventDefault();},true);
-        highlight(0);
+        stage.addEventListener('pointerleave',()=>{pointer=null;refresh();});
+        stage.addEventListener('focusout',()=>{keyboard=-1;refresh();});
+        faces.forEach((el,i)=>el.addEventListener('focus',()=>{
+            keyboard=i;
+            select(i);
+            refresh();
+        }));
+        stage.addEventListener('keydown',e=>{
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            const offset={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+            if (!offset) return;
+            e.preventDefault();
+            faces[(active+offset+faces.length)%faces.length].focus({preventScroll:true});
+        });
+        select(0);
         new ResizeObserver(resize).observe(stage);
-        new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(stage);
+        new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; sync(); }).observe(stage);
         motionListeners.push(sync);
         resize();
     }
@@ -761,11 +742,12 @@
         var visible = false, frame = 0, last = 0, time = 0;
         var width, height, pitch, rows, scale, pointer, previousPoint, movement = false;
         var spacing, columns, shifts, speeds;
-        var spectrum = [
-            [0, '#28e4ff'], [.078, '#368aff'], [.155, '#7958ff'], [.225, '#c55bff'],
-            [.31, '#ff40ab'], [.39, '#ff4460'], [.455, '#ff8b45'], [.54, '#ffe578'],
-            [.61, '#b7ff57'], [.69, '#38e990'], [.76, '#13e7c2'], [.85, '#3ffff3'],
-            [.89, '#c3fffc'], [.94, '#52faff']
+        const palette = getComputedStyle(document.documentElement);
+        const inkColour = name=>palette.getPropertyValue('--hrg-'+name).trim();
+        const red=inkColour('red'), blue=inkColour('blue');
+        const spectrum = [
+            [0,red], [.16,inkColour('rose')], [.32,red], [.46,blue],
+            [.63,inkColour('ice')], [.82,blue]
         ];
         function resize() {
             if (!visible || document.hidden) return;
