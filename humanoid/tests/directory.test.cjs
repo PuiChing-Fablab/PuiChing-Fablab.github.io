@@ -65,3 +65,22 @@ test('honours open with RoboCup and link each competition to its activity', () =
     assert.equal(groups.length, 9);
     assert.equal(honours.match(/class="honour-rank"/g).length, 13);
 });
+
+test('the site entry points and each page identify the same website and offer both icon formats', () => {
+    const files = ['../index.html', ...readdirSync(pages).filter(file => file.endsWith('.html'))];
+    for (const file of files) {
+        const page = read(file);
+        assert.match(page, /<title[^>]*>[^<]+ — PCMS-HRG-Website<\/title>/, file);
+        const icons = Array.from(page.matchAll(/<link rel="icon" [^>]*href="([^"]+)"/g), m => m[1]);
+        const prefix = file === '../index.html' ? '' : '../';
+        assert.deepEqual(icons.sort(), ['ico', 'svg'].map(ext => prefix + 'assets/img/brand/favicon.' + ext), file);
+        for (const icon of icons) assert.ok(readFileSync(join(pages, prefix ? '' : '..', icon)).length);
+    }
+});
+
+test('each competition has a distinct short label for the photo selector', () => {
+    const honours = read('achievements.html');
+    const labels = Array.from(honours.matchAll(/<span class="honour-short"[^>]*>([^<]+)<\/span>/g), m => m[1].trim());
+    assert.equal(new Set(labels).size, (honours.match(/class="honour-group"/g) || []).length);
+    assert.ok(labels.every(Boolean));
+});

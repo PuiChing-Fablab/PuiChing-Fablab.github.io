@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>PCMS-HRG</title>
+  <!-- Optical-size crest. Keep the gear and circuit legible at 16 px. -->
+  <rect width="32" height="32" rx="7" fill="#f9fcff"/>
+  <g fill="none" stroke-width="2.25" stroke-linejoin="round">
+    <path stroke="#e60013" d="m5 12 1.7-2.5L4 7l4-3 2.3 2.4Q12 5.5 14 5V2.5h4V5q2 .5 3.7 1.4L24 4l4 3-2.7 2.5L27 12"/>
+    <path stroke="#1e2188" d="M5 22v2l11 5.5L27 24v-2"/>
+  </g>
+  <g fill="#1e2188"><circle cx="5" cy="22" r="1.9"/><circle cx="27" cy="22" r="1.9"/></g>
+  <path fill="#121550" fill-rule="evenodd" d="M5 12h2.4v2.8h2.5V12h2.4v7.5H9.9v-2.8H7.4v2.8H5zM14 12h5.6l1.2 1.2v2.5l-1.2 1.2 1.5 2.6h-2.6L17 17h-.7v2.5H14zm2.3 1.9v1.4h2.1v-1.4zM23.3 12H28v2h-3.7v3.5h1.8v-1h-1v-1.6H28v4.6h-4.7L22 18.2v-5z"/>
+</svg>

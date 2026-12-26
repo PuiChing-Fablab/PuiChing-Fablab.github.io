@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title data-i18n="2777b35a">Achievements — PCMS-HRG</title>
+        <title data-i18n="2d05b02d">Achievements — PCMS-HRG-Website</title>
         <meta name="description" content="PCMS-HRG’s 2026 results include joint fifth at RoboCup and first and second at AIE Macau." data-i18n-content="4f565168">
         <meta name="author" content="PCMS-HRG — Pui Ching Middle School (Macau) Humanoid Robot Group">
         <meta name="theme-color" content="#0a0e17">
@@ -11,7 +11,7 @@
 
         <!-- Open Graph / social -->
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="PCMS-HRG">
+        <meta property="og:site_name" content="PCMS-HRG-Website">
         <meta property="og:title" content="Achievements — PCMS-HRG" data-i18n-content="2777b35a">
         <meta property="og:description" content="PCMS-HRG’s 2026 results include joint fifth at RoboCup and first and second at AIE Macau." data-i18n-content="4f565168">
         <meta property="og:url" content="https://puiching-fablab.github.io/humanoid/pages/achievements.html">
@@ -21,7 +21,8 @@
         <meta name="twitter:description" content="PCMS-HRG’s 2026 results include joint fifth at RoboCup and first and second at AIE Macau.">
         <meta name="twitter:image" content="https://puiching-fablab.github.io/humanoid/assets/img/brand/banners/01-team.webp">
 
-        <link rel="icon" href="../assets/img/brand/PCMS-HRG_Logo.svg" type="image/svg+xml">
+        <link rel="icon" sizes="16x16 32x32 48x48" href="../assets/img/brand/favicon.ico">
+        <link rel="icon" sizes="any" type="image/svg+xml" href="../assets/img/brand/favicon.svg">
         <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/brand/apple-touch-icon.png">
 
         <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -112,30 +113,26 @@
 
                 <!-- ============ HONOURS ============ -->
                 <section class="section" id="honours">
-                    <span class="section-eyebrow" data-i18n="31d6f632">2026 season</span>
-                    <h2 class="section-title" data-i18n="1e406a52">Honours</h2>
-                    <div class="honour-stage">
-                        <div class="honour-display" hidden>
-                            <div class="honour-model" role="group" tabindex="0" aria-label="Drag or use the arrow keys to change competitions." data-i18n-aria-label="63aa9d12">
-                                <canvas aria-hidden="true"></canvas>
-                            </div>
-                            <div class="honour-controls">
-                                <button type="button" aria-label="Previous competition" data-step="-1" data-i18n-aria-label="7558246b"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
-                                <span class="honour-count" data-i18n-skip></span>
-                                <span data-i18n="1bfe69fa">Drag to rotate</span>
-                                <button type="button" aria-label="Next competition" data-step="1" data-i18n-aria-label="99162107"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-                            </div>
-                        </div>
-                        <div class="honour-picker" hidden>
-                            <nav class="honour-strip" aria-label="Choose a competition" data-i18n-aria-label="976d0cb1"></nav>
+                    <div class="honour-heading-bar">
+                        <h2 class="section-title" data-i18n="1e406a52">Honours</h2>
+                        <div class="honour-controls" hidden>
                             <button type="button" class="honour-mode" aria-expanded="false" aria-controls="honour-records">
                                 <i class="bi bi-list-ul" aria-hidden="true"></i>
                                 <span data-i18n="96f34700">All results</span>
-                                <span hidden data-i18n="a6a68b45">3D view</span>
+                                <span hidden data-i18n="9c30a348">Gallery</span>
                             </button>
+                            <div class="honour-arrows">
+                                <button type="button" aria-label="Previous competition" data-step="-1" data-i18n-aria-label="7558246b"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+                                <span class="honour-count" data-i18n-skip></span>
+                                <button type="button" aria-label="Next competition" data-step="1" data-i18n-aria-label="99162107"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                            </div>
                         </div>
+                    </div>
+                    <div class="honour-stage">
+                        <nav class="honour-strip" aria-label="Choose a competition" hidden data-i18n-aria-label="976d0cb1"></nav>
                         <div class="honour-records" id="honour-records" aria-live="polite">
                             <article class="honour-group" id="honour-robocup">
+                                <span class="honour-short" hidden data-i18n="529410bb">RoboCup</span>
                                 <header class="honour-heading">
                                     <span class="pill" data-i18n="6a65bfc2">T1 Line</span>
                                     <h3 class="honour-event" data-i18n="f18a4b0f">RoboCup 2026 — Humanoid Soccer League</h3>
@@ -157,10 +154,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/brand/banners/06-robocup.webp" alt="PCMS-HRG at RoboCup 2026" width="1600" height="899" data-i18n-alt="a3cce325">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/brand/banners/06-robocup.webp" alt="PCMS-HRG at RoboCup 2026" width="1600" height="899" data-i18n-alt="a3cce325"></div>
                             </article>
 
                             <article class="honour-group" id="honour-aie">
+                                <span class="honour-short" hidden>AIE</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="64e3abe0">AIE Macau 2026 — 3v3 Humanoid Soccer Invitational</h3>
@@ -187,10 +185,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-12-aie/thumb/teams.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-12-aie/thumb/teams.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-rcap-moi">
+                                <span class="honour-short" hidden>RCAP-MOI</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="e57ee071">RCAP-MOI 2026</h3>
@@ -230,10 +229,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-11-rcap-moi/thumb/team.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-11-rcap-moi/thumb/team.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-rcap">
+                                <span class="honour-short" hidden>RCAP</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="9cdcb39e">RCAP Asia-Pacific Robot World Cup — Beijing Masters</h3>
@@ -255,10 +255,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-08-rcap/thumb/202608_RCAP北京大師賽_賽後合照.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-08-rcap/thumb/202608_RCAP北京大師賽_賽後合照.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-gdte">
+                                <span class="honour-short" hidden>GDTE</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="00586870">GDTE 2026 — Humanoid Robot Soccer 3v3</h3>
@@ -285,10 +286,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-09-gdte/thumb/gdte2026_1.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-09-gdte/thumb/gdte2026_1.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-whrg">
+                                <span class="honour-short" hidden>WHRG</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="ca19e51a">2nd World Humanoid Robot Games</h3>
@@ -310,10 +312,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-08-whrg/thumb/202608_世界人形機器人運動會_PCMS-HRG賽後合照.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-08-whrg/thumb/202608_世界人形機器人運動會_PCMS-HRG賽後合照.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-booster-champion">
+                                <span class="honour-short" hidden data-i18n="8e4caec0">Booster</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="00bdd308">Booster Champion Night, Season 1</h3>
@@ -334,10 +337,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-07-booster-champion/thumb/202607_Booster冠軍之夜_證書.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-07-booster-champion/thumb/202607_Booster冠軍之夜_證書.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-marathon">
+                                <span class="honour-short" hidden data-i18n="3aa2cd1f">21 km</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="7a58daa3">Beijing Yizhuang Humanoid Robot Half Marathon</h3>
@@ -358,10 +362,11 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-04-marathon-race/thumb/202604_人形機器人馬拉松_葡澳聯隊.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-04-marathon-race/thumb/202604_人形機器人馬拉松_葡澳聯隊.webp" alt="" loading="lazy"></div>
                             </article>
 
                             <article class="honour-group" id="honour-beijing-soccer">
+                                <span class="honour-short" hidden data-i18n="7141d151">Beijing</span>
                                 <header class="honour-heading">
                                     <span class="pill pill-gold" data-i18n="ab8a20dd">K1 Line</span>
                                     <h3 class="honour-event" data-i18n="aca40fd3">1st Beijing Middle School Humanoid Robot Soccer League</h3>
@@ -382,7 +387,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <img class="honour-photo" src="../assets/img/events/2026-04-beijing-soccer/thumb/202604_中學生足球賽_隊伍與機器人.webp" alt="" loading="lazy">
+                                <div class="honour-scene"><img class="honour-photo" src="../assets/img/events/2026-04-beijing-soccer/thumb/202604_中學生足球賽_隊伍與機器人.webp" alt="" loading="lazy"></div>
                             </article>
                         </div>
                     </div>

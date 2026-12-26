@@ -591,25 +591,10 @@
         });
     }
 
-    /* ---------------------------------------------------------------------
-       Coach addresses copy to the clipboard when clicked. The chip answers
-       with a tick rather than a word, so the feedback needs no translation.
-       --------------------------------------------------------------------- */
+    // Keep mailto intact and add a separate, keyboard-accessible copy action.
     function initCopyEmail() {
-        var links = document.querySelectorAll('.coach-email');
+        var links = document.querySelectorAll('.mail-line a[href^="mailto:"]');
         if (!links.length) return;
-
-        function flash(link) {
-            var icon = link.querySelector('.bi');
-            var was = icon ? icon.className : null;
-            link.classList.add('is-copied');
-            if (icon) icon.className = was.replace('bi-envelope-fill', 'bi-check-lg');
-            window.setTimeout(function () {
-                link.classList.remove('is-copied');
-                if (icon) icon.className = was;
-            }, 1600);
-        }
-
         // The async clipboard is unavailable on file:// and plain http, where
         // the site is often opened straight from disk — hence the fallback.
         function copy(text) {
@@ -633,19 +618,35 @@
         }
 
         links.forEach(function (link) {
-            link.addEventListener('click', function (e) {
-                var href = link.getAttribute('href') || '';
-                var address = href.replace(/^mailto:/, '');
-                if (!address) return;
-                e.preventDefault();
-                copy(address).then(function () {
-                    flash(link);
-                }, function () {
-                    // Nothing was copied — hand the click back to the mail
-                    // client the href already points at.
-                    window.location.href = href;
-                });
+            var address = link.getAttribute('href').slice(7);
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'copy-mail';
+            button.innerHTML = '<i class="bi bi-copy" aria-hidden="true"></i>';
+            var feedback = document.createElement('span');
+            feedback.setAttribute('role','status');
+            feedback.className = 'mail-response';
+            link.after(button,feedback);
+            var timer;
+            function label() {
+                var caption = text('Copy email address');
+                button.title = caption;
+                button.setAttribute('aria-label',caption+' · '+address);
+            }
+            function notify(ok) {
+                clearTimeout(timer);
+                button.firstChild.className = ok ? 'bi bi-check2' : 'bi bi-exclamation-circle';
+                feedback.textContent = text(ok ? 'Copied' : 'Select the address to copy it.');
+                timer = setTimeout(function () {
+                    feedback.textContent = '';
+                    button.firstChild.className = 'bi bi-copy';
+                },ok ? 1600 : 3200);
+            }
+            button.addEventListener('click', function () {
+                copy(address).then(function () { notify(true); }, function () { notify(false); });
             });
+            label();
+            document.addEventListener('i18n:applied',label);
         });
     }
 

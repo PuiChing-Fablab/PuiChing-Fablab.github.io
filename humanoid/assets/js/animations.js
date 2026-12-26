@@ -187,20 +187,7 @@
                     { opacity: 1, transform: 'translateY(0)' }
                 ], { duration: 420, delay: (index % 4) * 38, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
                 if (el.matches('.team-console')) {
-                    var scan = document.createElement('span');
-                    scan.className = 'team-scan';
-                    scan.setAttribute('aria-hidden', 'true');
-                    var beam = document.createElement('span');
-                    beam.className = 'team-scan__beam';
-                    scan.appendChild(beam);
-                    el.appendChild(scan);
-                    play(beam, [
-                        { transform: 'translateY(-64px)', opacity: 0 },
-                        { opacity: 1, offset: 0.12 },
-                        { opacity: 1, offset: 0.85 },
-                        { transform: 'translateY(' + el.clientHeight + 'px)', opacity: 0 }
-                    ], { duration: 2000, delay: 180, easing: 'linear' });
-                    el.querySelectorAll('.team-portrait').forEach(function (portrait, i) {
+                    el.querySelectorAll('.team-portrait img').forEach(function (portrait, i) {
                         play(portrait, [
                             { opacity: 0.9, transform: 'translateY(7px) scale(.96)' },
                             { opacity: 1, transform: 'translateY(0) scale(1)' }
@@ -210,7 +197,7 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
-        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .mentor, .journey-item, .connect-card, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
+        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .line-card, .tech-card, .member-card, .mentor, .journey-item, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
             if (el.tagName !== 'H1') observer.observe(el);
         });
 
@@ -222,7 +209,7 @@
     }
 
     function initPointerDepth() {
-        document.querySelectorAll('.team-console, .robot-showcase').forEach(function (el) {
+        document.querySelectorAll('.robot-showcase').forEach(function (el) {
             var frame = 0;
             var point;
             function reset() {
@@ -259,6 +246,217 @@
         });
     }
 
+    function emphasiseSurname(label, name, chinese) {
+        const family = document.createElement('b');
+        const split = chinese ? 1 : name.indexOf(' ');
+        family.textContent = split > 0 ? name.slice(0,split) : name;
+        label.replaceChildren(family, split > 0 ? name.slice(split) : '');
+    }
+    function formatNames() {
+        document.querySelectorAll('.team-portrait__name [lang], .member-name, .mentor-name, #members .member-cn, #coaches .member-cn').forEach(label=>{
+            emphasiseSurname(label,label.textContent,label.lang==='zh-Hant' || label.classList.contains('member-cn'));
+        });
+    }
+
+    // The static links double as the accessible controls on a rotating double helix.
+    function initPortraits() {
+        const track = document.querySelector('.team-portraits');
+        if (!track || !window.IntersectionObserver || !window.ResizeObserver || !CSS.supports('width','1cqw')) return;
+        const people = Array.from(track.querySelectorAll('.team-portrait'));
+        if (!people.length) return;
+        const controls = document.querySelector('.portrait-controls');
+        const position = controls.querySelector('.portrait-position');
+        const focus = document.querySelector('.portrait-focus');
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        canvas.setAttribute('aria-hidden','true');
+        track.prepend(canvas);
+        // Coordinates are percentages of the track width. A half turn advances
+        // one member. Recycle links only when they have faded out at the ends.
+        const count = people.length, slots = Math.min(count,17);
+        const stride = 90 / slots, pitch = Math.PI / (4*stride), radius = 17.6;
+        let angle = 0, target = 0, selected = -1, frame = 0, last = 0, hold = 0, resume = 0;
+        let drag, hover = -1, visible = false, moved = false, reading = false;
+        const wrap = i => (i % count + count) % count;
+        const height = (x,phase) => radius * Math.sin(phase) - .115*x;
+
+        function drawHelix() {
+            const spin = angle * Math.PI;
+            ctx.clearRect(-50,-28,100,56);
+            ctx.lineCap='round';
+            // Cross-links join opposite points. Depth controls stroke and light.
+            ctx.lineWidth=.19;
+            for (let x=-49; x<=49; x+=2) {
+                const phase = pitch*x+spin;
+                const y = height(x,phase), opposite = height(x,phase+Math.PI);
+                ctx.strokeStyle='rgba(126,192,255,'+(.1+.24*Math.abs(Math.sin(phase)))+')';
+                ctx.beginPath();
+                ctx.moveTo(x,y);
+                ctx.lineTo(x,opposite);
+                ctx.stroke();
+            }
+            const colours = ['102,243,252','187,153,255'];
+            for (const front of [false,true]) {
+                for (let side=0; side<2; side++) {
+                    const colour = colours[side];
+                    const phase = spin + side*Math.PI;
+                    ctx.beginPath();
+                    let pen=false;
+                    for (let x=-50; x<=50; x+=.5) {
+                        const t=pitch*x+phase;
+                        if ((Math.cos(t)>=0)!==front) {pen=false;continue;}
+                        if (pen) ctx.lineTo(x,height(x,t));
+                        else ctx.moveTo(x,height(x,t));
+                        pen=true;
+                    }
+                    ctx.lineWidth=front ? 1.8 : .88;
+                    ctx.strokeStyle='rgba('+colour+','+(front ? .14 : .075)+')';
+                    ctx.stroke();
+                    ctx.lineWidth=front ? .48 : .27;
+                    ctx.strokeStyle='rgba('+colour+','+(front ? 1 : .53)+')';
+                    ctx.stroke();
+                }
+            }
+        }
+        function resize() {
+            const width = Math.round(track.clientWidth * Math.min(2,devicePixelRatio));
+            if (!width) return;
+            canvas.width=width;
+            canvas.height=Math.round(width*.55);
+            ctx.setTransform(width/100,0,0,width/100,width/2,canvas.height/2);
+            drawHelix();
+        }
+        function paint() {
+            const highlighted = hover < 0 ? wrap(Math.round(angle)) : hover;
+            if (highlighted !== selected) {
+                selected = highlighted;
+                const link = people[highlighted];
+                focus.href = link.getAttribute('href');
+                focus.querySelector('.portrait-caption').replaceChildren(link.querySelector('.team-portrait__name').cloneNode(true));
+                position.textContent = String(selected+1).padStart(2,'0')+' / '+count;
+                people.forEach((node,i)=>node.classList.toggle('is-current',i===highlighted));
+            }
+            drawHelix();
+            people.forEach((node,i)=>{
+                const offset = wrap(i-angle+count/2)-count/2;
+                // Stagger neighbours along the curve so the faces separate at crossings.
+                const phase = offset*(pitch*stride-Math.PI);
+                const shift = 2.7*Math.sin(4*phase);
+                const x = stride*offset+shift;
+                const t = phase+pitch*shift;
+                const depth = Math.cos(t);
+                const fade = Math.max(0,Math.min(1,(slots/2-Math.abs(offset))*2));
+                const size = (.84+.17*depth+(i===highlighted ? .11 : 0))*fade;
+                node.style.transform = 'translate(-50%,-50%) translate('+x.toFixed(2)+'cqw,'+height(x,t).toFixed(2)+'cqw) scale('+size.toFixed(3)+')';
+                node.style.opacity = fade*(i===highlighted ? 1 : .86+.14*depth);
+                node.style.zIndex = i===highlighted ? 10 : Math.round(4+depth*3);
+            });
+        }
+        function tick(now) {
+            frame = 0;
+            const elapsed = last ? Math.min(75,now-last) : 40;
+            if (elapsed >= (Math.abs(target-angle)>.003 ? 15 : 40)) {
+                last = now;
+                if (Math.abs(target-angle)>.002) {
+                    angle += (target-angle)*(1-Math.exp(-elapsed/115));
+                } else if (hover>=0 || reading || panel.querySelector(':focus-visible') || now<hold) {
+                    angle = target;
+                    paint();
+                    if (now<hold) resume=setTimeout(sync,hold-now);
+                    return;
+                } else angle = target = angle + elapsed/4600;
+                paint();
+            }
+            frame = requestAnimationFrame(tick);
+        }
+        function sync() {
+            cancelAnimationFrame(frame);
+            clearTimeout(resume);
+            frame=last=0;
+            if (!visible || document.hidden || drag) return;
+            if (!motionEnabled()) angle=target;
+            else frame=requestAnimationFrame(tick);
+            paint();
+        }
+        function choose(i) {
+            hover = -1;
+            target = i;
+            hold = performance.now()+3500;
+            sync();
+        }
+        people.forEach((node,i)=>{
+            node.querySelector('img').draggable = node.draggable = false;
+            node.addEventListener('pointerenter',e=>{
+                if (drag || e.pointerType==='touch') return;
+                hover=i;
+                paint();
+            });
+            node.addEventListener('pointerleave',e=>{
+                if (e.pointerType==='touch' || drag || hover!==i) return;
+                hover=-1;
+                sync();
+            });
+            node.addEventListener('focus',()=>{
+                if (drag) return;
+                choose(i+count*Math.round((angle-i)/count));
+            });
+        });
+        controls.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+            choose(Math.round(target)+Number(button.dataset.direction));
+        }));
+        const panel=track.closest('.team-console');
+        focus.addEventListener('pointerenter',()=>{reading=true;});
+        focus.addEventListener('pointerleave',()=>{reading=false;sync();});
+        focus.addEventListener('dragstart',e=>e.preventDefault());
+        panel.addEventListener('keydown',e=>{
+            if (!e.target.closest('.team-portraits,.portrait-controls,.portrait-focus') ||
+                !['ArrowRight','ArrowLeft'].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
+            e.preventDefault();
+            choose(Math.round(target)+(e.key==='ArrowLeft'?-1:1));
+            if (e.target.closest('.team-portraits .team-portrait')) people[wrap(target)].focus({preventScroll:true});
+        });
+        panel.addEventListener('focusout',sync);
+        track.addEventListener('pointerdown',e=>{
+            if (!e.isPrimary || e.button!==0) return;
+            moved=false;
+            drag={id:e.pointerId,x:e.clientX,start:angle,unit:track.clientWidth/6,velocity:0,time:e.timeStamp};
+            hover=-1;
+            sync();
+        });
+        track.addEventListener('pointermove',e=>{
+            if (!drag || drag.id!==e.pointerId) return;
+            const delta=e.clientX-drag.x;
+            if (!moved && Math.abs(delta)<6) return;
+            if (!moved) track.setPointerCapture(e.pointerId);
+            moved=true;
+            const next = drag.start-delta/drag.unit;
+            drag.velocity=(next-angle)/Math.max(12,e.timeStamp-drag.time);
+            drag.time=e.timeStamp;
+            angle=target=next;
+            paint();
+        });
+        function release(e) {
+            if (!drag || drag.id!==e.pointerId) return;
+            const extra = moved && motionEnabled() && e.type==='pointerup' && e.timeStamp-drag.time<85
+                ? Math.max(-1,Math.min(1,drag.velocity*65)) : 0;
+            drag=null;
+            choose(Math.round(angle+extra));
+        }
+        track.addEventListener('pointerup',release);
+        track.addEventListener('pointercancel',release);
+        track.addEventListener('lostpointercapture',release);
+        track.addEventListener('pointerleave',e=>{if(!moved)release(e);});
+        track.addEventListener('click',e=>{if(moved && e.detail) e.preventDefault();},true);
+        track.classList.add('is-helix');
+        new ResizeObserver(resize).observe(track);
+        resize();
+        controls.hidden=focus.hidden=false;
+        paint();
+        new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(track);
+        motionListeners.push(sync);
+    }
+
     // A Fibonacci sphere distributes names evenly for any roster size. The same
     // projection drives the latitude lines, so dragging never detaches the labels.
     function initOrbit() {
@@ -279,11 +477,7 @@
             ['en','zh-Hant'].forEach(function (lang,index) {
                 var label = document.createElement('span');
                 label.lang = lang;
-                var family = document.createElement('b');
-                var name = pair[index];
-                var split = lang === 'en' ? name.indexOf(' ') : 1;
-                family.textContent = split > 0 ? name.slice(0,split) : name;
-                label.append(family, split > 0 ? name.slice(split) : '');
+                emphasiseSurname(label,pair[index],lang==='zh-Hant');
                 el.appendChild(label);
             });
             names.appendChild(el);
@@ -554,10 +748,10 @@
         var width, height, pitch, rows, scale, pointer, previousPoint, movement = false;
         var spacing, columns, shifts, speeds;
         var spectrum = [
-            [0, '#ff2243'], [.095, '#ff0736'], [.16, '#ff5d77'], [.194, '#ffc2bc'],
-            [.22, '#ff4753'], [.32, '#fa1540'], [.44, '#ab3eaf'], [.51, '#433fff'],
-            [.65, '#006fff'], [.725, '#49c6ff'], [.75, '#aff4ff'], [.79, '#2b9aff'],
-            [.88, '#2854ff'], [.95, '#8938ca']
+            [0, '#28e4ff'], [.078, '#368aff'], [.155, '#7958ff'], [.225, '#c55bff'],
+            [.31, '#ff40ab'], [.39, '#ff4460'], [.455, '#ff8b45'], [.54, '#ffe578'],
+            [.61, '#b7ff57'], [.69, '#38e990'], [.76, '#13e7c2'], [.85, '#3ffff3'],
+            [.89, '#c3fffc'], [.94, '#52faff']
         ];
         function resize() {
             if (!visible || document.hidden) return;
@@ -641,10 +835,10 @@
         function draw() {
             if (!rows) return;
             ctx.clearRect(0,0,width,height);
-            var tilt = .48 + .25*Math.sin(time*.88);
+            var tilt = .46 + .36*Math.sin(time*.66);
             var length = (width+height*tilt)/(1+tilt*tilt);
-            var phase = (time/11+.023*Math.sin(time*1.31))%1;
-            var start = (phase-1)*length;
+            var phase = (time/13+.017*Math.sin(time*1.31))%1;
+            var start = (phase-1)*(width+height*tilt);
             var ink = ctx.createLinearGradient(start,0,start+2*length,2*length*tilt);
             spectrum.forEach(function (stop) {
                 ink.addColorStop(stop[0]/2,stop[1]);
@@ -937,11 +1131,11 @@
             gradient.addColorStop(1, branch ? 'rgba(151,190,255,0)' : '#8bfff1');
             ctx.beginPath(); points.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
             ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-            ctx.strokeStyle = gradient; ctx.shadowColor = '#4e6bff'; ctx.shadowBlur = branch ? 5 : 17;
-            ctx.globalAlpha = strength * .49; ctx.lineWidth = branch ? 2.8 : 7; ctx.stroke();
-            ctx.shadowBlur = 0; ctx.globalAlpha = strength; ctx.lineWidth = branch ? 1.15 : 2.4; ctx.stroke();
-            ctx.strokeStyle = '#f0feff'; ctx.globalAlpha = strength * (branch ? .46 : .9);
-            ctx.lineWidth = branch ? .45 : 1.05; ctx.stroke();
+            ctx.strokeStyle = gradient; ctx.shadowColor = '#4e6bff'; ctx.shadowBlur = branch ? 0 : 18;
+            ctx.globalAlpha = strength * .42; ctx.lineWidth = branch ? 4 : 10; ctx.stroke();
+            ctx.shadowBlur = 0; ctx.globalAlpha = strength; ctx.lineWidth = branch ? 1.6 : 3.4; ctx.stroke();
+            ctx.strokeStyle = '#f0feff'; ctx.globalAlpha = strength * (branch ? .65 : .97);
+            ctx.lineWidth = branch ? .65 : 1.45; ctx.stroke();
         }
         function discharge(a, b, seed, time, strength, split) {
             var points = [a];
@@ -1023,18 +1217,40 @@
             if (!burst || !burst.started) return;
             ctx.globalCompositeOperation = 'lighter';
             var progress = Math.max(0, Math.min(1, (now - burst.started) / burst.duration));
-            var strength = Math.min(1, progress / .08, (1 - progress) / .2);
-            var path = circuits[burst.route], tail = Math.min(610, width * .68);
+            var strength = Math.min(1, progress / .08, (1 - progress) / .21);
+            var path = circuits[burst.route], tail = Math.min(680, width * .72);
             var head = progress * (path.length + tail), time = now / 1000;
-            filament(path, head, tail, burst.seed, time, strength, false);
+            // A thin leader reaches each junction just before the main stroke.
+            var lead = Math.min(145, width*.18);
+            filament(path,head+lead,lead*1.3,burst.seed+17,time,strength*.75,true);
+            filament(path,head,tail,burst.seed,time,strength,false);
             path.branches.forEach(function (spur, branchIndex) {
                 var travel = head - spur.junction;
-                filament(spur, travel, tail*.44, burst.seed + branchIndex*31, time, strength*.9, true);
-                // On arrival the secondary circuit sends a shorter return stroke.
-                var echo = travel - spur.length;
-                if (echo>0 && echo<tail*.64) {
-                    filament(path, spur.junction-echo+tail*.19, tail*.19, burst.seed+7, time,
-                        strength*.8*Math.sin(Math.PI*echo/(tail*.64)), true);
+                var key = burst.seed + branchIndex*31;
+                filament(spur, travel, tail*.44, key, time, strength*.9, true);
+                // Discharge into the junction, then send a fan of forks back along the circuit.
+                var echo = (travel-spur.length)/(tail*.8);
+                if (echo>0 && echo<1) {
+                    var power = strength * Math.min(1,echo*6) * (1-echo*echo);
+                    var length = tail*.36;
+                    filament(path,spur.junction-echo*tail*.77+length,length,key+7,time,power,true);
+                    var joint = position(path,spur.junction);
+                    var reach = Math.min(238,width*.34) * (1-Math.pow(1-echo,6));
+                    for (var ray=0;ray<5;ray++) {
+                        var angle = ray*1.257 + hash(key+ray)*.46;
+                        var r = reach*(.78+.22*hash(key+ray+12));
+                        discharge(joint,{x:joint.x+Math.cos(angle)*r,y:joint.y+Math.sin(angle)*r},
+                            key+41*ray,time,power,true);
+                    }
+                    var radius = reach*.52 + 7;
+                    var flash = ctx.createRadialGradient(joint.x,joint.y,0,joint.x,joint.y,radius);
+                    flash.addColorStop(0,'#ecffff');
+                    flash.addColorStop(.12,'#80faffac');
+                    flash.addColorStop(.48,'#763cff62');
+                    flash.addColorStop(1,'#540aff00');
+                    ctx.globalAlpha = power;
+                    ctx.fillStyle = flash;
+                    ctx.fillRect(joint.x-radius,joint.y-radius,radius*2,radius*2);
                 }
             });
             ctx.globalAlpha = 1; ctx.shadowBlur = 0;
@@ -1141,6 +1357,9 @@
         initTitleTyping();
         initMotion();
         initPointerDepth();
+        formatNames();
+        document.addEventListener('i18n:applied',formatNames);
+        initPortraits();
         initOrbit();
         initSignature();
         initHeroCarousel();
