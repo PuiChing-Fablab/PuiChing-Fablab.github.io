@@ -272,7 +272,7 @@
         var width, height, radius, frame = 0, last = 0, visible = false;
         var crest = {x:0, cy:0, weight:0};
         var yaw = .45, pitch = -.18, vx = 0, vy = 0, drag = null, hover = false;
-        var coaches = [], people = [];
+        var coaches = [], people = [], coachAngle = 0;
         roster.forEach(function (pair) {
             var el = document.createElement('span');
             el.className = 'orbit-name';
@@ -293,10 +293,7 @@
             person.a = i*2.399963;
             person.r = Math.sqrt(1-person.y*person.y);
         });
-        function draw() {
-            if (!width || !height) return;
-            var cs = Math.cos(pitch), sn = Math.sin(pitch);
-            var cx = width/2, cy = height/2;
+        function drawGlobe(cs, sn, cx, cy) {
             ctx.clearRect(0,0,width,height);
             ctx.save();
             ctx.translate(cx,cy);
@@ -345,7 +342,23 @@
                 ctx.fill();
             }
             ctx.restore();
+        }
+        function draw(labelsOnly) {
+            if (!width || !height) return;
+            var cs = Math.cos(pitch), sn = Math.sin(pitch);
+            var cx = width/2, cy = height/2;
+            if (!labelsOnly) drawGlobe(cs, sn, cx, cy);
 
+            // Round the corners of the inner orbit while keeping each two-line
+            // name outside the crest. Students avoid these moving bounds.
+            coaches.forEach(function (coach, i) {
+                var angle = coachAngle - Math.PI/2 - i*2*Math.PI/coaches.length;
+                var dx = Math.cos(angle), dy = Math.sin(angle);
+                var span = 1.1 / Math.pow(dx ** 8 + dy ** 8, 1/8);
+                coach.x = dx * (crest.hw + coach.hw) * span;
+                coach.cy = dy * (crest.hh + coach.hh) * span;
+                coach.el.style.transform = 'translate3d('+coach.x.toFixed(2)+'px,'+coach.cy.toFixed(2)+'px,0) translate(-50%,-50%)';
+            });
             // Project each label to its surface point, then relax intersecting
             // bounds. Near-side names move less and the emblem stays fixed.
             var labels = [crest].concat(coaches);
@@ -424,23 +437,26 @@
         }
         function tick(now) {
             frame=0;
-            if (!visible || document.hidden || !motionEnabled() || drag) return;
+            if (!visible || document.hidden || !motionEnabled()) return;
             if (last && now-last<31) { frame=requestAnimationFrame(tick); return; }
             var dt = last ? Math.min(.05,(now-last)/1000) : 0;
             last = now;
-            var decay = Math.exp(-dt*3.4);
-            vx *= decay;
-            vy *= decay;
-            yaw += (vx+(hover ? 0 : .18))*dt;
-            pitch = Math.max(-1.5,Math.min(1.5,pitch+vy*dt));
-            draw();
-            if (hover && Math.abs(vx)+Math.abs(vy)<.02) { last=0; return; }
+            coachAngle = (coachAngle + dt * Math.PI/13) % (2*Math.PI);
+            var held = drag || (hover && Math.abs(vx)+Math.abs(vy)<.02);
+            if (!held) {
+                var decay = Math.exp(-dt*3.4);
+                vx *= decay;
+                vy *= decay;
+                yaw += (vx+(hover ? 0 : .18))*dt;
+                pitch = Math.max(-1.5,Math.min(1.5,pitch+vy*dt));
+            }
+            draw(held);
             frame=requestAnimationFrame(tick);
         }
         function sync() {
             cancelAnimationFrame(frame);
             last=frame=0;
-            if (visible && !document.hidden && !drag && motionEnabled()) frame=requestAnimationFrame(tick);
+            if (visible && !document.hidden && motionEnabled()) frame=requestAnimationFrame(tick);
             else vx=vy=0;
         }
         function resize() {
@@ -451,12 +467,9 @@
             ctx.setTransform(dpr,0,0,dpr,0,0);
             // Keep the coaches next to the crest even when the sphere is dragged.
             crest.hw = crest.hh = badge.offsetWidth/2 + 5;
-            coaches.forEach(function (coach,i) {
+            coaches.forEach(function (coach) {
                 coach.hw = coach.el.offsetWidth/2 + 5;
                 coach.hh = coach.el.offsetHeight/2 + 4;
-                coach.x = i===0 ? 0 : (i===1 ? -1 : 1)*width*.136;
-                coach.cy = (i===0 ? -1 : 1)*(crest.hh + coach.hh);
-                coach.el.style.transform = 'translate(-50%,-50%) translate('+coach.x+'px,'+coach.cy+'px)';
             });
             people.forEach(function (person) {
                 person.x=undefined;
@@ -522,6 +535,13 @@
 
         var visible = false, frame = 0, last = 0, time = 0;
         var width, height, pitch, rows, scale, pointer, x, y, spread = 0, velocity = 0;
+        // Matching endpoints make the red and blue highlights wrap seamlessly.
+        var spectrum = [
+            [0, '#ff2449'], [.10, '#ff4561'], [.16, '#ffb6bf'], [.19, '#ff6677'],
+            [.30, '#ff153f'], [.40, '#f11c53'], [.49, '#8142ee'], [.55, '#315fff'],
+            [.66, '#188aff'], [.73, '#9bdfff'], [.76, '#47baff'], [.86, '#345dff'],
+            [.94, '#903bde']
+        ];
         function resize() {
             if (!visible || document.hidden) return;
             var sameSize = width === canvas.clientWidth && height === canvas.clientHeight;
@@ -565,12 +585,16 @@
         function draw() {
             if (!rows) return;
             ctx.clearRect(0,0,width,height);
-            var ink = ctx.createLinearGradient(0,0,width,height*.42);
-            for (var i=0; i<=12; i++) {
-                var hue = 179 + time*32 + i*24 + 25*Math.sin(i*.69+time*1.35);
-                var light = 67 + 7*Math.sin(time*1.9-i*.97);
-                ink.addColorStop(i/12,'hsl('+hue+' 96% '+light+'%)');
-            }
+            var tilt = .26 + .12*Math.sin(time*.87);
+            var length = (width+height*tilt)/(1+tilt*tilt);
+            var phase = (time/10 + .025*Math.sin(time*1.35)) % 1;
+            var start = (phase-1)*length;
+            var ink = ctx.createLinearGradient(start,0,start+2*length,2*length*tilt);
+            spectrum.forEach(function (stop) {
+                ink.addColorStop(stop[0]/2,stop[1]);
+                ink.addColorStop(.5+stop[0]/2,stop[1]);
+            });
+            ink.addColorStop(1,spectrum[0][1]);
             var reach = Math.min(width*.185,185);
             var radius = Math.min(height*.32,96);
             function offset(px) {

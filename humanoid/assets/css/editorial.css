@@ -2192,8 +2192,16 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 .orbit-name span[lang="zh-Hant"] { margin-top: .1em; color: #79efff; letter-spacing: .1em; }
 .orbit-name:nth-child(3n+2) span[lang="zh-Hant"] { color: #cab2ff; }
 .orbit-name:nth-child(3n+3) span[lang="zh-Hant"] { color: #8fc4ff; }
-.orbit-name.orbit-coach { color: #fff; font-weight: 750; font-size: clamp(13.5px,3.65cqw,19px); line-height: 1.15; }
-.orbit-name.orbit-coach span[lang="zh-Hant"] { color: #ffe1a2; }
+.orbit-name.orbit-coach {
+    font: 700 clamp(13.5px,3.85cqw,20px)/1.12 var(--font-display);
+    letter-spacing: -.025em; color: #fff;
+    text-shadow: 0 1px 3px #050e21, 0 0 9px #3f91ff75;
+}
+.orbit-name.orbit-coach span[lang="zh-Hant"] {
+    font: 740 .96em/1.2 var(--font-reading);
+    letter-spacing: .14em; padding-left: .14em; color: #ffe0a0;
+    text-shadow: 0 1px 3px #040b19, 0 0 8px #ff6c4659;
+}
 @container (max-width: 355px) {
     .orbit-name { font-size: clamp(10.75px,3.45cqw,12px); line-height: 1.15; }
     .orbit-name.orbit-coach { font-size: 3.93cqw; }
