@@ -1051,7 +1051,18 @@
         var current = 0, timer = 0, visible = true, suspended = false;
         var caption = media.querySelector('.hero-caption');
         function describe() {
-            caption.textContent = slides[current].querySelector('img').alt;
+            // Keep the photo alt intact. Only group terms in the visible caption.
+            const alt = slides[current].querySelector('img').alt;
+            const terms = alt.split(/(PCMS-HRG|人形機器人|機器人|學生|開箱|隊伍合照)/);
+            const line = document.createElement('span');
+            line.append(...terms.map(function (term, index) {
+                if (index % 2 === 0) return term;
+                const span = document.createElement('span');
+                span.className = 'keep-phrase';
+                span.textContent = term;
+                return span;
+            }));
+            caption.replaceChildren(line);
         }
         document.addEventListener('i18n:applied', describe);
         describe();
