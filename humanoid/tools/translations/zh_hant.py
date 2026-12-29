@@ -1158,7 +1158,8 @@ T.update({
 })
 
 T.update({
-    "Our students take humanoid robots from the school lab in Macau to competitions around the world.": "從澳門的校園實驗室出發，我們帶着人形機器人走上世界各地的賽場。",
+    "<span>Our students</span> take <span>humanoid robots</span> <span>from the school lab in Macau</span> <span>to competitions around the world.</span>":
+        "<span>從澳門的校園實驗室出發，</span>我們<span>帶着</span><span>人形機器人</span><span>走上世界各地的賽場。</span>",
     "We write code together, test it on real robots and compare notes after each run.": "我們一起寫程式，在實機上測試，再交流每次測試的發現。",
     "Our 17 students and three coaches train on two robot platforms, the Booster T1 and K1.": "17 位學生和 3 位教練使用 Booster T1 和 K1 兩款人形機器人進行訓練。",
     "Follow the team through training camps, school performances and match days.": "從集訓、校園表演到比賽日，看看我們近期的活動。",

@@ -1159,7 +1159,8 @@ T.update({
 })
 
 T.update({
-    "Our students take humanoid robots from the school lab in Macau to competitions around the world.": "Dal laboratorio della scuola a Macao, i nostri studenti portano i robot umanoidi alle gare di tutto il mondo.",
+    "<span>Our students</span> take <span>humanoid robots</span> <span>from the school lab in Macau</span> <span>to competitions around the world.</span>":
+        "<span>Dal laboratorio della scuola a Macao,</span> <span>i nostri studenti</span> portano <span>i robot umanoidi</span> <span>alle gare di tutto il mondo.</span>",
     "We write code together, test it on real robots and compare notes after each run.": "Scriviamo il codice insieme, lo proviamo sui robot e confrontiamo le nostre osservazioni dopo ogni prova.",
     "Our 17 students and three coaches train on two robot platforms, the Booster T1 and K1.": "I nostri 17 studenti e tre allenatori si esercitano con due modelli di robot umanoidi, il Booster T1 e il K1.",
     "Follow the team through training camps, school performances and match days.": "Segui la squadra nei ritiri di allenamento, negli spettacoli a scuola e nelle giornate di gara.",

@@ -10,6 +10,35 @@
     motion.addEventListener('change', function () { reduceMotion = motion.matches; });
     var text = window.PCMSI18n.text;
 
+    // Browsers limit line balancing to short paragraphs. Bind only a short
+    // ending in longer prose, preserving emphasis even across an inline tag.
+    function keepEndTogether(element) {
+        const copy = element.textContent;
+        if (copy.length < 45 || element.querySelector('.keep-phrase')) return;
+        const match = copy.match(/(?:\p{Script=Han}{4,5}[。！？：…」）]*|\s[\p{Script=Latin}\d]{1,10} [\p{Script=Latin}\d]{1,3}[.!?)]*)\s*$/u);
+        if (!match) return;
+        let offset = copy.length - match[0].trimStart().length;
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (offset < node.length) {
+                const end = document.createRange();
+                end.selectNodeContents(element);
+                end.setStart(node, offset);
+                const phrase = document.createElement('span');
+                phrase.className = 'keep-phrase';
+                phrase.append(end.extractContents());
+                element.append(phrase);
+                break;
+            }
+            offset -= node.length;
+        }
+    }
+
+    function formatCopy() {
+        document.querySelectorAll('#page-main p[data-i18n], .about-list li').forEach(keepEndTogether);
+    }
+
     // Use only published gallery previews, avoid repeating the previous page's
     // photo, and do not redraw on language changes or while the reader scrolls.
     function initHeaderPhoto() {
@@ -661,6 +690,8 @@
         initToTop();
         initHashOffset();
         initCopyEmail();
+        formatCopy();
+        document.addEventListener('i18n:applied', formatCopy);
     }
 
     if (document.readyState === 'loading') {

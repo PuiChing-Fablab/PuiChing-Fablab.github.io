@@ -45,7 +45,8 @@
     padding: clamp(.9rem,1.6vw,1.42rem); min-width: 0;
 }
 .match-panel { display: flex; flex-direction: column; }
-.code-panel { border-inline-start: 1px solid #2d4866; align-self: stretch; }
+.code-panel { border-inline-start: 1px solid #2d4866; align-self: stretch; container-type: inline-size; }
+#objective, #feedback, #tip, .command-help div, .kick-notes li div { text-wrap: balance; }
 @media (min-width: 992px) and (min-height: 810px) {
     .match-panel { position: sticky; top: var(--anchor-top); }
 }
@@ -105,6 +106,7 @@
 .pitch-readout { flex-wrap: wrap; font: 600 .94rem var(--font-display); font-variant-numeric: tabular-nums; color: #b8f4ff; margin-top: .85rem; }
 .pitch-readout span:nth-child(2) { color: #bacbe3; }
 .pitch-readout span:last-child { color: #ffdf93; }
+.program-bar { flex-wrap: wrap; }
 .program-bar h2 { display: flex; align-items: center; gap: .65rem; }
 .program-bar i, .command-pad i { color: #87f3ff; }
 .program-bar button, .code-tab button { border: 0; padding: .4rem; background: transparent; font-size: .9rem; color: #cce0f8; }
@@ -208,9 +210,16 @@
     .command-help code { font-size: .78rem; }
     .match-title { align-items: baseline; }
     .kick-levels small { font-size: .68rem; }
-    .command-pad:lang(de), .command-pad:lang(it) { grid-template-columns: repeat(3,minmax(0,1fr)); }
     .execution button { font-size: .91rem; padding-inline: .45rem; }
     .program-bar button { font-size: .85rem; }
+}
+/* The editor can be narrower in a two-column layout than on a phone. */
+@container (max-width: 26rem) {
+    .command-pad:lang(de), .command-pad:lang(it) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container (max-width: 19rem) {
+    .command-pad { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .command-pad:lang(de), .command-pad:lang(it) { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
     .arena *, .goal-flare::before { animation: none !important; transition: none !important; }
