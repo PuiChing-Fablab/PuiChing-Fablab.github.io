@@ -26,10 +26,11 @@
                 return probe.textContent.replace(/\s+/g, ' ').trim();
             }
 
-            // The place name rides with the school name, so the break goes
-            // after the bracket rather than before it. German and Italian
-            // close on the bracket — those stay one run and wrap on their own.
+            // Keep the school and place on one line, including translations
+            // where the group comes first.
             function split(text) {
+                var school = text.indexOf('Pui Ching Middle School');
+                if (school > 0) return [text.slice(0, school).trim(), text.slice(school)];
                 var cut = text.indexOf(')');
                 if (cut > 0 && cut < text.length - 1) {
                     return [text.slice(0, cut + 1), text.slice(cut + 1).trim()];
