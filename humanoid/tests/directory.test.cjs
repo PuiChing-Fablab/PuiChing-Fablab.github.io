@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 
@@ -139,15 +140,32 @@ test('standings keep the same columns and plain placement labels in every langua
     }
 });
 
-test('the site entry points and each page identify the same website and offer both icon formats', () => {
+test('all entry points serve the current crest for browser tabs and home screens', () => {
+    const brand = join(pages, '../assets/img/brand');
+    const favicon = readFileSync(join(brand, 'favicon.svg'), 'utf8');
+    assert.equal(favicon, readFileSync(join(brand, 'PCMS-HRG_Logo_White.svg'), 'utf8')
+        .replace('width="1600" height="1600"', 'width="32" height="32"'));
+    const ico = readFileSync(join(brand, 'favicon.ico'));
+    assert.equal(ico.readUInt16LE(2), 1);
+    const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => {
+        const offset = 6 + 16*i;
+        assert.equal(ico[offset], ico[offset+1]);
+        return ico[offset];
+    });
+    assert.deepEqual(sizes.sort(), [16,32,48]);
+    const touch = readFileSync(join(brand, 'apple-touch-icon.png'));
+    assert.deepEqual([touch.readUInt32BE(16), touch.readUInt32BE(20)], [180,180]);
     const files = ['../index.html', ...readdirSync(pages).filter(file => file.endsWith('.html'))];
     for (const file of files) {
         const page = read(file);
         assert.match(page, /<title[^>]*>[^<]+ — PCMS-HRG-Website<\/title>/, file);
-        const icons = Array.from(page.matchAll(/<link rel="icon" [^>]*href="([^"]+)"/g), m => m[1]);
+        const icons = Array.from(page.matchAll(/<link rel="(icon|apple-touch-icon)" [^>]*href="([^"]+)"/g), m => [m[1],m[2]]);
         const prefix = file === '../index.html' ? '' : '../';
-        assert.deepEqual(icons.sort(), ['ico', 'svg'].map(ext => prefix + 'assets/img/brand/favicon.' + ext), file);
-        for (const icon of icons) assert.ok(readFileSync(join(pages, prefix ? '' : '..', icon)).length);
+        const expected = ['favicon.ico','favicon.svg','apple-touch-icon.png'].map(name => {
+            const version = createHash('sha256').update(readFileSync(join(brand, name))).digest('hex').slice(0,10);
+            return [name.endsWith('.png') ? 'apple-touch-icon' : 'icon', prefix + 'assets/img/brand/' + name + '?v=' + version];
+        });
+        assert.deepEqual(icons, expected, file);
     }
 });
 

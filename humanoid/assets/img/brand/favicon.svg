@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <title>PCMS-HRG</title>
-  <!-- Optical-size crest. Keep the gear and circuit legible at 16 px. -->
-  <rect width="32" height="32" rx="7" fill="#f9fcff"/>
-  <g fill="none" stroke-width="2.25" stroke-linejoin="round">
-    <path stroke="#e60013" d="m5 12 1.7-2.5L4 7l4-3 2.3 2.4Q12 5.5 14 5V2.5h4V5q2 .5 3.7 1.4L24 4l4 3-2.7 2.5L27 12"/>
-    <path stroke="#1e2188" d="M5 22v2l11 5.5L27 24v-2"/>
-  </g>
-  <g fill="#1e2188"><circle cx="5" cy="22" r="1.9"/><circle cx="27" cy="22" r="1.9"/></g>
-  <path fill="#121550" fill-rule="evenodd" d="M5 12h2.4v2.8h2.5V12h2.4v7.5H9.9v-2.8H7.4v2.8H5zM14 12h5.6l1.2 1.2v2.5l-1.2 1.2 1.5 2.6h-2.6L17 17h-.7v2.5H14zm2.3 1.9v1.4h2.1v-1.4zM23.3 12H28v2h-3.7v3.5h1.8v-1h-1v-1.6H28v4.6h-4.7L22 18.2v-5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 1600 1600" role="img" aria-label="PCMS-HRG">
+<title>PCMS-HRG</title>
+<circle id="background" cx="800" cy="800" r="800" fill="#FFFFFF"/>
+<g transform="translate(48 48) scale(0.94)">
+<path id="gear" d="M235.51236749 557.14510743L317.66784452 447.11791416L182.50883392 325.50891108L383.92226148 163.36357363L497.87985866 287.86802917Q585.33568905 247.33169481 680.74204947 235.74988499V76.5H919.2579505300354V235.7498849907139Q1014.66431095 247.33169481 1102.12014134 287.86802917L1218.72791519 163.36357363L1422.79151943 325.50891108L1287.63250883 447.11791416L1369.78798587 557.14510743" stroke="#E60013" fill="none" stroke-linejoin="bevel" stroke-width="53"/>
+<g id="circuit" stroke="#1E2188" fill="none">
+<path d="M235.5123674911661 1150V1220L800 1526.6650569859814L1369.7879858657245 1220V1150" stroke-linejoin="bevel" stroke-width="53"/>
+<circle cx="235.5123674911661" cy="1100" r="53" stroke-width="40"/>
+<circle cx="1369.7879858657245" cy="1100" r="53" stroke-width="40"/>
+</g>
+<g id="wordmark" transform="translate(50 673) scale(2.65017667844523 2.6458333333333335) translate(-17 -252)"><g fill-rule="evenodd"><path fill="#121550" transform="translate(17 252)" d="M0 96V0H53L65 12V49L53 61H20V96Z M20 18V43H42L45 40V21L42 18Z"/><path fill="#121550" transform="translate(92 252)" d="M13 0H49L62 13V32H42V21L39 18H23L20 21V75L23 78H39L42 75V64H62V83L49 96H13L0 83V13Z"/><path fill="#121550" transform="translate(164 252)" d="M0 96V0H21L43 46L65 0H86V96H66V43L49 78H37L20 43V96Z"/><path fill="#121550" transform="translate(260 252)" d="M13 0H49L62 13V29H42V20L39 17H23L20 20V36L23 39H49L62 52V83L49 96H13L0 83V67H20V76L23 79H39L42 76V60L39 57H13L0 44V13Z"/><path fill="#121550" transform="translate(332 252)" d="M0 39H29V57H0Z"/><path fill="#121550" transform="translate(371 252)" d="M0 0H20V38H43V0H63V96H43V57H20V96H0Z"/><path fill="#121550" transform="translate(444 252)" d="M0 96V0H52L64 12V47L52 59H49L66 96H44L29 60H20V96Z M20 18V42H41L44 39V21L41 18Z"/><path fill="#121550" transform="translate(520 252)" d="M13 0H50L63 13V30H43V21L40 18H23L20 21V75L23 78H40L43 75V57H29V40H63V83L50 96H13L0 83V13Z"/></g></g>
+</g>
 </svg>
