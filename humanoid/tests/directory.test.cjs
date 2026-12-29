@@ -48,7 +48,9 @@ test('only the header carries site navigation and the footer keeps the crest, so
         const current = doc.match(/<a href="([^"]+)" class="tab-btn active" aria-current="page"/)[1];
         assert.equal(current, page);
         const bar = doc.match(/<footer\b[\s\S]*?<\/footer>/)[0];
-        assert.match(bar, /<a class="footer-identity" href="home.html" aria-label="PCMS-HRG home"[^>]*>\s*<img [^>]*class="footer-logo">\s*<\/a>/, page);
+        const identity = bar.match(/<a class="footer-identity" href="home.html" aria-label="PCMS-HRG home"[^>]*>([\s\S]*?)<\/a>/);
+        assert.ok(identity, page);
+        assert.match(identity[1], /class="footer-logo">\s*<img src="\.\.\/assets\/img\/brand\/PCMS-HRG_Wordmark\.svg" [^>]*class="footer-wordmark">/, page);
         assert.equal((bar.match(/class="footer-logo"/g) || []).length, 1, page);
         assert.doesNotMatch(bar, /<nav\b|footer-nav|footer-links/, page);
         const social = bar.match(/<div class="footer-social">([\s\S]*?)<\/div>/)[1];
@@ -149,11 +151,13 @@ test('the site entry points and each page identify the same website and offer bo
     }
 });
 
-test('the footer strands follow all eight faces of the home wordmark', () => {
+test('the footer wordmark and strands follow all eight faces of the home wordmark', () => {
     const face = read('home.html').match(/<clipPath id="mark-face">([\s\S]*?)<\/clipPath>/)[1];
     const outlines = Array.from(face.matchAll(/ d="([^"]+)"/g), match => match[1]);
     const paths = read('../assets/js/animations.js').match(/const wordmark = new Path2D\(\[([\s\S]*?)\]\.join/)[1];
     assert.equal(outlines.length, 8);
+    const mark = read('../assets/img/brand/PCMS-HRG_Wordmark.svg');
+    assert.deepEqual(Array.from(mark.matchAll(/<path d="([^"]+)"/g), m => m[1]), outlines);
     assert.deepEqual(Array.from(paths.matchAll(/'([^']+)'/g), match => match[1]), outlines);
 });
 

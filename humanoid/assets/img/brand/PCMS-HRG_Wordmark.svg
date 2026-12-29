@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="48" viewBox="0 0 390 48">
+  <title>PCMS-HRG</title>
+  <defs>
+    <g id="letters" fill-rule="evenodd">
+      <path d="M1 2H36L45 11V23L36 32H12V42H1Z M12 11V23H31L34 20V14L31 11Z"/>
+      <path d="M60 2H95V11H65L62 14V30L65 33H95V42H60L51 33V11Z"/>
+      <path d="M102 42V2H114L129 21L144 2H156V42H145V18L129 37L113 18V42Z"/>
+      <path d="M172 2H207V11H176L174 13V16L176 18H199L208 26V34L200 42H163V33H195L197 31V28L195 26H172L163 18V10Z"/>
+      <path d="M215 18H235V26H215Z"/>
+      <path d="M242 2H253V17H275V2H286V42H275V26H253V42H242Z"/>
+      <path d="M294 2H329L338 11V21L330 29L340 42H326L316 29H305V42H294Z M305 11V20H324L327 17V14L324 11Z"/>
+      <path d="M354 2H389V11H359L356 14V30L359 33H378V26H365V18H389V42H354L345 33V11Z"/>
+    </g>
+    <linearGradient id="mark-colour" gradientUnits="userSpaceOnUse" x1="0" x2="390" spreadMethod="repeat">
+        <stop stop-color="#ff203c"/>
+        <stop offset=".18" stop-color="#ff4256"/>
+        <stop offset=".46" stop-color="#f5315a"/>
+        <stop offset=".62" stop-color="#3254ff"/>
+        <stop offset=".84" stop-color="#409aff"/>
+        <stop offset="1" stop-color="#2a6bff"/>
+    </linearGradient>
+    <linearGradient id="mark-metal" x2="0" y2="1">
+        <stop stop-color="#fff" stop-opacity=".26"/>
+        <stop offset=".52" stop-color="#fff" stop-opacity=".03"/>
+        <stop offset=".55" stop-color="#001243" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <use href="#letters" fill="#274e86" transform="translate(0 3)"/>
+  <use href="#letters" fill="url(#mark-colour)"/>
+  <use href="#letters" fill="url(#mark-metal)"/>
+</svg>

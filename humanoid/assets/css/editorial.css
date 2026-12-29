@@ -2176,12 +2176,16 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
     gap: clamp(1rem,1.6vw,1.6rem);
 }
 .footer-identity {
-    display: block; justify-self: start;
+    display: inline-flex; align-items: center; justify-self: start;
+    max-width: 100%; min-width: 0; gap: clamp(.7rem,1.1vw,1rem);
     --crest-size: clamp(76px,6.7vw,96px);
+}
+.footer-logo { flex: none; }
+.footer-wordmark {
+    display: block; width: clamp(152px,14vw,210px); height: auto; min-width: 0;
 }
 .site-footer a { text-decoration: none; }
 .site-footer a:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 4px; border-radius: 3px; }
-.site-footer .footer-identity:focus-visible { border-radius: 50%; }
 .footer-social {
     display: flex; align-items: center; justify-content: center;
     gap: clamp(.55rem,1.3vw,1.1rem);
