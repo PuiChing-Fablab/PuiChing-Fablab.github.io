@@ -736,12 +736,6 @@ h1.section-title::before { width: min(100%, 8rem); }
     filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
     text-decoration: none;
 }
-.footer-copy {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.6;
-    text-align: right;
-}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 767.98px) {

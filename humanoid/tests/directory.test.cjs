@@ -47,7 +47,13 @@ test('the footer marks the same current destination as the header wherever liste
         assert.match(doc, /href="contact.html" class="tab-btn[^"]*"[^>]*><i [^>]+><\/i>Contact<\/a>/);
         const current = doc.match(/<a href="([^"]+)" class="tab-btn active" aria-current="page"/)[1];
         assert.equal(current, page);
-        assert.match(doc, /<a class="footer-identity" href="home.html"[^>]*>\s*<img [^>]*class="footer-logo">\s*<span>PCMS-HRG<\/span>\s*<\/a>/);
+        const brand = doc.match(/<a href="home.html" class="brand-link"[^>]*>[\s\S]*?<\/a>/)[0];
+        const identity = doc.match(/<a href="home.html" class="brand-link footer-identity"[^>]*>[\s\S]*?<\/a>/)[0];
+        assert.equal(identity.replace(' footer-identity', '').replace(' footer-logo', '').replace(/\s+/g, ' '),
+            brand.replace(/\s+/g, ' '), page);
+        const bar = doc.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+        assert.equal((bar.match(/class="brand-name"/g) || []).length, 1, page);
+        assert.doesNotMatch(bar, /&copy;|©|footer-copy|footer-year/, page);
         const footer = doc.match(/<ul class="footer-nav">([\s\S]+?)<\/ul>/)[1];
         for (const [, href, attrs] of footer.matchAll(/<a href="([^"]+)"([^>]*)>/g)) {
             assert.equal(attrs.includes('aria-current="page"'), href === current, page + ' ' + href);
@@ -137,6 +143,14 @@ test('the site entry points and each page identify the same website and offer bo
         assert.deepEqual(icons.sort(), ['ico', 'svg'].map(ext => prefix + 'assets/img/brand/favicon.' + ext), file);
         for (const icon of icons) assert.ok(readFileSync(join(pages, prefix ? '' : '..', icon)).length);
     }
+});
+
+test('the footer strands follow all eight faces of the home wordmark', () => {
+    const face = read('home.html').match(/<clipPath id="mark-face">([\s\S]*?)<\/clipPath>/)[1];
+    const outlines = Array.from(face.matchAll(/ d="([^"]+)"/g), match => match[1]);
+    const paths = read('../assets/js/animations.js').match(/const wordmark = new Path2D\(\[([\s\S]*?)\]\.join/)[1];
+    assert.equal(outlines.length, 8);
+    assert.deepEqual(Array.from(paths.matchAll(/'([^']+)'/g), match => match[1]), outlines);
 });
 
 test('each competition has a distinct short label for the photo selector', () => {

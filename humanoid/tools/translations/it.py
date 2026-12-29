@@ -23,8 +23,6 @@ T = {
     "Back to top": "Torna su",
     "YouTube Channel": "Canale YouTube",
     "Learning Notes": "Appunti di studio",
-    "&copy; 2026 Pui Ching Middle School (Macau)<br>Humanoid Robot Group":
-        "&copy; 2026 Pui Ching Middle School (Macao)<br>Humanoid Robot Group",
 
     # ---------- page titles & meta ----------
     "PCMS-HRG — Pui Ching Middle School (Macau) Humanoid Robot Group":

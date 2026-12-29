@@ -41,6 +41,21 @@
             function render() {
                 var text = intended();
                 el.textContent = '';
+                // The location sits outside the width shared by School and Group.
+                const english = text.match(/^(Pui Ching Middle School) (\(Macau\)) (Humanoid Robot Group)$/);
+                if (english) {
+                    const school = document.createElement('span');
+                    const place = document.createElement('span');
+                    const group = document.createElement('span');
+                    school.className = 'brand-line';
+                    place.className = 'brand-place';
+                    group.className = 'brand-line brand-group';
+                    school.textContent = english[1];
+                    place.textContent = english[2];
+                    group.textContent = english[3];
+                    el.append(school, ' ', place, ' ', group);
+                    return;
+                }
                 split(text).forEach(function (text, index) {
                     if (index) el.appendChild(document.createTextNode(' '));
                     var line = document.createElement('span');
@@ -837,18 +852,28 @@
             ctx.lineJoin = 'round';
             draw();
         }
+        // The same eight faces as the home SVG, including the counters in P and R.
+        // Keep the outlines local so other pages can render without loading home.html.
+        const wordmark = new Path2D([
+            'M1 2H36L45 11V23L36 32H12V42H1Z M12 11V23H31L34 20V14L31 11Z',
+            'M60 2H95V11H65L62 14V30L65 33H95V42H60L51 33V11Z',
+            'M102 42V2H114L129 21L144 2H156V42H145V18L129 37L113 18V42Z',
+            'M172 2H207V11H176L174 13V16L176 18H199L208 26V34L200 42H163V33H195L197 31V28L195 26H172L163 18V10Z',
+            'M215 18H235V26H215Z',
+            'M242 2H253V17H275V2H286V42H275V26H253V42H242Z',
+            'M294 2H329L338 11V21L330 29L340 42H326L316 29H305V42H294Z M305 11V20H324L327 17V14L324 11Z',
+            'M354 2H389V11H359L356 14V30L359 33H378V26H365V18H389V42H354L345 33V11Z'
+        ].join(' '));
         // Keep only short numeric ranges when the canvas is released off screen.
         function sample(w, h, ratio) {
             scale = ratio;
-            var name = 'PCMS-HRG';
-            ctx.font = '700 100px "Space Grotesk", sans-serif';
-            var size = Math.min(h * .77, 100 * w * .855 / ctx.measureText(name).width);
-            ctx.font = '700 ' + size + 'px "Space Grotesk", sans-serif';
-            ctx.textAlign = 'center';
-            var metrics = ctx.measureText(name);
-            ctx.fillText(name, w/2, (h + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent)/2);
+            const unit = Math.min(w * .865 / 388, h * .62 / 40);
+            ctx.save();
+            ctx.setTransform(unit, 0, 0, unit, w/2 - 195*unit, h/2 - 22*unit);
+            ctx.fill(wordmark, 'evenodd');
+            ctx.restore();
             var pixels = ctx.getImageData(0,0,w,h).data;
-            var step = Math.max(2, Math.round(Math.max(2.35,width/269) * ratio));
+            var step = Math.max(2, Math.round(40 * unit / 31));
             pitch = step / ratio;
             rows = [];
             for (var py = Math.floor(step/2); py < h; py += step) {
@@ -858,7 +883,7 @@
                     if (bright && start < 0) start = px;
                     if (!bright && start >= 0) { ranges.push(start/ratio, px/ratio); start = -1; }
                 }
-                rows.push({y:py/ratio, ranges:ranges});
+                rows.push({y:(py+.5)/ratio, ranges:ranges});
             }
             // Neighbouring points share tension; glyph and field sample the same string.
             columns = Math.min(184, Math.ceil(width/6)) + 1;
@@ -994,12 +1019,11 @@
         new ResizeObserver(function () {
             if (width!==canvas.clientWidth || height!==canvas.clientHeight) resize();
         }).observe(canvas);
-        new IntersectionObserver(function (entries) {visible=entries[0].isIntersecting;sync();}).observe(canvas);
-        document.fonts.ready.then(function () {
-            if (!rows) return;
-            rows = null;
-            resize();
-        });
+        new IntersectionObserver(function (entries) {
+            // A resize can queue an exit and a re-entry in the same update.
+            visible=entries[entries.length-1].isIntersecting;
+            sync();
+        }).observe(canvas);
         motionListeners.push(sync);
     }
 

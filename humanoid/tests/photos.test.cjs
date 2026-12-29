@@ -16,7 +16,7 @@ test('page headers, footers, team displays and metadata use the white crest', ()
         const page = read('pages/' + file);
         if (!page.includes('class="brand-link"')) continue;
         for (const role of ['brand-logo', 'footer-logo']) {
-            const image = page.match(new RegExp('<img [^>]*class="' + role + '"[^>]*>'));
+            const image = page.match(new RegExp('<img [^>]*class="[^"]*\\b' + role + '\\b[^"]*"[^>]*>'));
             assert.ok(image?.[0].includes('src="../' + crest + '"'), file + ' ' + role);
         }
         assert.doesNotMatch(page, /PCMS-HRG_Logo\.svg/, file);
