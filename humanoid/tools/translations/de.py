@@ -9,7 +9,7 @@ TEMPLATES = {
 
 T = {
     "Footer": "Fußzeile",
-    "Team email": "Team-E-Mail",
+    "Pui Ching Middle School (Macau)": "Pui Ching Middle School (Macau)",
     "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG-Teamkugel. Durch Ziehen oder mit den Pfeiltasten drehen.",
     # ---------- navigation & chrome ----------
     "Home": "Startseite",

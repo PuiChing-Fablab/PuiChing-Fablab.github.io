@@ -9,7 +9,7 @@ TEMPLATES = {
 
 T = {
     "Footer": "頁尾導覽",
-    "Team email": "隊伍電郵",
+    "Pui Ching Middle School (Macau)": "澳門培正中學",
     "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG 成員姓名球。拖曳或使用方向鍵旋轉。",
     # ---------- navigation & chrome ----------
     "Home": "首頁",

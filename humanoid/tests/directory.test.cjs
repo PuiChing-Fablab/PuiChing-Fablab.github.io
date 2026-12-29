@@ -48,9 +48,10 @@ test('the footer marks the same current destination as the header wherever liste
         const current = doc.match(/<a href="([^"]+)" class="tab-btn active" aria-current="page"/)[1];
         assert.equal(current, page);
         const bar = doc.match(/<footer\b[\s\S]*?<\/footer>/)[0];
-        assert.match(bar, /class="footer-identity" href="home.html" aria-label="PCMS-HRG home"/, page);
+        assert.match(bar, /<a class="footer-identity" href="home.html" aria-label="PCMS-HRG home"[^>]*>\s*<img [^>]*class="footer-logo">\s*<\/a>/, page);
         assert.equal((bar.match(/class="footer-logo"/g) || []).length, 1, page);
         assert.match(bar, /<nav class="footer-links"[^>]*>[\s\S]*?class="footer-nav"[\s\S]*?class="footer-social"[\s\S]*?<\/nav>/, page);
+        assert.match(bar, /class="footer-contact">\s*<strong[^>]*>Pui Ching Middle School \(Macau\)<\/strong>\s*<span[^>]*>Humanoid Robot Group<\/span>\s*<a href="mailto:/, page);
         assert.match(bar, /href="mailto:contact@pcms-hrg\.com"[^>]*>contact@pcms-hrg\.com</, page);
         assert.doesNotMatch(bar, /&copy;|©|footer-copy|footer-year/, page);
         const footer = doc.match(/<ul class="footer-nav">([\s\S]+?)<\/ul>/)[1];
