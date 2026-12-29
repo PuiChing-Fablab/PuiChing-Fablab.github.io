@@ -2224,7 +2224,10 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
     .footer-bar { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 1rem; }
     .footer-identity, .footer-contact { justify-self: center; }
     .footer-social { width: 100%; }
-    .footer-contact { font-size: clamp(.88rem,3.9vw,1rem); }
+    .footer-contact {
+        justify-items: center; text-align: center;
+        font-size: clamp(.88rem,3.9vw,1rem);
+    }
 }
 @media screen and (forced-colors: none) {
     @supports (background-clip: text) or (-webkit-background-clip: text) {
