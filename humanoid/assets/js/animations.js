@@ -84,7 +84,9 @@
                 } else {
                     cursor.classList.remove('is-cursor');
                     cursor = null;
-                    timer = setTimeout(start, 7200);
+                    timer = 0;
+                    // Leave the complete heading in place while the visitor reads.
+                    title.classList.remove('is-title-running');
                 }
             }
 
@@ -99,7 +101,7 @@
 
             function sync() {
                 if (visible && motionEnabled() && !document.hidden) {
-                    if (!timer) start();
+                    if (!timer && !position) start();
                 } else {
                     stop();
                 }
@@ -107,6 +109,7 @@
 
             function render() {
                 stop();
+                position = 0;
                 characters = [];
                 var visual = document.createElement('span');
                 visual.className = 'title-type__visual';
@@ -192,6 +195,10 @@
                 observer.unobserve(el);
                 if (revealed.has(el) || !motionEnabled()) return;
                 revealed.add(el);
+                if (el.matches('.section-divider')) {
+                    el.classList.add('is-plotted');
+                    return;
+                }
                 if (el.matches('.journey-item')) el.classList.add('in-view');
                 play(el, [
                     { opacity: 0.85, transform: 'translateY(12px)' },
@@ -200,7 +207,7 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
-        document.querySelectorAll('.page-heading__image, .section-title, .home-intro-title, .team-console, .programme-link, .member-card, .mentor, .journey-item, .gallery-item, .video-card, .callout, .game-screen').forEach(function (el) {
+        document.querySelectorAll('.section-divider, .team-console, .programme-link, .member-card, .mentor, .journey-item, .gallery-item, .video-card, .callout').forEach(function (el) {
             if (el.tagName !== 'H1') observer.observe(el);
         });
 
@@ -208,6 +215,59 @@
             if (motionEnabled()) return;
             running.forEach(function (animation) { animation.cancel(); });
             running.clear();
+        });
+    }
+
+    // Two programme cursors draw a selection around the photograph. Pointer
+    // movement is projected onto its edges, never over the people or the copy.
+    function initPhotoGuides() {
+        const panel = document.querySelector('.hero-photos, .page-heading__photo');
+        if (!panel) return;
+        const guides = document.createElement('div');
+        guides.className = 'photo-guides is-drawing';
+        guides.setAttribute('aria-hidden','true');
+        guides.setAttribute('data-i18n-skip','');
+        for (const name of ['T1','K1']) {
+            const edge = document.createElement('span');
+            edge.className = 'photo-guide';
+            const cursor = document.createElement('span');
+            cursor.className = 'guide-cursor';
+            cursor.textContent = name;
+            edge.appendChild(cursor);
+            guides.appendChild(edge);
+        }
+        panel.appendChild(guides);
+        guides.addEventListener('animationend', function (event) {
+            if (event.animationName === 'plot-cursor') guides.classList.remove('is-drawing');
+        });
+
+        let frame = 0, clientX = 0;
+        function follow() {
+            frame = 0;
+            const rect = guides.getBoundingClientRect();
+            if (!rect.width) return;
+            const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            guides.classList.remove('is-drawing');
+            guides.style.setProperty('--guide-x', (6 + 88*x).toFixed(2) + '%');
+            guides.classList.add('is-following');
+        }
+        function reset() {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            guides.classList.remove('is-following');
+        }
+        panel.addEventListener('pointermove', function (event) {
+            if (!motionEnabled() || !finePointer.matches || event.pointerType === 'touch') return;
+            clientX = event.clientX;
+            if (!frame) frame = requestAnimationFrame(follow);
+        }, {passive:true});
+        panel.addEventListener('pointerleave', reset);
+        panel.addEventListener('pointercancel', reset);
+        motionListeners.push(function () {
+            if (!motionEnabled() || document.hidden) {
+                reset();
+                guides.classList.remove('is-drawing');
+            }
         });
     }
 
@@ -1347,6 +1407,7 @@
         syncMotion();
         initTitleTyping();
         initMotion();
+        initPhotoGuides();
         initPointerDepth();
         formatNames();
         document.addEventListener('i18n:applied',formatNames);

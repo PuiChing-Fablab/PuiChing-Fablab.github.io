@@ -41,7 +41,8 @@ body {
     background: #060c17;
 }
 .science-lightning {
-    mask-image: linear-gradient(90deg,#000c,#0007 15%,#0002 37% 65%,#0007 85%,#000c);
+    /* Leave the page edges live, but keep the discharge out of the reading column. */
+    mask-image: linear-gradient(90deg,#000c, #0003 9%, #00000009 23% 77%, #0003 91%, #000c);
 }
 body::before {
     content: '';
@@ -75,14 +76,29 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
     backdrop-filter: none;
 }
 .top-bar { padding: .75rem 0; }
-/* Keep the navy lettering legible on every dark surface. */
+/* The white disc and clear space are part of the supplied crest. */
 .brand-logo, .site-footer .footer-logo, .orbit-emblem img {
     display: block;
     width: var(--crest-size); height: auto; aspect-ratio: 1;
-    padding: calc(var(--crest-size) * .055);
-    background: #f8fbff; border-radius: 50%; filter: none;
+    padding: 0; background: transparent; border-radius: 50%; filter: none;
 }
-.brand-logo { --crest-size: 52px; }
+.brand-link { --crest-size: 52px; position: relative; }
+.brand-link::after {
+    content: ''; position: absolute; pointer-events: none;
+    width: calc(var(--crest-size) + 10px); height: calc(var(--crest-size) + 10px);
+    left: -5px; top: 50%; translate: 0 -50%; border-radius: 50%;
+    background: conic-gradient(from 45deg, #ff536a, transparent 70deg 180deg, #51ceff, transparent 250deg);
+    mask-image: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    opacity: .7;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .brand-link::after {
+        animation: crest-align 1.35s cubic-bezier(.18,.78,.2,1) backwards;
+        transition: rotate .7s ease-out, opacity .25s;
+    }
+    .brand-link:is(:hover,:focus-visible)::after { rotate: 180deg; opacity: 1; }
+    @keyframes crest-align { from { opacity: 0; transform: rotate(-210deg) scale(1.28); } }
+}
 .brand-name { font: 625 clamp(1rem,1.3vw,1.19rem)/1.22 var(--font-reading); letter-spacing: -.014em; animation: none; }
 .brand-line, .brand-line::before, .brand-line::after { animation: none; }
 .brand-line { color: #f5f9ff; background: none; -webkit-text-fill-color: currentColor; }
@@ -170,7 +186,8 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
 }
 @media (max-width: 767.98px) {
     .brand-name { display: none; }
-    .brand-logo { --crest-size: 46px; }
+    .brand-link { --crest-size: 46px; padding-inline: 5px; margin-left: -5px; }
+    .brand-link::after { left: 0; }
     .top-bar { padding: .6rem 0; }
     .lang-toggle { padding-inline: .55rem; }
     .tab-list { grid-template-columns: 1fr; }
@@ -179,7 +196,7 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
 }
 @media (max-width: 399.98px) {
     .top-bar .container > div { gap: .25rem !important; }
-    .brand-logo { --crest-size: 42px; }
+    .brand-link { --crest-size: 42px; }
     .social-link-named { padding-inline: .18rem; }
     .lang-toggle > i { display: none; }
 }
@@ -189,10 +206,32 @@ body .container { max-width: min(var(--editorial-max), 100% - var(--gutter) * 2)
 .section { margin: 0; }
 .section-divider {
     margin: calc(var(--space-section) / 2) 0;
-    height: 3px; border: none; opacity: 1;
+    position: relative; height: 3px; border: none; opacity: 1; overflow: visible;
     background:
-        linear-gradient(90deg,var(--page-ink),var(--page-tone)) left center / clamp(42px,7vw,102px) 3px no-repeat,
+        repeating-linear-gradient(-60deg,transparent 0 3px,var(--page-ink) 3px 5px) left center / clamp(32px,4vw,58px) 3px no-repeat,
         linear-gradient(90deg,#7199c266,#7395c344) center / 100% 1px no-repeat;
+}
+.section-divider::after {
+    content: ''; position: absolute; right: 0; top: -2px; width: 7px; height: 7px;
+    background: #0b192a; border: 1px solid var(--page-tone);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .section-divider.is-plotted::before {
+        content: ''; position: absolute; inset: 1px 0; pointer-events: none;
+        background: linear-gradient(90deg, transparent 2%,var(--page-tone) 69%,var(--page-ink));
+        transform-origin: left;
+        animation: draw-divider 1.05s cubic-bezier(.21,.65,.32,1) both;
+    }
+    .section-divider.is-plotted::after { animation: dock-divider 1.05s cubic-bezier(.21,.65,.32,1) both; }
+    @keyframes draw-divider {
+        from { transform: scaleX(0); }
+        78% { opacity: .92; }
+        to { opacity: 0; }
+    }
+    @keyframes dock-divider {
+        from { right: calc(100% - 7px); }
+        78% { background: var(--page-ink); box-shadow: 0 0 8px var(--page-tone); }
+    }
 }
 .page-content > .section-divider + :is(.section,.kick-notes,#glossary) { margin-top: 0; }
 .page-home .page-content > .section-divider, .page-about .section-divider {
@@ -459,6 +498,82 @@ h1.title-type { color: #eaf8ff; background: none; }
     position: relative; grid-column: 1 / -1; overflow: hidden;
     aspect-ratio: 2; isolation: isolate;
 }
+/* Photo registration marks. The two guides live entirely inside the image
+   area, independent of its aspect ratio and the caption/control row. */
+.photo-guides {
+    --guide-x: 84%;
+    --frame-gap: clamp(18px,1.45vw,21px);
+    position: absolute; inset: var(--frame-gap) 10px; z-index: 3;
+    pointer-events: none; user-select: none;
+}
+.photo-guide {
+    --ink: #66dcff;
+    position: absolute; inset: 0; display: block; color: var(--ink);
+    background:
+        linear-gradient(currentColor,currentColor) 0 0 / 21px 1px,
+        linear-gradient(currentColor,currentColor) 0 0 / 1px 21px,
+        linear-gradient(currentColor,currentColor) 100% 0 / 9px 1px,
+        linear-gradient(currentColor,currentColor) 100% 0 / 1px 9px,
+        repeating-linear-gradient(110deg,currentColor 0 1px,transparent 1px 5px) 50% 0 / 42px 4px;
+    background-repeat: no-repeat; opacity: .7;
+}
+.photo-guide + .photo-guide { --ink: #ff7185; transform: rotate(180deg); }
+.photo-guide::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: 1px;
+    background: linear-gradient(90deg,currentColor,transparent 82%);
+    opacity: .38; transform-origin: left;
+}
+.guide-cursor {
+    position: absolute; left: var(--guide-x); top: -17px; translate: -50% 0;
+    display: flex; align-items: center; gap: 3px; opacity: 0;
+    color: var(--ink); font: 700 11px/1 var(--nav-font); letter-spacing: .04em;
+    text-shadow: 0 1px 3px #031026;
+}
+.guide-cursor::before {
+    content: ''; width: 11px; height: 13px; background: currentColor;
+    clip-path: polygon(0 100%,19% 0,100% 65%,48% 65%);
+}
+.photo-guide + .photo-guide .guide-cursor { rotate: 180deg; }
+.photo-guide + .photo-guide .guide-cursor::before { transform: scaleY(-1); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* Open the image from the centre, leaving the text and buttons untouched. */
+    .hero-slide:first-child .hero-bg, .page-heading__image {
+        animation: frame-photo 1.05s cubic-bezier(.18,.73,.24,1) backwards;
+    }
+    @keyframes frame-photo {
+        from { clip-path: inset(8% 35%); opacity: .7; }
+        to { clip-path: inset(0); opacity: 1; }
+    }
+    .is-drawing .photo-guide { animation: settle-guides 1.9s ease-out backwards; }
+    .is-drawing .photo-guide::before { animation: plot-line 1.24s cubic-bezier(.18,.69,.3,1) backwards; }
+    .is-drawing .guide-cursor { animation: plot-cursor 2.65s backwards; }
+    .guide-cursor { transition: left .24s cubic-bezier(.2,.72,.18,1), opacity .3s; }
+    .photo-guides.is-following .guide-cursor, .photo-guides.is-following .photo-guide { opacity: 1; }
+    .photo-guides.is-following .photo-guide::before {
+        background: linear-gradient(90deg,transparent, currentColor var(--guide-x), transparent);
+        opacity: .82;
+    }
+    @keyframes settle-guides {
+        from { opacity: .2; scale: .3 .93; }
+        44%,78% { opacity: 1; scale: 1; }
+    }
+    @keyframes plot-cursor {
+        0% { left: 7%; opacity: 0; }
+        10% { opacity: 1; }
+        44% { left: 88%; }
+        58%,82% { left: 84%; opacity: 1; }
+        100% { left: 84%; opacity: 0; }
+    }
+}
+@media (max-width: 767.98px), (pointer: coarse) {
+    .photo-guides { inset: 9px 5px; }
+    .photo-guide { background-size: 12px 1px,1px 12px,6px 1px,1px 6px,24px 3px; }
+    .guide-cursor { top: -6px; font-size: 0; gap: 0; }
+    .guide-cursor::before { width: 8px; height: 9px; }
+}
+@media print, (forced-colors: active) {
+    .photo-guides, .brand-link::after { display: none; }
+}
 .hero-slide:first-child, .hero-slide.is-panorama {
     background: radial-gradient(ellipse at 55% 49%,#28608785,transparent 71%);
 }
@@ -719,7 +834,37 @@ h1.title-type { color: #eaf8ff; background: none; }
 .is-k1 .robot-stage { grid-area: 1 / 1; }
 .robot-stage {
     display: flex; justify-content: center; align-items: center;
-    height: clamp(184px,20vw,264px); pointer-events: none;
+    position: relative; height: clamp(184px,20vw,264px); pointer-events: none;
+}
+/* Highlight the selected platform without moving the adjoining description. */
+.robot-stage::before, .robot-stage::after {
+    content: ''; position: absolute; pointer-events: none;
+    width: min(94%, 10.5rem); height: 100%; opacity: 0;
+}
+.is-k1 .robot-stage::before, .is-k1 .robot-stage::after { height: 85%; }
+.robot-stage::before {
+    --node: linear-gradient(var(--line) 0 0);
+    background:
+        var(--node) left top, var(--node) right top,
+        var(--node) left bottom, var(--node) right bottom,
+        linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 9%,transparent));
+    background-size: 6px 6px,6px 6px,6px 6px,6px 6px,100% 100%;
+    background-repeat: no-repeat;
+    outline: 1px solid color-mix(in srgb,var(--line) 45%,transparent);
+    outline-offset: -3px;
+}
+.robot-stage::after {
+    background: linear-gradient(90deg,transparent,var(--line),white,var(--line),transparent) center top / 100% 2px no-repeat;
+}
+.programme-link:is(:focus-visible,.has-pointer-motion) .robot-stage::before { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+    .robot-stage::before { scale: .7 .82; transition: opacity .2s, scale .45s cubic-bezier(.2,.75,.2,1); }
+    .programme-link:is(:focus-visible,.has-pointer-motion) .robot-stage::before { scale: 1; }
+    .programme-link:is(:focus-visible,.has-pointer-motion) .robot-stage::after { animation: inspect-robot 1.2s ease-in-out; }
+    @keyframes inspect-robot {
+        20%,70% { opacity: .85; }
+        to { opacity: 0; background-position: center bottom; }
+    }
 }
 .robot-stage img {
     height: 100%; width: auto; max-width: 100%; object-fit: contain;

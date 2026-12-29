@@ -9,6 +9,24 @@ const generated = (file, key) => JSON.parse(read('assets/js/'+file+'.js').split(
 const home = read('pages/home.html');
 const about = read('pages/about.html');
 
+test('page headers, footers, team displays and metadata use the white crest', () => {
+    const crest = 'assets/img/brand/PCMS-HRG_Logo_White.svg';
+    assert.match(read(crest), /<circle\b[^>]*fill="#ffffff"/i);
+    for (const file of readdirSync(join(root, 'pages')).filter(name => name.endsWith('.html'))) {
+        const page = read('pages/' + file);
+        if (!page.includes('class="brand-link"')) continue;
+        for (const role of ['brand-logo', 'footer-logo']) {
+            const image = page.match(new RegExp('<img [^>]*class="' + role + '"[^>]*>'));
+            assert.ok(image?.[0].includes('src="../' + crest + '"'), file + ' ' + role);
+        }
+        assert.doesNotMatch(page, /PCMS-HRG_Logo\.svg/, file);
+    }
+    assert.ok(home.includes('class="orbit-emblem"><img src="../' + crest + '"'));
+    assert.ok(about.split('class="portrait-focus"')[1].split('</a>')[0].includes(crest));
+    const metadata = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.ok(metadata.logo.endsWith('/' + crest));
+});
+
 test('globe pairs match all public coach and student portraits', () => {
     const names = generated('roster', 'HRGRoster');
     const portraits = Array.from(about.matchAll(/class="team-portrait"[^>]*aria-label="([^"]+)"/g), m=>m[1]);
