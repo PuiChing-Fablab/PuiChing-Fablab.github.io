@@ -713,30 +713,6 @@ h1.section-title::before { width: min(100%, 8rem); }
     font-style: italic;
 }
 
-/* ---------- Footer ---------- */
-.site-footer {
-    background: linear-gradient(135deg, #050810 0%, #0a0e17 100%);
-    border-top: 1px solid var(--border-color);
-    color: var(--text-secondary);
-    padding: 2.5rem 0;
-}
-.footer-social {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-}
-.footer-social a {
-    color: var(--text-muted);
-    font-size: 1.5rem;
-    transition: all 0.3s;
-}
-.footer-social a:hover {
-    color: var(--neon-cyan);
-    transform: scale(1.2);
-    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
-    text-decoration: none;
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 767.98px) {
     body { font-size: 1rem; }
@@ -1149,15 +1125,6 @@ button:focus-visible,
     .top-bar, .tab-nav, .site-footer, .to-top, #particle-canvas, .lightbox { display: none !important; }
     body { background: #fff; color: #000; }
 }
-
-/* ---------- Footer navigation ---------- */
-.footer-nav {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    text-align: center;
-}
-.footer-nav a { transition: color .2s ease; }
 
 /* ============================================================
    PCMS-HRG v3 — Programme lines, fleet and competition rosters

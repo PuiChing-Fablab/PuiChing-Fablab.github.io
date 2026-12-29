@@ -47,14 +47,15 @@ test('the footer marks the same current destination as the header wherever liste
         assert.match(doc, /href="contact.html" class="tab-btn[^"]*"[^>]*><i [^>]+><\/i>Contact<\/a>/);
         const current = doc.match(/<a href="([^"]+)" class="tab-btn active" aria-current="page"/)[1];
         assert.equal(current, page);
-        const brand = doc.match(/<a href="home.html" class="brand-link"[^>]*>[\s\S]*?<\/a>/)[0];
-        const identity = doc.match(/<a href="home.html" class="brand-link footer-identity"[^>]*>[\s\S]*?<\/a>/)[0];
-        assert.equal(identity.replace(' footer-identity', '').replace(' footer-logo', '').replace(/\s+/g, ' '),
-            brand.replace(/\s+/g, ' '), page);
         const bar = doc.match(/<footer\b[\s\S]*?<\/footer>/)[0];
-        assert.equal((bar.match(/class="brand-name"/g) || []).length, 1, page);
+        assert.match(bar, /class="footer-identity" href="home.html" aria-label="PCMS-HRG home"/, page);
+        assert.equal((bar.match(/class="footer-logo"/g) || []).length, 1, page);
+        assert.match(bar, /<nav class="footer-links"[^>]*>[\s\S]*?class="footer-nav"[\s\S]*?class="footer-social"[\s\S]*?<\/nav>/, page);
+        assert.match(bar, /href="mailto:contact@pcms-hrg\.com"[^>]*>contact@pcms-hrg\.com</, page);
         assert.doesNotMatch(bar, /&copy;|©|footer-copy|footer-year/, page);
         const footer = doc.match(/<ul class="footer-nav">([\s\S]+?)<\/ul>/)[1];
+        const destinations = Array.from(footer.matchAll(/href="([^"]+)"/g), m => m[1]);
+        assert.deepEqual(destinations, ['home.html','about.html','activities.html','achievements.html','contact.html','game.html'], page);
         for (const [, href, attrs] of footer.matchAll(/<a href="([^"]+)"([^>]*)>/g)) {
             assert.equal(attrs.includes('aria-current="page"'), href === current, page + ' ' + href);
         }
@@ -65,7 +66,8 @@ test('the displayed address matches the mail link and the value used for copying
     const contact = read('contact.html');
     assert.match(contact, /class="team-email" href="mailto:contact@pcms-hrg\.com"/);
     for (const [html, count] of [[about,3],[contact,4]]) {
-        const links = Array.from(html.matchAll(/href="mailto:([^"]+)"[^>]*>(.*?)<\/a>/g));
+        const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
+        const links = Array.from(main.matchAll(/href="mailto:([^"]+)"[^>]*>(.*?)<\/a>/g));
         assert.equal(links.length,count);
         for (const [,address,label] of links) {
             assert.equal(label.replace(/<[^>]*>/g,''),address);

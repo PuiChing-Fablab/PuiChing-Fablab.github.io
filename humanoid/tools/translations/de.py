@@ -8,6 +8,8 @@ TEMPLATES = {
 }
 
 T = {
+    "Footer": "Fußzeile",
+    "Team email": "Team-E-Mail",
     "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "PCMS-HRG-Teamkugel. Durch Ziehen oder mit den Pfeiltasten drehen.",
     # ---------- navigation & chrome ----------
     "Home": "Startseite",

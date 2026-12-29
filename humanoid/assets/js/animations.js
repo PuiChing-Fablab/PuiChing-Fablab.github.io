@@ -867,7 +867,7 @@
         // Keep only short numeric ranges when the canvas is released off screen.
         function sample(w, h, ratio) {
             scale = ratio;
-            const unit = Math.min(w * .865 / 388, h * .62 / 40);
+            const unit = Math.min(w * .78 / 388, h * .58 / 40);
             ctx.save();
             ctx.setTransform(unit, 0, 0, unit, w/2 - 195*unit, h/2 - 22*unit);
             ctx.fill(wordmark, 'evenodd');
@@ -955,13 +955,13 @@
                 ctx.lineTo(b,value(b));
             }
             ctx.strokeStyle = ink;
-            ctx.globalAlpha = .26;
+            ctx.globalAlpha = .135;
             ctx.lineWidth = Math.min(1.1,pitch*.29);
             ctx.beginPath();
             rows.forEach(function (_,i) { trace(i,0,width); });
             ctx.stroke();
             ctx.globalAlpha = 1;
-            ctx.lineWidth = pitch*.57;
+            ctx.lineWidth = pitch*.55;
             ctx.beginPath();
             rows.forEach(function (row,index) {
                 for (var i=0;i<row.ranges.length;i+=2) trace(index,row.ranges[i],row.ranges[i+1]);
