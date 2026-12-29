@@ -8,7 +8,6 @@ TEMPLATES = {
 }
 
 T = {
-    "Footer": "Piè di pagina",
     "Pui Ching Middle School (Macau)": "Pui Ching Middle School (Macao)",
     "PCMS-HRG team globe. Drag or use the arrow keys to rotate.": "Globo del team PCMS-HRG. Trascina o usa i tasti freccia per ruotarlo.",
     # ---------- navigation & chrome ----------

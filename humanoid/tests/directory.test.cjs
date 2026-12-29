@@ -35,7 +35,7 @@ test('About and Contact publish the same coaching staff, roles and contacts', ()
     assert.deepEqual(mentors(read('contact.html')), staff);
 });
 
-test('the footer marks the same current destination as the header wherever listed', () => {
+test('only the header carries site navigation and the footer keeps the crest, social links and email', () => {
     for (const page of readdirSync(pages).filter(file => file.endsWith('.html'))) {
         const doc = read(page);
         if (page === 'connect.html') {
@@ -50,16 +50,17 @@ test('the footer marks the same current destination as the header wherever liste
         const bar = doc.match(/<footer\b[\s\S]*?<\/footer>/)[0];
         assert.match(bar, /<a class="footer-identity" href="home.html" aria-label="PCMS-HRG home"[^>]*>\s*<img [^>]*class="footer-logo">\s*<\/a>/, page);
         assert.equal((bar.match(/class="footer-logo"/g) || []).length, 1, page);
-        assert.match(bar, /<nav class="footer-links"[^>]*>[\s\S]*?class="footer-nav"[\s\S]*?class="footer-social"[\s\S]*?<\/nav>/, page);
+        assert.doesNotMatch(bar, /<nav\b|footer-nav|footer-links/, page);
+        const social = bar.match(/<div class="footer-social">([\s\S]*?)<\/div>/)[1];
+        const links = Array.from(social.matchAll(/<a href="([^"]+)"[^>]*aria-label="([^"]+)"/g));
+        assert.deepEqual(links.map(m => m[2]), ['Instagram', 'YouTube Channel', 'Learning Notes'], page);
+        for (const [, url] of links) assert.ok(doc.split('<main')[0].includes('href="' + url + '"'), page);
         assert.match(bar, /class="footer-contact">\s*<strong[^>]*>Pui Ching Middle School \(Macau\)<\/strong>\s*<span[^>]*>Humanoid Robot Group<\/span>\s*<a href="mailto:/, page);
-        assert.match(bar, /href="mailto:contact@pcms-hrg\.com"[^>]*>contact@pcms-hrg\.com</, page);
+        assert.match(bar, /href="mailto:contact@pcms-hrg\.com"[^>]*><i [^>]*><\/i>contact@pcms-hrg\.com<\/a>/, page);
         assert.doesNotMatch(bar, /&copy;|©|footer-copy|footer-year/, page);
-        const footer = doc.match(/<ul class="footer-nav">([\s\S]+?)<\/ul>/)[1];
-        const destinations = Array.from(footer.matchAll(/href="([^"]+)"/g), m => m[1]);
+        const header = doc.match(/<ul class="tab-list"[^>]*>([\s\S]+?)<\/ul>/)[1];
+        const destinations = Array.from(header.matchAll(/href="([a-z]+\.html)"/g), m => m[1]);
         assert.deepEqual(destinations, ['home.html','about.html','activities.html','achievements.html','contact.html','game.html'], page);
-        for (const [, href, attrs] of footer.matchAll(/<a href="([^"]+)"([^>]*)>/g)) {
-            assert.equal(attrs.includes('aria-current="page"'), href === current, page + ' ' + href);
-        }
     }
 });
 
