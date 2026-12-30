@@ -819,16 +819,16 @@
 
     // Horizontal strands carry both the faint field and the brighter team name.
     function initSignature() {
-        var footer = document.querySelector('.site-footer');
-        if (!footer) return;
+        var bar = document.querySelector('.site-footer .footer-bar');
+        if (!bar) return;
         var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
         if (!ctx) return;
         canvas.className = 'signature';
         canvas.setAttribute('aria-hidden','true');
-        footer.appendChild(canvas);
+        bar.after(canvas);
 
         var visible = false, frame = 0, last = 0, time = 0;
-        var width, height, pitch, rows, scale, pointer, previousPoint, movement = false;
+        var width, height, barWidth, pitch, rows, scale, pointer, previousPoint, movement = false;
         var spacing, columns, shifts, speeds;
         const palette = getComputedStyle(document.documentElement);
         const inkColour = name=>palette.getPropertyValue('--hrg-'+name).trim();
@@ -836,11 +836,15 @@
             [0,inkColour('red')], [.16,inkColour('rose')], [.32,inkColour('cherry')],
             [.46,inkColour('blue')], [.63,inkColour('ice')], [.82,inkColour('azure')]
         ];
+        function sizeChanged() {
+            return width !== canvas.clientWidth || height !== canvas.clientHeight || barWidth !== bar.clientWidth;
+        }
         function resize() {
             if (!visible || document.hidden) return;
-            var sameSize = width === canvas.clientWidth && height === canvas.clientHeight;
+            var sameSize = !sizeChanged();
             width = canvas.clientWidth; height = canvas.clientHeight;
-            if (!width || !height) return;
+            barWidth = bar.clientWidth;
+            if (!width || !height || !barWidth) return;
             var ratio = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(950000 / (width * height)));
             var w = Math.round(width * ratio), h = Math.round(height * ratio);
             var cached = rows && scale === ratio && sameSize;
@@ -867,13 +871,17 @@
         // Keep only short numeric ranges when the canvas is released off screen.
         function sample(w, h, ratio) {
             scale = ratio;
-            const unit = Math.min(w * .78 / 388, h * .58 / 40);
+            // The field stays full bleed. Align the P and G with the footer
+            // columns, allowing for the round ends on the brighter strands.
+            const span = w * barWidth / width;
+            const faceHeight = Math.min(h * .64, span * .13);
+            var step = Math.max(2, Math.round(faceHeight / 31));
+            const sx = (span - step * .55) / 388, sy = faceHeight / 40;
             ctx.save();
-            ctx.setTransform(unit, 0, 0, unit, w/2 - 195*unit, h/2 - 22*unit);
+            ctx.setTransform(sx, 0, 0, sy, w/2 - 195*sx, h/2 - 22*sy);
             ctx.fill(wordmark, 'evenodd');
             ctx.restore();
             var pixels = ctx.getImageData(0,0,w,h).data;
-            var step = Math.max(2, Math.round(40 * unit / 31));
             pitch = step / ratio;
             rows = [];
             for (var py = Math.floor(step/2); py < h; py += step) {
@@ -1002,7 +1010,7 @@
                 }
                 time=0;
             }
-            if (!rows || canvas.width===1 || width!==canvas.clientWidth || height!==canvas.clientHeight) resize();
+            if (!rows || canvas.width===1 || sizeChanged()) resize();
             else draw();
             if (motionEnabled()) frame=requestAnimationFrame(tick);
         }
@@ -1016,9 +1024,11 @@
         canvas.addEventListener('pointerleave',leave);
         canvas.addEventListener('pointercancel',leave);
         canvas.addEventListener('pointerup',function (e) {if(e.pointerType!=='mouse') leave();});
-        new ResizeObserver(function () {
-            if (width!==canvas.clientWidth || height!==canvas.clientHeight) resize();
-        }).observe(canvas);
+        var observer = new ResizeObserver(function () {
+            if (sizeChanged()) resize();
+        });
+        observer.observe(canvas);
+        observer.observe(bar);
         new IntersectionObserver(function (entries) {
             // A resize can queue an exit and a re-entry in the same update.
             visible=entries[entries.length-1].isIntersecting;
