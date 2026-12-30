@@ -2367,14 +2367,20 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 .squad-filter:not([hidden]) { display: flex; flex-wrap: wrap; gap: clamp(.65rem, 2.5vw, 2rem); }
 .squad-filter button {
     --line: var(--page-ink);
-    display: flex; align-items: baseline; gap: .45rem;
+    display: flex; align-items: baseline; gap: .625rem; white-space: nowrap;
     background: none; border: none; border-bottom: 3px solid transparent;
     color: #c3d4e9; padding: .6rem .35rem; font: 650 1.07rem/1.4 var(--nav-font);
 }
 .squad-filter [data-squad="T1"] { --line: var(--accent-t1); }
 .squad-filter [data-squad="K1"] { --line: var(--accent-k1); }
 .squad-filter button[aria-pressed="true"], .squad-filter button:hover { color: var(--line); border-color: currentColor; }
-.squad-count { font-size: .88rem; font-weight: 480; font-variant-numeric: tabular-nums; }
+.squad-count {
+    min-width: 1.9em; padding: .05em .3em; border-radius: .36em;
+    font-size: inherit; font-weight: 700; font-variant-numeric: tabular-nums;
+    text-align: center; color: var(--line);
+    background: color-mix(in srgb, var(--line) 15%, transparent);
+}
+.squad-filter [aria-pressed="true"] .squad-count { background: var(--line); color: #071526; }
 .member-list, .mentor-list { display: grid; align-items: stretch; gap: 0 clamp(1rem, 2.2vw, 2rem); }
 .member-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,16.3rem),1fr)); }
 #members .member-card {
