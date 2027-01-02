@@ -1327,8 +1327,7 @@ h1.title-type { color: #eaf8ff; background: none; }
     .team-coach-portraits .team-portrait { transition: transform 220ms ease; }
     html:not(.effects-paused) .team-coach-portraits .team-portrait:hover,
     html:not(.effects-paused) .team-coach-portraits .team-portrait:focus-visible { transform: translateY(-5px) scale(1.06); }
-    html:not(.effects-paused) .member-card:hover .member-avatar,
-    html:not(.effects-paused) .mentor:hover .mentor-photo { transform: translateY(-5px) scale(1.06); }
+    html:not(.effects-paused) .member-card:hover .member-avatar { transform: translateY(-5px) scale(1.06); }
     .robot-stage img { transition: transform 420ms cubic-bezier(.2,.7,.2,1); }
     .robot-showcase.has-pointer-motion .robot-t1 {
         transform: translate(calc(var(--pointer-x, 0) * 12px), calc(var(--pointer-y, 0) * 8px)) rotate(calc(var(--pointer-x, 0) * -2deg));
@@ -2204,8 +2203,9 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 }
 .footer-social a {
     display: grid; place-items: center; color: #c2cddd;
-    width: 44px; height: 44px; font-size: 1.42rem;
+    width: 48px; height: 48px; font-size: 1.875rem; line-height: 1;
 }
+.footer-social i { display: grid; }
 .footer-social::before, .footer-social::after {
     content: ''; width: clamp(2rem,5vw,5rem); height: 1px;
     background: linear-gradient(90deg,transparent,#92b5e555);
@@ -2408,20 +2408,48 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 #members .member-joined { margin: 0; padding: 0; font: 525 .76rem/1.35 var(--nav-font); color: #b8cbe5; letter-spacing: .025em; text-transform: uppercase; }
 .mentor-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .mentor {
-    --band: #b9abff;
-    display: grid; grid-template-columns: clamp(5rem,7.6vw,6.8rem) minmax(0,1fr);
-    gap: .9rem clamp(.9rem,1.45vw,1.35rem); align-items: center;
+    --band: #b9abff; --rim: #64e6ff;
+    display: grid; grid-template-columns: clamp(5.25rem,8vw,7.25rem) minmax(0,1fr);
+    gap: 1.6rem clamp(.9rem,1.45vw,1.35rem); align-items: center;
     padding: 1.4rem 0 .35rem;
     border-top: 1px solid var(--interface-line-strong);
 }
-.mentor:has(.mentor-role--head) { --band: #ffcf7b; }
+.mentor:has(.mentor-role--head) { --band: #ffcf7b; --rim: #ff7956; }
 .mentor-photo {
-    transition: transform .28s ease;
-    padding: 5px; border-radius: 50%; background: conic-gradient(from -45deg, var(--band) 16%, transparent 16% 19%, var(--band) 19% 23%, transparent 23% 50%, var(--band) 50% 73%, transparent 73%);
+    --bevel: polygon(23% 0,77% 0,100% 23%,100% 77%,77% 100%,23% 100%,0 77%,0 23%);
+    position: relative; isolation: isolate; aspect-ratio: 1;
+    padding: 7px;
+    filter: drop-shadow(0 4px 6px #01061099);
+}
+.mentor-photo::before, .mentor-photo::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    clip-path: var(--bevel); pointer-events: none;
+}
+.mentor-photo::before {
+    background: conic-gradient(from 22.5deg,
+        var(--rim), white 12.5%, #3e537a 12.6%, #0d1c36 25%, var(--band) 25.1%,
+        #283550 37.5%, #63799c 37.6%, var(--band) 50%, #fff 62.5%,
+        #405373 62.6%, #14243e 75%, var(--rim) 75.1%, #fff 87.5%, var(--band) 87.6%);
+}
+.mentor-photo::after {
+    inset: 2px;
+    background:
+        repeating-linear-gradient(115deg,var(--band) 0 3px,transparent 3px 5px) center bottom 1px / 24% 3px no-repeat,
+        linear-gradient(90deg,transparent,var(--band),white,var(--band),transparent) center top / 50% 2px no-repeat,
+        linear-gradient(135deg,#263857,#060e1e 44%,#101f38);
 }
 .mentor-avatar {
-    display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%;
-    object-fit: cover; object-position: center top; background: white; outline: 3px solid #0c1726;
+    display: block; width: 100%; height: auto; aspect-ratio: 1; clip-path: var(--bevel);
+    object-fit: cover; object-position: center top; background: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .mentor-photo { transition: transform .32s ease, filter .32s ease; }
+    .mentor-photo::before { transition: rotate .55s cubic-bezier(.2,.7,.2,1); }
+    .mentor:is(:hover,:focus-within) .mentor-photo {
+        transform: translateY(-3px);
+        filter: drop-shadow(0 0 7px color-mix(in srgb,var(--band) 48%,transparent));
+    }
+    .mentor:is(:hover,:focus-within) .mentor-photo::before { rotate: 90deg; }
 }
 #coaches .mentor-role { margin: 0; color: var(--band); font: 670 .81rem/1.45 var(--nav-font); letter-spacing: .09em; text-transform: uppercase; }
 #coaches .mentor-name { margin: .3rem 0; color: white; font: 610 clamp(1.45rem,1.98vw,1.88rem)/1.14 var(--font-reading); letter-spacing: -.025em; }
@@ -2429,8 +2457,8 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 .mentor .mail-line { grid-column: 1 / -1; align-self: end; }
 @media (max-width: 991.98px) {
     .mentor-list { grid-template-columns: minmax(0, 1fr); }
-    .mentor { grid-template-columns: 6rem 1fr; gap: .35rem 1.4rem; padding: 1.3rem 0; }
-    .mentor-photo { grid-row: span 2; }
+    .mentor { grid-template-columns: 6rem minmax(0,1fr); gap: 1.25rem 1.4rem; padding: 1.3rem 0; }
+    .mentor-photo { grid-row: span 2; align-self: start; }
     .mentor .mail-line { grid-column: 2; }
     .mentor:last-child { padding-bottom: 0; }
 }
