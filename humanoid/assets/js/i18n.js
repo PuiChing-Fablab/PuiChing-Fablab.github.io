@@ -103,7 +103,7 @@
         if (loading[code]) return;
         loading[code] = true;
         var s = document.createElement('script');
-        s.src = base + code + '.js';
+        s.src = base + code + '.js?v=2';
         s.onload = function () {
             loading[code] = false;
             if (requestedLang === code) apply(code);

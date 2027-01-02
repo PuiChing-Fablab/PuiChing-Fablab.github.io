@@ -142,10 +142,17 @@ The homepage carousel uses a single numbered set of WebP images in
 slides' `data-src`, dimensions, alt text and vertical crop (`--focus`) in
 `pages/home.html` in sync. The first photo is also the social preview.
 
-- After editing a portrait in `pages/about.html`, run `node tools/roster.mjs`.
-  The globe uses the English and Traditional Chinese names from the public
-  `.team-portrait__name` elements. Portraits linked to `#coaches` appear
-  next to the crest. No private roster is required.
+- Edit the public directory in `assets/js/roster.js` only. Keep each person's
+  `id` stable for existing links. Change a student's `status` from `active`
+  to `former` to move them to Former Members while keeping their name, avatar,
+  `joined` year and `lines`. Use `active` to restore them. Set `lines` to an
+  array of programme codes, e.g. `["T1", "K1"]`. Coaches use a `role` of
+  `head` or `technical` and a public email. Avatar filenames are relative to
+  `assets/img/avatars/thumb/`.
+- Reload after publishing. Home, About and Contact read this file directly.
+  Counts, filters, portraits and the globe update together. Historical reports
+  and group photos keep their original participants. The optional check
+  `node tools/roster.mjs` validates the directory without writing any files.
 - After replacing avatar JPGs or updating the galleries in
   `pages/activities.html`, run `node tools/photos.mjs` with ImageMagick and
   cwebp installed. Use `data-full` on an anchor or `data-original` on the

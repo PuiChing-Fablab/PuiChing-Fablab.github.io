@@ -44,8 +44,8 @@ T = {
     "Contact — PCMS-HRG": "Contatti — PCMS-HRG",
     "PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau — 5th at the RoboCup 2026 Humanoid Soccer League, quarter-finalists at the World Humanoid Robot Games and RCAP Beijing Masters champions.":
         "PCMS-HRG è la squadra studentesca di robot umanoidi della Pui Ching Middle School di Macao — 5º posto alla RoboCup 2026 Humanoid Soccer League, quarti di finale ai World Humanoid Robot Games e vincitrice dei RCAP Beijing Masters.",
-    "Meet the sixteen students and three coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
-        "Scopri i sedici studenti e i tre docenti di PCMS-HRG e i robot umanoidi Booster T1 e K1 del gruppo.",
+    "Meet the students and coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
+        "Scopri gli studenti e i docenti di PCMS-HRG e i robot umanoidi Booster T1 e K1 del gruppo.",
     "Competition reports, training camps and outreach events from PCMS-HRG — RoboCup 2026, the World Humanoid Robot Games, RCAP Beijing Masters, the Beijing humanoid half marathon and more.":
         "Cronache di gara, ritiri di allenamento e attività divulgative di PCMS-HRG — RoboCup 2026, World Humanoid Robot Games, RCAP Beijing Masters, la mezza maratona umanoide di Pechino e altro ancora.",
     "The competitive record of PCMS-HRG: 5th at the RoboCup 2026 Humanoid Soccer League, 1st at the RCAP Beijing Masters and quarter-finalists at the World Humanoid Robot Games.":
@@ -130,7 +130,6 @@ T = {
     "Fleet next year": "Flotta il prossimo anno",
     "T1 squad": "Rosa T1",
     "K1 squad": "Rosa K1",
-    "8 students": "8 studenti",
     "10 students": "10 studenti",
     "RoboCup HSL &mdash; Large Division": "RoboCup HSL &mdash; Large Division",
     "Joint 5th Place, 2026": "5º posto a pari merito nel 2026",
@@ -851,7 +850,6 @@ T.update({
 T.update({
     "Team at a glance": "La squadra a colpo d’occhio",
     "Former Members": "Ex membri",
-    "16 students": "16 studenti",
     "Relive the goals and the podium finish for both teams in this one-minute recap from Hangzhou.": "In un minuto, i gol e la premiazione delle nostre due squadre, seconda e terza a Hangzhou.",
     "Download the highlights video": "Scarica il video dei momenti salienti",
     "Illustrated portrait of Li Cheng Da": "Ritratto illustrato di Li Cheng Da",
@@ -1144,13 +1142,12 @@ T.update({
 # Team stories, gallery and contact actions.
 T.update({
     "21 km": "21 km",
-    "Our three coaches guide students in programming, robot maintenance and match strategy.": "I tre allenatori guidano gli studenti nella programmazione, nella manutenzione dei robot e nelle strategie di gara.",
+    "Our coaches guide students in programming, robot maintenance and match strategy.": "Gli allenatori guidano gli studenti nella programmazione, nella manutenzione dei robot e nelle strategie di gara.",
     "Beijing": "Pechino",
     "Booster": "Booster",
     "Gallery": "Galleria",
     "Back on its feet": "Di nuovo in piedi",
     "After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.": "Dopo una caduta, il T1 deve rialzarsi e tornare in gioco. Regoliamo il passo e i movimenti di recupero, poi verifichiamo come si muove con i compagni.",
-    "All 16 students train on K1. Eight also work on T1.": "Tutti i 16 studenti si allenano con il K1. Otto lavorano anche con il T1.",
     "Robot specifications and results": "Specifiche e risultati",
     "How We Train": "Come ci alleniamo",
     "Copy email address": "Copia indirizzo email",
@@ -1162,10 +1159,8 @@ T.update({
     "<span>Our students</span> take <span>humanoid robots</span> <span>from the school lab in Macau</span> <span>to competitions around the world.</span>":
         "<span>Dal laboratorio della scuola a Macao,</span> <span>i nostri studenti</span> portano <span>i robot umanoidi</span> <span>alle gare di tutto il mondo.</span>",
     "We write code together, test it on real robots and compare notes after each run.": "Scriviamo il codice insieme, lo proviamo sui robot e confrontiamo le nostre osservazioni dopo ogni prova.",
-    "Our 16 students and three coaches train on two robot platforms, the Booster T1 and K1.": "I nostri 16 studenti e tre allenatori si esercitano con due modelli di robot umanoidi, il Booster T1 e il K1.",
     "Follow the team through training camps, school performances and match days.": "Segui la squadra nei ritiri di allenamento, negli spettacoli a scuola e nelle giornate di gara.",
     "Meet the students and coaches behind PCMS-HRG and see how we train together in Macau.": "Conosci gli studenti e gli allenatori di PCMS-HRG e scopri come ci alleniamo insieme a Macao.",
-    "We started with three Booster T1 robots in November 2025. Today, <strong>16 students and three coaches</strong> work together at Pui Ching Middle School in Macau.": "Abbiamo iniziato nel novembre 2025 con tre Booster T1. Oggi <strong>16 studenti e tre allenatori</strong> lavorano insieme alla Pui Ching Middle School di Macao.",
     "We share the work of programming and testing. When a robot loses track of the ball, some of us check what the camera sees while others trace the decisions in the code.": "Ci dividiamo i compiti di programmazione e collaudo. Se un robot perde di vista la palla, alcuni controllano le immagini della telecamera e altri ne ricostruiscono le decisioni nel codice.",
     "Our <strong>training journals</strong> record what we tried and what changed. They give the next group a place to start.": "Nei <strong>diari di allenamento</strong> annotiamo le prove e i risultati. Così il gruppo successivo può ripartire dal nostro lavoro.",
     "We test a play in simulation, then see how the robots handle it on the pitch.": "Proviamo uno schema in simulazione e poi osserviamo come lo eseguono i robot in campo.",
@@ -1218,4 +1213,15 @@ T.update({
     "From the soccer pitch to the awards ceremony, revisit three days of robotics at Pui Ching.": "Dal campo di calcio alla premiazione, rivivi tre giornate di robotica alla Pui Ching Middle School.",
     "Watch highlights": "Guarda i momenti salienti",
     "Revisit the RCAP-MOI tournament in Macau and humanoid soccer at GDTE in Hangzhou.": "Rivivi il torneo RCAP-MOI a Macao e le partite di calcio tra robot umanoidi al GDTE di Hangzhou."
+})
+
+# Live directory, refreshed when the display language changes.
+T.update({
+    "Joined {year}": "Nel team dal {year}",
+    "We started with three Booster T1 robots in November 2025. Today, {team} work together at Pui Ching Middle School in Macau.": "Abbiamo iniziato nel novembre 2025 con tre Booster T1. Oggi {team} lavorano insieme alla Pui Ching Middle School di Macao.",
+    "{students} students and {coaches} coaches": "{students} studenti e {coaches} allenatori",
+    "All {students} students train on K1. {T1} also work on T1.": "Tutti i {students} studenti si allenano con il K1. {T1} lavorano anche con il T1.",
+    "We have {students} students. {K1} train on K1 and {T1} on T1.": "Abbiamo {students} studenti. {K1} si allenano con il K1 e {T1} con il T1.",
+    "1 student": "1 studente",
+    "{n} students": "{n} studenti"
 })

@@ -2032,23 +2032,22 @@ html.motion-suspended .robot-stage img { animation-play-state: paused !important
 :root::-webkit-scrollbar-thumb:vertical, body::-webkit-scrollbar-thumb:vertical {
     --power: var(--scroll-charge-energy,0);
     --wave: var(--scroll-wave,50%);
-    --facet: 10px;
+    /* One sprite, three states: channel, branching leader, return stroke. */
+    --arc: var(--scroll-arc, 0%);
     min-height: 58px; border: 0; border-radius: 0;
     background:
-        radial-gradient(ellipse 6px 11px at center,rgb(255 255 255 / var(--power)),transparent),
-        url('../img/brand/scroll-core.svg') center / 16px 32px no-repeat,
-        radial-gradient(ellipse 4px 31% at 50% var(--wave),
-            rgb(255 255 255 / var(--power)),rgb(128 252 255 / calc(var(--power)*.82)) 42%,transparent),
-        url('../img/brand/scroll-prism.svg') center / var(--facet) calc(100% - 6px) no-repeat,
-        radial-gradient(ellipse 9px 44% at 50% var(--wave),rgb(91 184 255 / var(--power)),transparent);
+        radial-gradient(ellipse 5px 9px at 50% var(--wave), rgb(255 255 255 / var(--power)), transparent),
+        url('../img/brand/scroll-lightning.svg') var(--arc) center / 300% calc(100% - 4px) no-repeat,
+        radial-gradient(ellipse 9px 25% at 50% var(--wave), rgb(194 206 255 / calc(.68 * var(--power))),transparent),
+        radial-gradient(ellipse 10px 39% at 50% 28%, rgb(255 8 60 / calc(.28 + .33 * var(--power))), transparent),
+        radial-gradient(ellipse 10px 39% at 50% 72%, rgb(5 108 255 / calc(.32 + .38 * var(--power))), transparent);
     box-shadow: none;
 }
 :root::-webkit-scrollbar-thumb:vertical:hover, body::-webkit-scrollbar-thumb:vertical:hover {
-    --facet: 13px;
-    --power: max(.52,var(--scroll-charge-energy,0));
+    --arc: max(50%,var(--scroll-arc, 0%));
+    --power: max(.55,var(--scroll-charge-energy,0));
 }
 :root::-webkit-scrollbar-thumb:vertical:active, body::-webkit-scrollbar-thumb:vertical:active {
-    --facet: 15px;
     --power: 1;
 }
 @supports not selector(::-webkit-scrollbar) {

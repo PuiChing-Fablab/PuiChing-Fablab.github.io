@@ -27,18 +27,12 @@ test('page headers, footers, team displays and metadata use the white crest', ()
     assert.ok(metadata.logo.endsWith('/' + crest));
 });
 
-test('globe pairs match all public coach and student portraits', () => {
-    const names = generated('roster', 'HRGRoster');
-    const portraits = Array.from(about.matchAll(/class="team-portrait"[^>]*aria-label="([^"]+)"/g), m=>m[1]);
-    assert.ok(portraits.length);
-    assert.equal(new Set(portraits).size, portraits.length);
-    assert.deepEqual(names.map(([en,zh])=>en+' · '+zh), portraits);
-    const coaches = about.match(/<div class="team-coach-portraits">([\s\S]*?)<\/div>/)[1];
-    const teachers = Array.from(coaches.matchAll(/aria-label="([^"]+)"/g), m=>m[1]);
-    assert.equal(teachers.length,3);
-    assert.deepEqual(names.filter(([, ,role])=>role==='coach').map(([en,zh])=>en+' · '+zh), teachers);
-    assert.match(home,/assets\/js\/roster.js/);
-    for (const [,zh] of names) assert.ok(existsSync(join(root,'assets/img/avatars/thumb',zh+'.webp')),zh);
+test('coach, student and former member thumbnails exist in the public directory', async () => {
+    const { roster } = await import('../tools/roster.mjs');
+    for (const person of [...roster.coaches, ...roster.students]) {
+        const file = join(root, 'assets/img/avatars/thumb', person.avatar.split('?')[0]);
+        assert.equal(readFileSync(file).toString('ascii', 8, 12), 'WEBP', file);
+    }
 });
 
 test('all published event photos have a preview and an original', () => {

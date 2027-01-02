@@ -8,29 +8,92 @@ const pages = join(__dirname, '..', 'pages');
 const read = name => readFileSync(join(pages, name), 'utf8');
 const about = read('about.html');
 
-test('student portraits resolve to unique profiles and the programme counts match the tags', () => {
-    const profiles = Array.from(about.matchAll(/class="member-card" id="([^"]+)"(?![^>]*data-former)[^>]*>([\s\S]*?)<\/div>/g));
-    const portraits = Array.from(about.matchAll(/class="team-portrait" href="#(member-[^"]+)"/g), m => m[1]);
-    assert.ok(profiles.length);
-    assert.deepEqual(profiles.map(m => m[1]).sort(), portraits.sort());
-    assert.equal(new Set(portraits).size, portraits.length);
-    const totals = Array.from(about.matchAll(/>Squad<\/span><span [^>]+>(\d+) students<\/span>/g), m => Number(m[1]));
-    const counts = ['T1', 'K1'].map(line => profiles.filter(m => m[2].includes('>'+line+'</span>')).length);
-    assert.deepEqual(counts, totals);
-    assert.equal(Number(about.match(/class="team-console__count"[^>]*>(\d+)</)[1]), profiles.length);
-    for (const doc of [about,read('home.html')]) {
-        assert.ok(doc.includes('All '+profiles.length+' students train on K1.'));
+const { runInNewContext } = require('node:vm');
+
+// Run the actual renderer with only the DOM operations used to build profiles.
+function render(directory) {
+    function element() {
+        return {
+            dataset: {}, children: [],
+            setAttribute(key, value) { this[key] = value; },
+            append(...children) { this.children.push(...children); },
+            replaceChildren(...children) { this.children = children; }
+        };
     }
+    const containers = {};
+    const fields = {};
+    for (const key of ['lines', 'T1', 'K1', 'intro']) {
+        fields[key] = element();
+        fields[key].dataset.directory = key;
+    }
+    const document = {
+        createElement: element,
+        querySelector: key => containers[key] ??= element(),
+        querySelectorAll: key => key === '[data-directory]' ? Object.values(fields) : [],
+        addEventListener() {}
+    };
+    const text = (s, values) => s.replace(/\{(\w+)\}/g, (_, key) => values?.[key] ?? _);
+    const window = { HRGDirectory: directory, PCMSI18n: { text } };
+    runInNewContext(read('../assets/js/directory.js'), { window, document });
+    return {
+        fields, globe: structuredClone(window.HRGRoster),
+        portraits: containers['.team-portraits'].children,
+        coaches: containers['.team-coach-portraits'].children,
+        staff: containers['.mentor-list'].children,
+        members: containers['.member-list'].children,
+        count: containers['.team-console__count'].textContent
+    };
+}
+
+test('all current-team displays use one directory before animations and filters start', () => {
+    for (const page of ['home.html','about.html','contact.html']) {
+        const html = read(page);
+        const scripts = Array.from(html.matchAll(/src="\.\.\/assets\/js\/([\w-]+)\.js[^"]*" defer/g), m => m[1]);
+        const expected = ['i18n', 'roster', 'directory', 'animations', 'site'];
+        assert.deepEqual(scripts.filter(name => expected.includes(name)), expected);
+        assert.doesNotMatch(html, /class="(?:member-card|team-portrait|mentor)"|All \d+ students train/);
+    }
+    assert.match(read('home.html'), /data-directory="lines"/);
+    for (const key of ['lines', 'intro', 'T1', 'K1']) assert.ok(about.includes('data-directory="'+key+'"'));
+    assert.match(about, /data-squad="former"[^>]*aria-pressed="false"/);
 });
 
-test('former members retain their original profiles and results outside the active roster', () => {
-    assert.match(about, /data-squad="former"[^>]*aria-pressed="false"/);
-    const former = about.match(/id="member-kong-ngai-lam" data-former hidden>([\s\S]*?)<\/div>/)[1];
-    assert.match(former, /江艾霖\.webp/);
-    assert.match(former, /Kong Ngai Lam/);
-    assert.match(former, /class="line-tag is-k1">K1</);
-    assert.match(former, /Joined 2026/);
-    assert.doesNotMatch(read('../assets/js/roster.js'), /江艾霖/);
+test('changing a student status, line or name updates active views and preserves former profiles', async () => {
+    const { roster } = await import('../tools/roster.mjs');
+    const changed = structuredClone(roster);
+    changed.students.push({id:'test-member', en:'Test Member', zh:'測試', avatar:'test.webp', lines:['T1'], joined:2026, status:'active'});
+    const check = input => {
+        const { fields, globe, portraits, members, count } = render(input);
+        const active = input.students.filter(p => p.status === 'active');
+        assert.equal(count, active.length);
+        assert.equal(members.length, input.students.length);
+        assert.deepEqual(globe.filter(p => p[2] === 'student'), active.map(p => [p.en,p.zh,'student']));
+        assert.deepEqual(portraits.map(p => p.href), active.map(p => '#member-'+p.id));
+        assert.equal(fields.intro.children[1].textContent, active.length+' students and '+input.coaches.length+' coaches');
+        for (const line of ['K1','T1']) {
+            const n = active.filter(p => p.lines.includes(line)).length;
+            assert.equal(fields[line].textContent, n+' student'+(n === 1 ? '' : 's'));
+        }
+        for (const p of input.students) {
+            const card = members.find(el => el.id === 'member-'+p.id);
+            assert.equal(!!card.hidden, p.status === 'former');
+            assert.equal('former' in card.dataset, p.status === 'former');
+            const [image, name, chinese, badges, joined] = card.children;
+            assert.ok(image.src.endsWith('/'+p.avatar));
+            assert.deepEqual([name.textContent,chinese.textContent,joined.textContent], [p.en,p.zh,'Joined '+p.joined]);
+            assert.deepEqual(badges.children.map(el=>el.textContent),p.lines);
+        }
+        return fields.lines.textContent;
+    };
+    check(roster);
+    assert.match(check(changed), /We have \d+ students/);
+    changed.students.at(-1).status = 'former';
+    assert.equal(check(changed), check(roster));
+    Object.assign(changed.students.at(-1), {status:'active', lines:['K1'], en:'Updated'});
+    check(changed);
+});
+
+test('historical participants remain in the three original event reports', () => {
     const activities = read('activities.html');
     for (const event of ['rcap-moi', 'whrg', 'rcap']) {
         const story = activities.split('id="act-'+event+'"')[1].split('</article>')[0];
@@ -38,21 +101,24 @@ test('former members retain their original profiles and results outside the acti
     }
 });
 
-test('About links each coach to their profile and introduces coaches before students', () => {
-    const links = Array.from(about.matchAll(/class="team-portrait" href="#(coach-[^"]+)"/g), m => m[1]);
-    const profiles = Array.from(about.matchAll(/<article id="(coach-[^"]+)" class="mentor">/g), m => m[1]);
-    assert.equal(new Set(links).size, 3);
-    assert.deepEqual(links, profiles);
+test('About links each coach to a profile shared with Contact, before the students', async () => {
+    const { roster } = await import('../tools/roster.mjs');
+    const { coaches, staff, globe } = render(roster);
+    for (const html of [about, read('contact.html')]) assert.match(html, /class="mentor-list"/);
+    assert.deepEqual(coaches.map(p => p.href),staff.map(p => '#'+p.id));
+    assert.deepEqual(globe.filter(p => p[2] === 'coach'),roster.coaches.map(p => [p.en,p.zh,'coach']));
+    for (const [i, p] of roster.coaches.entries()) {
+        const [photo, detail, mail] = staff[i].children;
+        assert.ok(photo.children[0].src.endsWith('/'+p.avatar));
+        assert.equal(detail.children[0].textContent,p.role === 'head' ? 'Head Coach' : 'Technical Coach');
+        assert.equal(detail.children[1].textContent,p.en);
+        const link = mail.children[0];
+        assert.equal(link.href,'mailto:'+p.email);
+        assert.equal(link.children[1].children.map(n => n.textContent || n).join(''),p.email);
+    }
     assert.match(about, /<section [^>]*id="coaches"[\s\S]*?<section [^>]*id="members"/);
     assert.match(about, /<nav class="section-jumps"[^>]*>\s*<a href="#coaches"[^>]*>Coaches<\/a>\s*<a href="#members"/);
     assert.doesNotMatch(about, /class="portrait-(position|controls)"/);
-});
-
-test('About and Contact publish the same coaching staff, roles and contacts', () => {
-    const mentors = page => Array.from(page.replace(/ id="coach-[^"]+"/g, '').matchAll(/<article class="mentor">[\s\S]*?<\/article>/g), m => m[0]);
-    const staff = mentors(about);
-    assert.ok(staff.length);
-    assert.deepEqual(mentors(read('contact.html')), staff);
 });
 
 test('only the header carries site navigation and the footer keeps the crest, social links and email', () => {
@@ -90,7 +156,7 @@ test('only the header carries site navigation and the footer keeps the crest, so
 test('the displayed address matches the mail link and the value used for copying', () => {
     const contact = read('contact.html');
     assert.match(contact, /class="team-email" href="mailto:contact@pcms-hrg\.com"/);
-    for (const [html, count] of [[about,3],[contact,4]]) {
+    for (const [html, count] of [[about,0],[contact,1]]) {
         const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
         const links = Array.from(main.matchAll(/href="mailto:([^"]+)"[^>]*>(.*?)<\/a>/g));
         assert.equal(links.length,count);

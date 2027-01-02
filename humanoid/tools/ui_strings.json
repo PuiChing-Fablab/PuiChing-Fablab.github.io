@@ -74,5 +74,14 @@
   "Repeat the indented line twice to move two cells.",
   "Copy email address",
   "Copied",
-  "Select the address to copy it."
+  "Select the address to copy it.",
+  "Joined {year}",
+  "We started with three Booster T1 robots in November 2025. Today, {team} work together at Pui Ching Middle School in Macau.",
+  "{students} students and {coaches} coaches",
+  "All {students} students train on K1. {T1} also work on T1.",
+  "We have {students} students. {K1} train on K1 and {T1} on T1.",
+  "1 student",
+  "{n} students",
+  "Head Coach",
+  "Technical Coach"
 ]

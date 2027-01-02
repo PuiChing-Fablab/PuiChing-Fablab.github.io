@@ -1383,7 +1383,7 @@
             cancelAnimationFrame(frame);
             frame = previous = until = phase = energy = 0;
             pulse = null;
-            for (const name of ['--scroll-charge-energy','--scroll-wave','--strike-y','--contact-y','--contact-glow']) {
+            for (const name of ['--scroll-charge-energy','--scroll-wave','--scroll-arc','--strike-y','--contact-y','--contact-glow']) {
                 root.style.removeProperty(name);
             }
         }
@@ -1394,8 +1394,10 @@
                 const fade = Math.max(0, Math.min(1, (until - now) / 850));
                 let power = energy * fade * fade * (3 - 2 * fade);
                 const delta = previous ? Math.min(now - previous, 80) : 0;
-                phase = (phase + direction * delta * power * .0011 + 1) % 1;
-                let wave = phase * 130 - 15;
+                phase = (phase + delta * (.00095 + power * .00085)) % 1;
+                let wave = (direction > 0 ? phase : 1 - phase) * 130 - 15;
+                // Brief fork, bright return, then the steady channel, like the crest.
+                let arc = power < .18 ? 0 : phase < .18 ? 50 : phase < .30 ? 100 : phase < .48 ? 50 : 0;
                 if (pulse) {
                     const age = now - pulse.start, hit = pulse.outgoing ? age : age - pulse.flight;
                     // Hold a short afterglow at the junction while the tip travels.
@@ -1420,9 +1422,11 @@
                         power = Math.min(1,Math.max(power,glow));
                         const travel = pulse.outgoing ? pulse.y - pulse.target : pulse.target - pulse.y;
                         wave = 50 + Math.sign(travel) * hit * .27;
+                        arc = glow > .6 ? 100 : glow > .13 ? 50 : 0;
                         if (hit >= 470) pulse = null;
                     }
                 }
+                root.style.setProperty('--scroll-arc', arc+'%');
                 root.style.setProperty('--scroll-wave', wave.toFixed(1)+'%');
                 root.style.setProperty('--scroll-charge-energy', power.toFixed(2));
                 previous = now;
@@ -1438,7 +1442,7 @@
             energy = Math.min(1, Math.max(now < until ? energy : 0, .38 + speed * .32));
             direction = delta < 0 ? -1 : 1; lastInput = now;
             until = now + 1150;
-            if (!frame) { phase = .22; previous = 0; frame = requestAnimationFrame(tick); }
+            if (!frame) { phase = 0; previous = 0; frame = requestAnimationFrame(tick); }
         }
         function sync() { if (!canRun()) rest(); lastY = scrollY; }
         window.addEventListener('scroll', charge, { passive: true });

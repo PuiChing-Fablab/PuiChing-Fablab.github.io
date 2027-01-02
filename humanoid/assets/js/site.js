@@ -36,7 +36,7 @@
     }
 
     function formatCopy() {
-        document.querySelectorAll('#page-main p[data-i18n], .about-list li').forEach(keepEndTogether);
+        document.querySelectorAll('#page-main p[data-i18n], #page-main p[data-directory], .about-list li').forEach(keepEndTogether);
     }
 
     // Use only published gallery previews, avoid repeating the previous page's
