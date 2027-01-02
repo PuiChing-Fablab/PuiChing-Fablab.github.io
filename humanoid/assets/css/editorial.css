@@ -580,7 +580,7 @@ h1.title-type { color: #eaf8ff; background: none; }
 @media print, (forced-colors: active) {
     .photo-guides { display: none; }
 }
-.hero-slide:first-child, .hero-slide.is-panorama {
+.hero-slide:is(.is-wide,.is-tall,.is-panorama) {
     background: radial-gradient(ellipse at 55% 49%,#28608785,transparent 71%);
 }
 .hero-slide {
@@ -593,9 +593,18 @@ h1.title-type { color: #eaf8ff; background: none; }
     object-fit: cover; object-position: 50% var(--focus,50%); filter: none;
     mask-image: var(--feather), linear-gradient(90deg,transparent,#000 8% 94%,transparent);
 }
-.hero-slide:is(:first-child,.is-panorama) .hero-bg {
+.hero-slide:is(.is-wide,.is-panorama) .hero-bg {
     height: auto; top: 50%; transform: translateY(-50%);
     --feather: linear-gradient(transparent,#000 13% 83%,transparent);
+}
+/* Keep the back row and the robots in front in the same frame. */
+.hero-slide.is-tall .hero-bg {
+    width: auto; left: 50%; transform: translateX(-50%);
+    --feather: linear-gradient(transparent,#000 7% 95%,transparent);
+}
+.hero-slide.is-group .hero-bg {
+    mask-image: linear-gradient(transparent,#000 10% 96%,transparent),
+        linear-gradient(90deg,transparent,#000 3% 97%,transparent);
 }
 .hero-slide.is-panorama .hero-bg {
     width: 106%; max-width: none; left: -3%;

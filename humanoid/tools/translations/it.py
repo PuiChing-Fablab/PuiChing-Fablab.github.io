@@ -1202,3 +1202,11 @@ T.update({
     "PCMS-HRG-1 — <strong>2nd Place</strong>": "PCMS-HRG-1 — <strong>2° posto</strong>",
     "PCMS-HRG-2 — <strong>3rd Place</strong>": "PCMS-HRG-2 — <strong>3° posto</strong>",
 })
+
+# Homepage photographs from RCAP-MOI and AIE Macau.
+T.update({
+    "Teams and robots on the pitch at RCAP-MOI 2026": "Squadre e robot in campo al RCAP-MOI 2026",
+    "PCMS-HRG at the RCAP-MOI awards ceremony": "PCMS-HRG alla premiazione del RCAP-MOI",
+    "RCAP-MOI 2026 participants on stage": "I partecipanti al RCAP-MOI 2026 sul palco",
+    "Teams and robots at the AIE Macau Invitational": "Squadre e robot al torneo a inviti AIE di Macao"
+})

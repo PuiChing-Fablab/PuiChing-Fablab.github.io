@@ -93,8 +93,12 @@ test('filmstrips have one tile per photo in the published order', () => {
 test('one banner per slide and valid local image references across pages', () => {
     const slides = Array.from(home.matchAll(/<img (?:data-)?src="\.\.\/assets\/img\/brand\/banners\/([^"]+)"/g), m=>m[1]);
     const folder = 'assets/img/brand/banners';
-    assert.equal(slides.length,9);
-    assert.deepEqual(slides,readdirSync(join(root,folder)).filter(f=>!f.startsWith('.')).sort());
+    assert.deepEqual(slides.slice(0,4), [
+        '10-rcap-moi-pitch.webp', '11-rcap-moi-awards.webp', '12-rcap-moi-group.webp', '13-aie-macau.webp'
+    ]);
+    assert.deepEqual([...slides].sort(),readdirSync(join(root,folder)).filter(f=>!f.startsWith('.')).sort());
+    assert.ok(home.includes('class="hero-slide-count" aria-live="off" data-i18n-skip>01 / '+slides.length+'</span>'));
+    assert.ok(home.includes('property="og:image" content="https://puiching-fablab.github.io/humanoid/'+folder+'/'+slides[0]+'"'));
     for (const page of readdirSync(join(root,'pages')).filter(p=>p.endsWith('.html'))) {
         const html = read('pages/'+page);
         assert.doesNotMatch(html,/brand\/(?:hero-|網站橫幅)/);
