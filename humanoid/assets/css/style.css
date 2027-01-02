@@ -401,12 +401,6 @@ main, .top-bar, .tab-nav, .site-footer { position: relative; z-index: 1; }
 .brand-logo {
     flex-shrink: 0;
     object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.28));
-    transition: filter 0.25s ease, transform 0.25s ease;
-}
-.brand-link:hover .brand-logo {
-    filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.5));
-    transform: translateY(-1px);
 }
 /* animations.js splits the English name after "(Macau)", so the cap only
    comes into play for the longer German and Italian names — text-wrap:
