@@ -1,21 +1,22 @@
 # GDTE 2026 football highlights
 
-Source: `GDTE足球賽宣傳視頻.mp4`, supplied with the event publication material.
+The homepage and the Activities video library share the full 60-second edit
+from `2026_GDTE_人形機器人足球賽精華_1分鐘.mp4` and its matching JPEG cover.
+The edit includes Traditional Chinese and English subtitles in the picture.
+Both players load on demand and use the same versioned download URL.
 
-`gdte-highlights.mp4` joins these source intervals, in order:
+The web copy retains all 3,000 frames at 1920 × 1080 and 50 fps. It uses H.264
+High Profile 4.2, the original AAC stereo stream and MP4 fast start. The
+studio export and the two-minute cut are not needed on the web server.
 
-| Source interval | Original length |
-| --- | --- |
-| 00:05–00:07 | 2 seconds |
-| 00:39–00:43 | 4 seconds |
-| 01:14–01:24.633 | 10.633 seconds |
+To regenerate the web copy from the one-minute export, run in this directory
 
-The two joins use 0.4-second video dissolves and matching audio crossfades.
-The resulting duration is 15.833 seconds (16.633 seconds minus two 0.4-second overlaps).
-The video was encoded directly from the supplied original, preserving the audio.
-Web format: H.264/AAC, 1280 × 720, 30 fps, MP4 fast start.
+```sh
+ffmpeg -i "$SOURCE" -map 0:v:0 -map 0:a:0 -map_metadata -1 -map_chapters -1 \
+  -c:v libx264 -pix_fmt yuv420p -preset medium -crf 21 -profile:v high \
+  -level:v 4.2 -maxrate 6600k -bufsize 10M -g 100 -c:a copy \
+  -movflags +faststart -write_tmcd 0 gdte-highlights.mp4
+```
 
-The homepage and the Activities video library use the same native video player,
-loading on demand with no autoplay. The poster is from 2.2 seconds of the edit.
-The final excerpt ends before the source film’s blur transition; there is no
-end fade. Unused intermediate excerpts have been removed.
+Use the first 12 characters of each file’s SHA-256 for the `?v=` values in
+`pages/home.html` and `pages/activities.html`.

@@ -840,7 +840,6 @@ T.update({
     "Final robot checks and preparations before the match": "Controlli finali dei robot e preparativi prima della partita",
     "Spectators gathered around the robot soccer competition": "Il pubblico riunito intorno al campo di calcio dei robot",
     "Video highlights": "Momenti salienti in video",
-    "Three excerpts from the GDTE football promotional video.": "Tre estratti dal video promozionale del calcio GDTE.",
     "The atmosphere around the soccer pitch": "L’atmosfera intorno al campo da calcio",
     "A close-up of the robots in action": "I robot in azione da vicino",
     "Match highlights from the GDTE competition": "Momenti della competizione GDTE",
@@ -852,7 +851,7 @@ T.update({
 T.update({
     "Team at a glance": "La squadra a colpo d’occhio",
     "17 students": "17 studenti",
-    "From the sidelines to the match action — highlights from the GDTE football competition.": "Dall’atmosfera a bordo campo alle azioni di gioco — i momenti salienti del calcio robotico GDTE.",
+    "Relive the goals and the podium finish for both teams in this one-minute recap from Hangzhou.": "In un minuto, i gol e la premiazione delle nostre due squadre, seconda e terza a Hangzhou.",
     "Download the highlights video": "Scarica il video dei momenti salienti",
     "Illustrated portrait of Li Cheng Da": "Ritratto illustrato di Li Cheng Da",
     "Illustrated portrait of Deng Son Ian": "Ritratto illustrato di Deng Son Ian",

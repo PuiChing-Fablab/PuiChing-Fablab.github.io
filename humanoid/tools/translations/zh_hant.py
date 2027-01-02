@@ -839,7 +839,6 @@ T.update({
     "Final robot checks and preparations before the match": "賽前檢查機器人及準備",
     "Spectators gathered around the robot soccer competition": "觀眾聚集觀看人形機器人足球賽",
     "Video highlights": "影片精華",
-    "Three excerpts from the GDTE football promotional video.": "GDTE 足球賽宣傳影片的三段精華節錄。",
     "The atmosphere around the soccer pitch": "足球賽現場氣氛",
     "A close-up of the robots in action": "機器人比賽近鏡",
     "Match highlights from the GDTE competition": "GDTE 賽事精華",
@@ -851,7 +850,7 @@ T.update({
 T.update({
     "Team at a glance": "團隊一覽",
     "17 students": "17 名學生",
-    "From the sidelines to the match action — highlights from the GDTE football competition.": "從場邊氣氛到賽場交鋒，回顧 GDTE 人形機器人足球賽的精彩片段。",
+    "Relive the goals and the podium finish for both teams in this one-minute recap from Hangzhou.": "一分鐘回顧杭州賽場上的精彩入球，以及兩支隊伍分奪亞軍和季軍的時刻。",
     "Download the highlights video": "下載精華影片",
     "Illustrated portrait of Li Cheng Da": "李承達的卡通頭像",
     "Illustrated portrait of Deng Son Ian": "鄧淳甄的卡通頭像",
