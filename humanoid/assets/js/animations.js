@@ -295,7 +295,7 @@
                 if (!motionEnabled() || e.pointerType==='touch') return;
                 const box = wordmark.getBoundingClientRect();
                 const x = (e.clientX-box.left)/box.width;
-                shine.style.transform='translateX('+(x*390+68)+'px) skewX(-25deg)';
+                shine.style.transform='translateX('+(x*566+103)+'px) skewX(-25deg)';
             });
             wordmark.addEventListener('pointerleave',()=>shine.style.removeProperty('transform'));
         }
@@ -856,42 +856,45 @@
             ctx.lineJoin = 'round';
             draw();
         }
-        // The same eight faces as the home SVG, including the counters in P and R.
-        // Keep the outlines local so other pages can render without loading home.html.
+        // The crest fits these 566 × 96 outlines into a 1500 × 254 wordmark.
+        // Keep a local path for offline rendering and a same-origin canvas.
+        const aspect = 1500 / 254;
         const wordmark = new Path2D([
-            'M1 2H36L45 11V23L36 32H12V42H1Z M12 11V23H31L34 20V14L31 11Z',
-            'M60 2H95V11H65L62 14V30L65 33H95V42H60L51 33V11Z',
-            'M102 42V2H114L129 21L144 2H156V42H145V18L129 37L113 18V42Z',
-            'M172 2H207V11H176L174 13V16L176 18H199L208 26V34L200 42H163V33H195L197 31V28L195 26H172L163 18V10Z',
-            'M215 18H235V26H215Z',
-            'M242 2H253V17H275V2H286V42H275V26H253V42H242Z',
-            'M294 2H329L338 11V21L330 29L340 42H326L316 29H305V42H294Z M305 11V20H324L327 17V14L324 11Z',
-            'M354 2H389V11H359L356 14V30L359 33H378V26H365V18H389V42H354L345 33V11Z'
+            'M0 96V0H53L65 12V49L53 61H20V96Z M20 18V43H42L45 40V21L42 18Z',
+            'M88 0H124L137 13V32H117V21L114 18H98L95 21V75L98 78H114L117 75V64H137V83L124 96H88L75 83V13Z',
+            'M147 96V0H168L190 46L212 0H233V96H213V43L196 78H184L167 43V96Z',
+            'M256 0H292L305 13V29H285V20L282 17H266L263 20V36L266 39H292L305 52V83L292 96H256L243 83V67H263V76L266 79H282L285 76V60L282 57H256L243 44V13Z',
+            'M315 39H344V57H315Z',
+            'M354 0H374V38H397V0H417V96H397V57H374V96H354Z',
+            'M427 96V0H479L491 12V47L479 59H476L493 96H471L456 60H447V96Z M447 18V42H468L471 39V21L468 18Z',
+            'M516 0H553L566 13V30H546V21L543 18H526L523 21V75L526 78H543L546 75V57H532V40H566V83L553 96H516L503 83V13Z'
         ].join(' '));
         // Keep only short numeric ranges when the canvas is released off screen.
         function sample(w, h, ratio) {
             scale = ratio;
-            // The field stays full bleed. Align the P and G with the footer
-            // columns, allowing for the round ends on the brighter strands.
-            const span = w * barWidth / width;
-            const faceHeight = Math.min(h * .64, span * .13);
-            var step = Math.max(2, Math.round(faceHeight / 31));
-            const sx = (span - step * .55) / 388, sy = faceHeight / 40;
+            // Keep the first and last strands just inside the letter edges.
+            const span = barWidth * ratio;
+            const faceHeight = span / aspect;
+            const intervals = Math.min(32, Math.max(1, Math.floor(faceHeight / 2)));
+            const step = faceHeight / (intervals + .55);
+            const top = (h - faceHeight) / 2;
             ctx.save();
-            ctx.setTransform(sx, 0, 0, sy, w/2 - 195*sx, h/2 - 22*sy);
+            ctx.setTransform(span / 566, 0, 0, faceHeight / 96, (w - span) / 2, top);
             ctx.fill(wordmark, 'evenodd');
             ctx.restore();
             var pixels = ctx.getImageData(0,0,w,h).data;
             pitch = step / ratio;
             rows = [];
-            for (var py = Math.floor(step/2); py < h; py += step) {
+            const first = top + step * .55 / 2;
+            for (var y = first % step; y < h; y += step) {
+                var py = Math.floor(y);
                 var ranges = [], start = -1;
                 for (var px = 0; px <= w; px++) {
                     var bright = px < w && pixels[(py*w+px)*4+3] > 105;
                     if (bright && start < 0) start = px;
                     if (!bright && start >= 0) { ranges.push(start/ratio, px/ratio); start = -1; }
                 }
-                rows.push({y:(py+.5)/ratio, ranges:ranges});
+                rows.push({y:y/ratio, ranges:ranges});
             }
             // Neighbouring points share tension; glyph and field sample the same string.
             columns = Math.min(184, Math.ceil(width/6)) + 1;
@@ -969,12 +972,14 @@
             rows.forEach(function (_,i) { trace(i,0,width); });
             ctx.stroke();
             ctx.globalAlpha = 1;
+            ctx.lineCap = 'butt';
             ctx.lineWidth = pitch*.55;
             ctx.beginPath();
             rows.forEach(function (row,index) {
                 for (var i=0;i<row.ranges.length;i+=2) trace(index,row.ranges[i],row.ranges[i+1]);
             });
             ctx.stroke();
+            ctx.lineCap = 'round';
             if (movement) {
                 ctx.globalCompositeOperation = 'source-atop';
                 var streak = ctx.createLinearGradient(width*.35,0,width*.65,height);

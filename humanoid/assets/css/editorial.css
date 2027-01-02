@@ -458,7 +458,7 @@ h1.title-type { color: #eaf8ff; background: none; }
     }
     @keyframes mark-sheen {
         0% { transform: translateX(0) skewX(-25deg); }
-        22%,100% { transform: translateX(555px) skewX(-25deg); }
+        22%,100% { transform: translateX(780px) skewX(-25deg); }
     }
 }
 @media (forced-colors: active) {
@@ -2188,13 +2188,8 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
     gap: clamp(1rem,1.6vw,1.6rem);
 }
 .footer-identity {
-    display: inline-flex; align-items: center; justify-self: start;
-    max-width: 100%; min-width: 0; gap: clamp(.7rem,1.1vw,1rem);
+    justify-self: start;
     --crest-size: clamp(76px,6.7vw,96px);
-}
-.footer-logo { flex: none; }
-.footer-wordmark {
-    display: block; width: clamp(152px,14vw,210px); height: auto; min-width: 0;
 }
 .site-footer a { text-decoration: none; }
 .site-footer a:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 4px; border-radius: 3px; }
@@ -2593,10 +2588,10 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 }
 .site-footer { padding-bottom: 0; }
 .signature {
-    width: 100%; height: clamp(110px,15vw,268px); display: block;
+    width: 100%; height: clamp(110px,21vw,286px); display: block;
     margin-top: clamp(1.25rem,2.3vw,2.2rem); touch-action: pan-y pinch-zoom;
     opacity: .76;
-    mask-image: linear-gradient(transparent,#000 18% 82%,transparent);
+    mask-image: linear-gradient(transparent,#000 11% 89%,transparent);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .signature { transition: opacity .3s ease; }
@@ -2607,7 +2602,7 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
     .site-footer { padding-bottom: calc(4.5rem - 2.7vw); }
 }
 @media (max-width: 620px) {
-    .site-footer { padding-bottom: max(2rem, 6.3vw); }
+    .site-footer { padding-bottom: clamp(2.25rem, 8.5vw, 3rem); }
     .signature { margin-top: .6rem; }
     .to-top { bottom: .65rem; right: .85rem; }
 }

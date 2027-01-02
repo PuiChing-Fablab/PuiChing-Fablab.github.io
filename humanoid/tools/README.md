@@ -123,6 +123,18 @@ fd.js, fs_mem.js, wasi.js and wasi_defs.js from the dist directory of
 python3 tools/pack_python.py /path/to/python-3.14.11-wasi_sdk-24.zip
 ```
 
+## Reusing the PCMS-HRG wordmark
+
+Copy `assets/img/brand/PCMS-HRG_Wordmark.svg` to the destination site. Its
+1500 × 254 viewBox matches the full lettering inside the white crest, including
+the hyphen and the original spacing. Set only the width and use automatic
+height. At 300 CSS pixels wide the letters are 50.8 pixels high.
+
+```html
+<img src="PCMS-HRG_Wordmark.svg" alt="PCMS-HRG" width="1500" height="254"
+     style="width: 300px; max-width: 100%; height: auto">
+```
+
 ## Updating team photos and members
 
 The homepage carousel uses a single numbered set of WebP images in
