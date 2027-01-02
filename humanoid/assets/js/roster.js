@@ -11,7 +11,6 @@ window.HRGRoster = [
     ["Lei Ut Ieng","李悅瑩","student"],
     ["Mui Lek Hou","梅力昊","student"],
     ["Kwan Chi Cheng","關芷晴","student"],
-    ["Kong Ngai Lam","江艾霖","student"],
     ["U Hong Nei","余康妮","student"],
     ["Li Cheng Da","李承達","student"],
     ["Deng Son Ian","鄧淳甄","student"],

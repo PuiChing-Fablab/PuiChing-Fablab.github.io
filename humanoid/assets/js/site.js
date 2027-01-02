@@ -230,6 +230,7 @@
             };
         });
         function matches(member, line) {
+            if (member.card.hasAttribute('data-former')) return line === 'former';
             return line === 'all' || member.lines.includes(line);
         }
         function select(line) {
@@ -245,13 +246,14 @@
             }).length;
             button.addEventListener('click', function () { select(line); });
         });
+        select('all');
         filter.hidden = false;
 
         // A portrait link and browser history must also reach a filtered-out student.
         function reveal(hash) {
             var card = document.getElementById(hash.slice(1));
             if (card && card.hidden && card.matches('#members .member-card')) {
-                select('all');
+                select(card.hasAttribute('data-former') ? 'former' : 'all');
                 card.scrollIntoView({ block: 'center' });
             }
         }
@@ -259,6 +261,7 @@
             link.addEventListener('click', function () { reveal(link.hash); });
         });
         window.addEventListener('hashchange', function () { reveal(location.hash); });
+        reveal(location.hash);
     }
 
     function initReferenceTables() {

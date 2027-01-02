@@ -2351,6 +2351,11 @@ body { --page-ink: #70edff; --page-tone: #599cfc; }
 }
 .squad-filter [data-squad="T1"] { --line: var(--accent-t1); }
 .squad-filter [data-squad="K1"] { --line: var(--accent-k1); }
+.squad-filter [data-squad="former"] { --line: #c6b8ff; }
+@media (max-width: 539.98px) {
+    .squad-filter:not([hidden]) { row-gap: .125rem; }
+    .squad-filter [data-squad="former"] { flex-basis: 100%; justify-content: start; }
+}
 .squad-filter button[aria-pressed="true"], .squad-filter button:hover { color: var(--line); border-color: currentColor; }
 .squad-count {
     min-width: 1.9em; padding: .05em .3em; border-radius: .36em;

@@ -9,7 +9,7 @@ const read = name => readFileSync(join(pages, name), 'utf8');
 const about = read('about.html');
 
 test('student portraits resolve to unique profiles and the programme counts match the tags', () => {
-    const profiles = Array.from(about.matchAll(/class="member-card" id="([^"]+)">([\s\S]*?)<\/div>/g));
+    const profiles = Array.from(about.matchAll(/class="member-card" id="([^"]+)"(?![^>]*data-former)[^>]*>([\s\S]*?)<\/div>/g));
     const portraits = Array.from(about.matchAll(/class="team-portrait" href="#(member-[^"]+)"/g), m => m[1]);
     assert.ok(profiles.length);
     assert.deepEqual(profiles.map(m => m[1]).sort(), portraits.sort());
@@ -17,6 +17,25 @@ test('student portraits resolve to unique profiles and the programme counts matc
     const totals = Array.from(about.matchAll(/>Squad<\/span><span [^>]+>(\d+) students<\/span>/g), m => Number(m[1]));
     const counts = ['T1', 'K1'].map(line => profiles.filter(m => m[2].includes('>'+line+'</span>')).length);
     assert.deepEqual(counts, totals);
+    assert.equal(Number(about.match(/class="team-console__count"[^>]*>(\d+)</)[1]), profiles.length);
+    for (const doc of [about,read('home.html')]) {
+        assert.ok(doc.includes('All '+profiles.length+' students train on K1.'));
+    }
+});
+
+test('former members retain their original profiles and results outside the active roster', () => {
+    assert.match(about, /data-squad="former"[^>]*aria-pressed="false"/);
+    const former = about.match(/id="member-kong-ngai-lam" data-former hidden>([\s\S]*?)<\/div>/)[1];
+    assert.match(former, /江艾霖\.webp/);
+    assert.match(former, /Kong Ngai Lam/);
+    assert.match(former, /class="line-tag is-k1">K1</);
+    assert.match(former, /Joined 2026/);
+    assert.doesNotMatch(read('../assets/js/roster.js'), /江艾霖/);
+    const activities = read('activities.html');
+    for (const event of ['rcap-moi', 'whrg', 'rcap']) {
+        const story = activities.split('id="act-'+event+'"')[1].split('</article>')[0];
+        assert.match(story, /江艾霖/);
+    }
 });
 
 test('About links each coach to their profile and introduces coaches before students', () => {

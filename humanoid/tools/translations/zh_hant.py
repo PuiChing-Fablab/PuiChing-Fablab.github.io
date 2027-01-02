@@ -44,8 +44,8 @@ T = {
     "Contact — PCMS-HRG": "聯絡 — PCMS-HRG",
     "PCMS-HRG is the student humanoid robot team of Pui Ching Middle School, Macau — 5th at the RoboCup 2026 Humanoid Soccer League, quarter-finalists at the World Humanoid Robot Games and RCAP Beijing Masters champions.":
         "PCMS-HRG 是澳門培正中學的學生人形機器人隊伍——2026 年 RoboCup 人形機器人足球聯賽世界第五、世界人形機器人運動會八強，以及 RCAP 北京大師賽冠軍。",
-    "Meet the seventeen students and three coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
-        "認識 PCMS-HRG 的十七位學生和三位指導老師，了解隊伍使用的 Booster T1 和 K1 人形機器人。",
+    "Meet the sixteen students and three coaches of PCMS-HRG and explore the team’s Booster T1 and K1 humanoid robots.":
+        "認識 PCMS-HRG 的十六位學生和三位指導老師，了解隊伍使用的 Booster T1 和 K1 人形機器人。",
     "Competition reports, training camps and outreach events from PCMS-HRG — RoboCup 2026, the World Humanoid Robot Games, RCAP Beijing Masters, the Beijing humanoid half marathon and more.":
         "PCMS-HRG 的受邀參賽紀錄、集訓與推廣活動——2026 RoboCup、世界人形機器人運動會、RCAP 北京大師賽、北京人形機器人半程馬拉松等。",
     "The competitive record of PCMS-HRG: 5th at the RoboCup 2026 Humanoid Soccer League, 1st at the RCAP Beijing Masters and quarter-finalists at the World Humanoid Robot Games.":
@@ -849,7 +849,8 @@ T.update({
 # Team portraits, K1 membership and the combined GDTE highlights.
 T.update({
     "Team at a glance": "團隊一覽",
-    "17 students": "17 名學生",
+    "Former Members": "歷屆成員",
+    "16 students": "16 名學生",
     "Relive the goals and the podium finish for both teams in this one-minute recap from Hangzhou.": "一分鐘回顧杭州賽場上的精彩入球，以及兩支隊伍分奪亞軍和季軍的時刻。",
     "Download the highlights video": "下載精華影片",
     "Illustrated portrait of Li Cheng Da": "李承達的卡通頭像",
@@ -1148,7 +1149,7 @@ T.update({
     "Gallery": "相片展示",
     "Back on its feet": "跌倒後，怎樣重新投入比賽？",
     "After a fall, a T1 has to stand up and rejoin play. We tune its stride and recovery, then test how it moves with its teammates.": "T1 跌倒後，要自己站起來繼續比賽。我們反覆調整步態和起身動作，再測試它能否跟上隊友的走位。",
-    "All 17 students train on K1. Eight also work on T1.": "17 位學生都參與 K1 訓練，其中 8 位亦參與 T1 訓練。",
+    "All 16 students train on K1. Eight also work on T1.": "16 位學生都參與 K1 訓練，其中 8 位亦參與 T1 訓練。",
     "Robot specifications and results": "機器人規格及成績",
     "How We Train": "我們如何訓練",
     "Copy email address": "複製電郵地址",
@@ -1160,10 +1161,10 @@ T.update({
     "<span>Our students</span> take <span>humanoid robots</span> <span>from the school lab in Macau</span> <span>to competitions around the world.</span>":
         "<span>從澳門的校園實驗室出發，</span>我們<span>帶着</span><span>人形機器人</span><span>走上世界各地的賽場。</span>",
     "We write code together, test it on real robots and compare notes after each run.": "我們一起寫程式，在實機上測試，再交流每次測試的發現。",
-    "Our 17 students and three coaches train on two robot platforms, the Booster T1 and K1.": "17 位學生和 3 位教練使用 Booster T1 和 K1 兩款人形機器人進行訓練。",
+    "Our 16 students and three coaches train on two robot platforms, the Booster T1 and K1.": "16 位學生和 3 位教練使用 Booster T1 和 K1 兩款人形機器人進行訓練。",
     "Follow the team through training camps, school performances and match days.": "從集訓、校園表演到比賽日，看看我們近期的活動。",
     "Meet the students and coaches behind PCMS-HRG and see how we train together in Macau.": "認識 PCMS-HRG 的隊員和教練，了解我們在澳門如何一起訓練。",
-    "We started with three Booster T1 robots in November 2025. Today, <strong>17 students and three coaches</strong> work together at Pui Ching Middle School in Macau.": "2025 年 11 月，我們從三台 Booster T1 起步。如今，<strong>17 位學生和 3 位教練</strong>在澳門培正中學一起訓練。",
+    "We started with three Booster T1 robots in November 2025. Today, <strong>16 students and three coaches</strong> work together at Pui Ching Middle School in Macau.": "2025 年 11 月，我們從三台 Booster T1 起步。如今，<strong>16 位學生和 3 位教練</strong>在澳門培正中學一起訓練。",
     "We share the work of programming and testing. When a robot loses track of the ball, some of us check what the camera sees while others trace the decisions in the code.": "我們分工編寫程式和測試。機器人跟丟足球時，有人查看鏡頭拍到的畫面，有人循着程式找出機器人作出判斷的原因。",
     "Our <strong>training journals</strong> record what we tried and what changed. They give the next group a place to start.": "我們把試過的方法和觀察到的變化寫進<strong>訓練日誌</strong>，讓其他隊員可以接着試。",
     "We test a play in simulation, then see how the robots handle it on the pitch.": "我們先在模擬環境中測試戰術，再到球場觀察機器人的實際表現。",
