@@ -679,6 +679,17 @@
         });
     }
 
+    function initHighlights() {
+        let active;
+        document.querySelectorAll('.video-card video').forEach(function (film) {
+            film.addEventListener('play', function () {
+                if (film.paused) return;
+                if (active && active !== film) active.pause();
+                active = film;
+            });
+        });
+    }
+
     function init() {
         initHeaderPhoto();
         initReports();
@@ -687,6 +698,7 @@
         initLightbox();
         initFilters();
         initActivityLoop();
+        initHighlights();
         initToTop();
         initHashOffset();
         initCopyEmail();

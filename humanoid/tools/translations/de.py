@@ -1224,3 +1224,11 @@ T.update({
     "RCAP-MOI 2026 participants on stage": "Teilnehmende des RCAP-MOI 2026 auf der Bühne",
     "Teams and robots at the AIE Macau Invitational": "Teams und Roboter beim AIE-Einladungsturnier in Macau"
 })
+
+# Match films and report links.
+T.update({
+    "RCAP-MOI 2026 — Macao Invitational": "RCAP-MOI 2026 — Einladungsturnier in Macau",
+    "From the soccer pitch to the awards ceremony, revisit three days of robotics at Pui Ching.": "Vom Fußballfeld bis zur Siegerehrung erleben wir drei Tage Robotik an der Pui Ching Middle School noch einmal.",
+    "Watch highlights": "Höhepunkte ansehen",
+    "Revisit the RCAP-MOI tournament in Macau and humanoid soccer at GDTE in Hangzhou.": "Rückblick auf das RCAP-MOI in Macau und das GDTE-Fußballturnier für humanoide Roboter in Hangzhou."
+})

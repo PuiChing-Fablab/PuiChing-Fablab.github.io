@@ -108,3 +108,31 @@ test('one banner per slide and valid local image references across pages', () =>
         }
     }
 });
+
+test('both highlights sections share complete, on-demand films and link to the right reports', () => {
+    const activities = read('pages/activities.html');
+    const expected = ['rcap-moi', 'gdte'];
+    const films = page => Array.from(page.matchAll(/<article class="video-card" id="video-([^"]+)">([\s\S]*?)<\/article>/g));
+    const homeFilms = films(home);
+    const library = films(activities);
+    assert.deepEqual(homeFilms.map(m => m[1]), expected);
+    assert.deepEqual(library.map(m => m[1]), expected);
+    for (const [i, [, key, card]] of library.entries()) {
+        const source = card.match(/<source src="([^"]+)"/)[1];
+        const poster = card.match(/poster="([^"]+)"/)[1];
+        for (const url of [source, poster]) {
+            const [file, version] = url.split('?v=');
+            const hash = require('node:crypto').createHash('sha256').update(readFileSync(join(root,'pages',file)));
+            assert.equal(version, hash.digest('hex').slice(0,12), file);
+        }
+        for (const film of [card, homeFilms[i][2]]) {
+            assert.match(film, /<video controls playsinline preload="none"/);
+            assert.doesNotMatch(film, /\bautoplay\b/);
+            assert.ok(film.includes('poster="'+poster+'"'));
+            assert.ok(film.includes('<source src="'+source+'"'));
+            assert.ok(film.includes('href="'+source+'" download'));
+            assert.ok(film.includes('#act-'+key+'"'));
+        }
+        assert.ok(activities.includes('href="#video-'+key+'"'));
+    }
+});

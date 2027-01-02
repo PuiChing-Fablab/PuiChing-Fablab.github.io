@@ -1209,3 +1209,11 @@ T.update({
     "RCAP-MOI 2026 participants on stage": "RCAP-MOI 2026 參賽者大合照",
     "Teams and robots at the AIE Macau Invitational": "AIE 澳門邀請賽隊伍與機器人合照"
 })
+
+# Match films and report links.
+T.update({
+    "RCAP-MOI 2026 — Macao Invitational": "RCAP-MOI 2026 — 亞太機器人世界盃澳門國際邀請賽",
+    "From the soccer pitch to the awards ceremony, revisit three days of robotics at Pui Ching.": "從足球場到頒獎台，回顧一連三天在澳門培正中學舉行的機器人賽事。",
+    "Watch highlights": "觀看賽事精華",
+    "Revisit the RCAP-MOI tournament in Macau and humanoid soccer at GDTE in Hangzhou.": "回顧澳門的 RCAP-MOI 邀請賽與杭州的 GDTE 人形機器人足球賽。"
+})
